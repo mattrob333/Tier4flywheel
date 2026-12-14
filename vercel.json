@@ -61,7 +61,7 @@
       "destination": "/docs/$1"
     },
     {
-      "source": "/((?!api/|docs/).*)",
+      "source": "/((?!api/|docs/|orca/).*)",
       "destination": "/index.html"
     }
   ],

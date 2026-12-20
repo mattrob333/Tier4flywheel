@@ -79,6 +79,7 @@ export default defineConfig(({ mode }) => {
           servicesCustomAiSolutions: resolve(rootDir, 'services/custom-ai-solutions/index.html'),
           servicesAiEnablementTraining: resolve(rootDir, 'services/ai-enablement-training/index.html'),
           servicesFractionalAiLeadership: resolve(rootDir, 'services/fractional-ai-leadership/index.html'),
+          notFound: resolve(rootDir, '404.html'),
         },
       },
     },

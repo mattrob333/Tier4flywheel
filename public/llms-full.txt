@@ -17,15 +17,21 @@ actually gets done.
 
 ## Site architecture
 
-- Home: https://tier4intelligence.com/
-- About: https://tier4intelligence.com/about/
-- Services: https://tier4intelligence.com/services/
-- Contact: https://tier4intelligence.com/contact/
-- AI Opportunity Audit: https://tier4intelligence.com/services/ai-opportunity-audit/
-- AI Strategy & Blueprint: https://tier4intelligence.com/services/ai-strategy-blueprint/
-- Custom AI Solutions: https://tier4intelligence.com/services/custom-ai-solutions/
-- AI Enablement & Training: https://tier4intelligence.com/services/ai-enablement-training/
-- Fractional AI Leadership: https://tier4intelligence.com/services/fractional-ai-leadership/
+- Home: https://www.tier4intelligence.com/
+- About: https://www.tier4intelligence.com/about/
+- Services: https://www.tier4intelligence.com/services/
+- Contact: https://www.tier4intelligence.com/contact/
+- AI Opportunity Audit: https://www.tier4intelligence.com/services/ai-opportunity-audit/
+- AI Strategy & Blueprint: https://www.tier4intelligence.com/services/ai-strategy-blueprint/
+- Custom AI Solutions: https://www.tier4intelligence.com/services/custom-ai-solutions/
+- AI Enablement & Training: https://www.tier4intelligence.com/services/ai-enablement-training/
+- Fractional AI Leadership: https://www.tier4intelligence.com/services/fractional-ai-leadership/
+
+## DutyGraph
+
+DutyGraph is the work-mapping product from the same team. It maps who does
+what in a company so people and AI work from the same record.
+https://dutygraph.com/
 
 ## Who Tier 4 Intelligence is for
 

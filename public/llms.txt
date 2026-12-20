@@ -1,5 +1,5 @@
 # Tier 4 Intelligence — Build a More Intelligent Business
-# https://tier4intelligence.com
+# https://www.tier4intelligence.com
 
 ## Company
 Tier 4 Intelligence is an AI advisory and implementation firm based in
@@ -36,29 +36,34 @@ We follow a practical, repeatable approach to AI adoption:
 ## Services — From Opportunity to Implementation
 AI Opportunity Audit — A structured assessment that identifies where AI can
 create the greatest impact across your organization.
-https://tier4intelligence.com/services/ai-opportunity-audit/
+https://www.tier4intelligence.com/services/ai-opportunity-audit/
 
 AI Strategy & Blueprint — A practical roadmap that aligns business goals,
 workflows, technology, and implementation priorities.
-https://tier4intelligence.com/services/ai-strategy-blueprint/
+https://www.tier4intelligence.com/services/ai-strategy-blueprint/
 
 Custom AI Solutions — Internal tools, assistants, automations, knowledge
 systems, and workflow enhancements tailored to your business.
-https://tier4intelligence.com/services/custom-ai-solutions/
+https://www.tier4intelligence.com/services/custom-ai-solutions/
 
 AI Enablement & Training — Help leaders and teams build confidence, develop
 new capabilities, and adopt AI effectively.
-https://tier4intelligence.com/services/ai-enablement-training/
+https://www.tier4intelligence.com/services/ai-enablement-training/
 
 Fractional AI Leadership — Strategic guidance for organizations that need
 ongoing support navigating AI adoption and execution.
-https://tier4intelligence.com/services/fractional-ai-leadership/
+https://www.tier4intelligence.com/services/fractional-ai-leadership/
 
 ## AI Opportunity Audit
 The best first step in most engagements. A structured assessment that surfaces
 the opportunities, risks, and priorities that matter most for your organization
 — before you invest in building anything. Request one at:
-https://tier4intelligence.com/#contact
+https://www.tier4intelligence.com/contact/
+
+## DutyGraph
+DutyGraph is the work-mapping product from the same team. It maps who does
+what in a company so people and AI work from the same record.
+https://dutygraph.com/
 
 ## Intelligence Hub
 Insights, research, frameworks, and practical guidance for leaders navigating

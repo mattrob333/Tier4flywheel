@@ -47,6 +47,7 @@
       ]
     }
   ],
+  "trailingSlash": true,
   "rewrites": [
     {
       "source": "/api/(.*)",
@@ -61,7 +62,23 @@
       "destination": "/docs/$1"
     },
     {
-      "source": "/((?!api/|docs/|orca/).*)",
+      "source": "/audit",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/audit/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/(.*)",
       "destination": "/index.html"
     }
   ],

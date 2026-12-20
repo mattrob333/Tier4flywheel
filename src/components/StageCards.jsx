@@ -1,13 +1,13 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, registerGsap } from '../lib/registerGsap';
 
-gsap.registerPlugin(ScrollTrigger);
+registerGsap();
 
 const STAGES_DATA = [
     {
         num: "01",
         title: "AI Opportunity Audit",
+        href: "/services/ai-opportunity-audit/",
         desc: "A structured assessment that identifies where AI can create the greatest impact across your organization. We map how work happens today, then surface the opportunities, risks, and priorities worth acting on — before you invest in building anything.",
         statMain: "Clarity",
         statLabel: "on where to start",
@@ -16,6 +16,7 @@ const STAGES_DATA = [
     {
         num: "02",
         title: "AI Strategy & Blueprint",
+        href: "/services/ai-strategy-blueprint/",
         desc: "A practical roadmap that aligns business goals, workflows, technology, and implementation priorities. You get a clear, sequenced plan for what to build, in what order, and how each initiative connects to measurable outcomes.",
         statMain: "Roadmap",
         statLabel: "aligned to your goals",
@@ -24,6 +25,7 @@ const STAGES_DATA = [
     {
         num: "03",
         title: "Custom AI Solutions",
+        href: "/services/custom-ai-solutions/",
         desc: "Internal tools, assistants, automations, knowledge systems, and workflow enhancements tailored to your business. We design and implement solutions that support people, improve how work gets done, and create results you can measure.",
         statMain: "Solutions",
         statLabel: "built around your workflows",
@@ -32,6 +34,7 @@ const STAGES_DATA = [
     {
         num: "04",
         title: "AI Enablement & Training",
+        href: "/services/ai-enablement-training/",
         desc: "Help leaders and teams build confidence, develop new capabilities, and adopt AI effectively. We meet people where they are and turn AI from an abstract mandate into practical, everyday capability.",
         statMain: "Capability",
         statLabel: "across leaders and teams",
@@ -40,6 +43,7 @@ const STAGES_DATA = [
     {
         num: "05",
         title: "Fractional AI Leadership",
+        href: "/services/fractional-ai-leadership/",
         desc: "Strategic guidance for organizations that need ongoing support navigating AI adoption and execution. We provide senior, hands-on leadership that keeps initiatives grounded, governed, and connected to real business value.",
         statMain: "Guidance",
         statLabel: "from strategy to execution",
@@ -224,11 +228,16 @@ const StageCards = () => {
                                     Service {stage.num} — From Opportunity to Implementation
                                 </div>
                                 <h3 className="font-sans font-bold text-4xl md:text-5xl text-white tracking-tight mb-8">
-                                    {stage.title}
+                                    <a href={stage.href} className="hover:text-brand-green transition-colors">
+                                        {stage.title}
+                                    </a>
                                 </h3>
                                 <p className="font-sans text-lg md:text-xl text-ghost-white/70 leading-relaxed max-w-md mb-8">
                                     {stage.desc}
                                 </p>
+                                <a href={stage.href} className="inline-flex items-center font-semibold text-brand-green hover:text-white mb-8">
+                                    Learn more about {stage.title} <span className="ml-2" aria-hidden="true">&rarr;</span>
+                                </a>
                                 {stage.statMain && (
                                     <div className="inline-block border border-champagne/30 rounded-xl px-4 py-3 bg-navy-deep/60 backdrop-blur-md">
                                         <div className="font-mono text-xl text-brand-green">{stage.statMain}</div>

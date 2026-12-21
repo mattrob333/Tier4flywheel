@@ -267,6 +267,8 @@ The app is configured for Vercel in `vercel.json`:
 
 Deploy by pushing `master` to GitHub. Vercel builds from the repository and uses the Vercel environment variables.
 
+Production is the Vercel project `tier4flywheel2`, which holds the tier4intelligence.com and www.tier4intelligence.com domains. A second project, `tier4flywheel`, also builds `master` and serves only its vercel.app address. `tier4flywheel2` builds previews of pushed branches (the advisor sign-in bypass in `src/lib/advisorAuthBypass.js` works on one, `tier4flywheel2-git-test-advisor…`); `tier4flywheel` may too.
+
 ## Testing and Quality Checks
 
 This project uses three automated gates. Run all three before shipping changes:

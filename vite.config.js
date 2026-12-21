@@ -71,6 +71,9 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: {
           home: resolve(rootDir, 'index.html'),
+          // The React app (advisor console at /admin, the website check at /audit).
+          // vercel.json rewrites those routes here; / is the static company home page.
+          app: resolve(rootDir, 'app.html'),
           about: resolve(rootDir, 'about/index.html'),
           contact: resolve(rootDir, 'contact/index.html'),
           services: resolve(rootDir, 'services/index.html'),

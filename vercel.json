@@ -47,6 +47,43 @@
       ]
     }
   ],
+  "redirects": [
+    {
+      "source": "/about",
+      "destination": "/#approach",
+      "permanent": false
+    },
+    {
+      "source": "/about/",
+      "destination": "/#approach",
+      "permanent": false
+    },
+    {
+      "source": "/contact",
+      "destination": "/#contact",
+      "permanent": false
+    },
+    {
+      "source": "/contact/",
+      "destination": "/#contact",
+      "permanent": false
+    },
+    {
+      "source": "/services",
+      "destination": "/#approach",
+      "permanent": false
+    },
+    {
+      "source": "/services/(.*)",
+      "destination": "/#approach",
+      "permanent": false
+    },
+    {
+      "source": "/llms-full.txt",
+      "destination": "/llms.txt",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",
@@ -61,8 +98,20 @@
       "destination": "/docs/$1"
     },
     {
-      "source": "/((?!api/|docs/|orca/).*)",
-      "destination": "/index.html"
+      "source": "/admin",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/admin/(.*)",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/audit",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/audit/",
+      "destination": "/app.html"
     }
   ],
   "functions": {

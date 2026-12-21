@@ -13,4 +13,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://tier4intelligence.com/sitemap.xml
+Sitemap: https://www.tier4intelligence.com/sitemap.xml

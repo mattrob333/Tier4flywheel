@@ -353,9 +353,9 @@ test('a missing CRON_SECRET opens nothing and is reported as a missing setting',
   assert.match(logs.join('\n'), /CRON_SECRET is not set/);
 });
 
-test('the retry job is scheduled once a day, which every Vercel plan accepts, with time to finish', () => {
+test('the retry job is scheduled every 5 minutes, with time to finish', () => {
   const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
-  assert.deepEqual(vercel.crons, [{ path: '/api/lead-alerts', schedule: '7 13 * * *' }]);
+  assert.deepEqual(vercel.crons, [{ path: '/api/lead-alerts', schedule: '*/5 * * * *' }]);
   assert.ok(vercel.functions['api/lead-alerts.js'].maxDuration >= 60);
   assert.ok(vercel.functions['api/lead.js'].maxDuration >= 16);
 });

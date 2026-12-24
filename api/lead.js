@@ -18,7 +18,7 @@ function isAllowedOrigin(origin) {
 //   200 success, alerted: true    the team has been emailed. `saved` says whether the lead is
 //                                 also stored; if not, the email says it is the only copy
 //   202 success, alerted: false   the lead is stored, but the email has not gone out yet
-//                                 (the next lead and api/lead-alerts.js try again); the form
+//                                 (api/lead-alerts.js and the next lead try again); the form
 //                                 says so
 //   anything else                 neither stored nor emailed, so the form keeps the message and
 //                                 offers another way to reach us. `code` is "invalid" when the

@@ -68,14 +68,14 @@ A lead is saved, then emailed. **Either one is enough to capture it**, so one se
 
 1. `POST /api/lead` checks the message (honeypot, 3-second rule, name, email, consent) and saves it in the Supabase table `website_leads`, with its source, first and latest campaign values, and the consent version. The same message sent again within 24 hours is counted, not saved twice.
 2. It then emails `LEAD_NOTIFY_TO` through Resend, with one second try. The reply address is the visitor's. If the message couldn't be saved it is emailed all the same, and the email says it is the only copy.
-3. A saved lead whose email isn't accepted is tried again until Resend accepts it: with the next lead that comes in, and once a day by `GET /api/lead-alerts`, which Vercel calls with `CRON_SECRET` (`crons` in `vercel.json`, production only). Once a day works on every Vercel plan; a more frequent schedule stops the deployment on Hobby. On Pro, `*/5 * * * *` makes it faster.
+3. A saved lead whose email isn't accepted is tried again until Resend accepts it: every 5 minutes for the first hour and then hourly by `GET /api/lead-alerts`, which Vercel calls with `CRON_SECRET` (`crons` in `vercel.json`, production only), and with the next lead that comes in. That schedule needs a paid Vercel plan. If a deployment is ever refused with "Hobby accounts are limited to daily cron jobs", use `7 13 * * *`.
 
 | `/api/lead` answers | It means | The form says |
 | --- | --- | --- |
 | 200, `alerted: true` | Resend accepted the email. `saved` says whether the lead is also in the database | "Thank you. We have your message…" |
 | 202, `alerted: false` | Saved, but the email has not gone out yet | "Your message is saved, but the alert to our team hasn't gone out yet…", with the email address and phone number |
 | 502, `undelivered` | Not saved | "We couldn't confirm that your message reached us", keeps the text, offers a retry, email and phone |
-| 400 or 429, `rejected` | A spam check stopped it | The same |
+| 400 or 429, `rejected` | A spam check stopped it. A person's second try gets through | The same |
 | 400, `invalid` | Name, email or consent missing | What to fix |
 
 **The form in an audit report** (`/api/report?domain=…`, `public/site/report.js`) sends to the same endpoint with `form: "report"`, so it is saved, emailed and retried the same way. It has its own label ("Website - Audit report") and consent version (`tier4-report-v1`); the message names the audited website, its score and the company. The roadmap opens once the form is sent, and also when sending fails, in which case the visitor is told. Advisor reports (`source=outbound`) have no form. It replaces `/api/capture`, which always answered "success" while its Google Form asked for a sign-in.

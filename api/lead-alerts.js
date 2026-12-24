@@ -1,6 +1,6 @@
-// Retry job for contact form alerts, called by Vercel once a day (vercel.json): a more frequent
-// schedule stops the deployment on Vercel's Hobby plan. Each new lead also retries an earlier one
-// (api/lead.js). On Pro, "*/5 * * * *" in vercel.json makes the retry faster.
+// Retry job for lead alerts (both forms), called by Vercel every 5 minutes (vercel.json). That
+// needs a paid Vercel plan: on Hobby the deployment is refused, and "7 13 * * *" (once a day) is
+// the way out. Each new lead also retries an earlier one (api/lead.js).
 // It emails every stored lead whose alert has not been accepted yet. It answers 5xx when
 // something needs a person, so a problem shows up as a failing run in Vercel.
 import { timingSafeEqual } from 'node:crypto';

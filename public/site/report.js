@@ -64,6 +64,7 @@
       sent = res.ok && answer.success === true;
       alerted = answer.alerted === true;
       if (answer.code === "invalid") reason = String(answer.error || "");
+      if (answer.code === "rejected") form.elements.website.value = ""; /* some browsers fill in the hidden spam field: let the retry through */
     } catch { /* offline, blocked or timed out: not sent */ }
     clearTimeout(timer);
 
@@ -77,6 +78,7 @@
       form.hidden = true;
       if (alerted) show("ok", "Thank you. We have your details and we'll be in touch. Your roadmap is below.");
       else show("late", "Your details are saved, but the alert to our team hasn't gone out yet. We'll keep trying. Your roadmap is below. If it's urgent, email ", ...others());
+      status.focus(); /* the button that had the focus is gone; this also brings the message into view */
     } else {
       button.disabled = false;
       button.textContent = "Try again";

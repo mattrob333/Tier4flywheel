@@ -354,7 +354,7 @@ function renderHTML(audit, source = '') {
     <h3>Get Your Full Remediation Plan</h3>
     <p>We can take ${domain} from ${total} to 75+ in under two weeks. One 30-minute call, we walk through every fix live - no commitment required.</p>
     <div class="btn-row">
-      <a class="btn-primary" href="https://tier4intelligence.com/?utm_source=report&utm_medium=audit&utm_campaign=${utmDomain}" target="_blank">Book a Free Call -></a>
+      <a class="btn-primary" href="https://www.tier4intelligence.com/?utm_source=report&utm_medium=audit&utm_campaign=${utmDomain}#contact" target="_blank" rel="noopener">Book a Free Call -></a>
     </div>
   </div>`;
   const remediationSection = source === 'outbound'
@@ -375,7 +375,7 @@ function renderHTML(audit, source = '') {
     <div class="capture-hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
     <button type="submit" disabled>Open my roadmap</button>
   </form>
-  <p id="report-status" class="capture-status" role="status" aria-live="polite"></p>
+  <p id="report-status" class="capture-status" role="status" aria-live="polite" tabindex="-1"></p>
 </section>
 <noscript><style>#remediation-gate{display:none}#remediation-content{display:block}</style></noscript>
 

@@ -52,6 +52,16 @@ test('the roadmap opens even when the form cannot work: no scripts, or its scrip
   assert.ok(existsSync(new URL('../public/site/report.js', import.meta.url)));
 });
 
+test('the button in the roadmap leads to the contact form, with its source', async () => {
+  const { body } = await report({ domain: SITE });
+  assert.match(body, /href="https:\/\/www\.tier4intelligence\.com\/\?utm_source=report&utm_medium=audit&utm_campaign=fernhollow-dental\.example#contact"/);
+  assert.match(read('index.html'), /id="contact"/);
+});
+
+test('both forms let a retry through when the browser filled in the hidden spam field', () => {
+  for (const file of ['public/site/report.js', 'public/site/site.js']) assert.match(read(file), /if \(answer\.code === "rejected"\) form\.elements\.website\.value = "";/, file);
+});
+
 test('an advisor report has no form and shows the roadmap at once', async () => {
   const { body } = await report({ domain: SITE, source: 'outbound' });
   assert.doesNotMatch(body, /report-lead|site\/report\.js|id="remediation-content"/);

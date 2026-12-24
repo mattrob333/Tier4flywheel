@@ -253,6 +253,7 @@
         sent = res.ok && answer.success === true;
         alerted = answer.alerted === true;
         if (answer.code === "invalid") reason = String(answer.error || "");
+        if (answer.code === "rejected") form.elements.website.value = ""; /* some browsers fill in the hidden spam field: let the retry through */
       } catch { /* offline, blocked or timed out: not sent */ }
       clearTimeout(timer);
       if (sent) {

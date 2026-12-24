@@ -1,4 +1,4 @@
-import { alertSettings, cleanLead, isEmail, sendAlert, storeLead } from './_leads.js';
+import { alertSettings, cleanLead, emailUnsaved, isEmail, sendAlert, storeLead } from './_leads.js';
 
 const ALLOWED_ORIGINS = [
     'https://tier4intelligence.com',
@@ -13,11 +13,13 @@ function isAllowedOrigin(origin) {
 }
 
 // What the answer means:
-//   200 success, alerted: true    the lead is stored and the team has been emailed
+//   200 success, alerted: true    the team has been emailed. `saved` says whether the lead is
+//                                 also stored; if not, the email says it is the only copy
 //   202 success, alerted: false   the lead is stored, but the email has not gone out yet
-//                                 (api/lead-alerts.js keeps trying); the form says so
-//   anything else                 not stored, so the form keeps the message and offers
-//                                 another way to reach us. `code` is "invalid" when the
+//                                 (the next lead and api/lead-alerts.js try again); the form
+//                                 says so
+//   anything else                 neither stored nor emailed, so the form keeps the message and
+//                                 offers another way to reach us. `code` is "invalid" when the
 //                                 visitor can fix something, else "rejected" or "undelivered".
 function fail(res, status, code, error) {
     return res.status(status).json({ success: false, code, error });
@@ -63,26 +65,39 @@ export default async function handler(req, res) {
         return fail(res, 400, 'invalid', 'Please tick the box so we may contact you about this message');
     }
 
+    const started = Date.now();
+    const settings = alertSettings();
     let stored;
     try {
         stored = await storeLead(lead);
     } catch (err) {
+        // Not stored. An email the team receives still captures the lead.
         console.error('[lead.js] Lead not stored:', err.message);
-        return fail(res, 502, 'undelivered', 'We could not deliver your message');
+        try {
+            if (!settings) throw new Error('LEAD_NOTIFY_TO, LEAD_NOTIFY_FROM or LEAD_NOTIFY_RESEND_KEY is missing or invalid');
+            await emailUnsaved(lead, settings, 3500);
+            return res.status(200).json({ success: true, alerted: true, saved: false, message: 'Lead emailed.' });
+        } catch (mailErr) {
+            console.error('[lead.js] Lead not emailed either:', mailErr.message);
+            return fail(res, 502, 'undelivered', 'We could not deliver your message');
+        }
     }
 
-    // Stored. Email the team now; whatever goes wrong here, the retry job picks it up.
+    // Stored. Email the team now; whatever goes wrong here is tried again later.
     let alerted = stored.alerted;
     if (!alerted) {
-        const settings = alertSettings();
         if (!settings) console.error(`[lead.js] Lead ${stored.id} is stored but nobody was emailed: LEAD_NOTIFY_TO, LEAD_NOTIFY_FROM or LEAD_NOTIFY_RESEND_KEY is missing or invalid`);
         try {
             alerted = settings ? (await sendAlert(settings, { leadId: stored.id, timeoutMs: 3000 }))?.sent === true : false;
         } catch (err) {
-            console.error(`[lead.js] Alert for lead ${stored.id} waits for the retry job:`, err.message);
+            console.error(`[lead.js] Alert for lead ${stored.id} will be retried:`, err.message);
+        }
+        // Email works right now, so also send one earlier lead that is still waiting, if any.
+        if (alerted && Date.now() - started < 4000) {
+            await sendAlert(settings, { timeoutMs: 2000 }).catch((err) => console.error('[lead.js] No earlier lead retried:', err.message));
         }
     }
     return alerted
-        ? res.status(200).json({ success: true, alerted: true, message: 'Lead captured successfully.' })
-        : res.status(202).json({ success: true, alerted: false, message: 'Lead saved. The email alert is still being retried.' });
+        ? res.status(200).json({ success: true, alerted: true, saved: true, message: 'Lead captured successfully.' })
+        : res.status(202).json({ success: true, alerted: false, saved: true, message: 'Lead saved. The email alert will be retried.' });
 }

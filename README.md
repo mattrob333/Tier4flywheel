@@ -64,15 +64,15 @@ The home page and `/privacy/` are a static site. The source lives in the DutyGra
 
 ## Contact Form Leads
 
-A lead is saved first, then emailed, the way DutyGraph handles its demo requests. Airtable is not used.
+A lead is saved, then emailed. **Either one is enough to capture it**, so one service that is down or not set up yet doesn't lose a lead. Airtable is not used.
 
 1. `POST /api/lead` checks the message (honeypot, 3-second rule, name, email, consent) and saves it in the Supabase table `website_leads`, with its source, first and latest campaign values, and the consent version. The same message sent again within 24 hours is counted, not saved twice.
-2. It then emails `LEAD_NOTIFY_TO` through Resend. The reply address is the visitor's.
-3. If the email isn't accepted, `GET /api/lead-alerts` tries again: every 5 minutes for the first hour, then hourly, until Resend accepts it. Vercel calls it every 5 minutes (`crons` in `vercel.json`, production only) with `CRON_SECRET`.
+2. It then emails `LEAD_NOTIFY_TO` through Resend, with one second try. The reply address is the visitor's. If the message couldn't be saved it is emailed all the same, and the email says it is the only copy.
+3. A saved lead whose email isn't accepted is tried again until Resend accepts it: with the next lead that comes in, and once a day by `GET /api/lead-alerts`, which Vercel calls with `CRON_SECRET` (`crons` in `vercel.json`, production only). Once a day works on every Vercel plan; a more frequent schedule stops the deployment on Hobby. On Pro, `*/5 * * * *` makes it faster.
 
 | `/api/lead` answers | It means | The form says |
 | --- | --- | --- |
-| 200, `alerted: true` | Saved, and Resend accepted the email | "Thank you. We have your message…" |
+| 200, `alerted: true` | Resend accepted the email. `saved` says whether the lead is also in the database | "Thank you. We have your message…" |
 | 202, `alerted: false` | Saved, but the email has not gone out yet | "Your message is saved, but the alert to our team hasn't gone out yet…", with the email address and phone number |
 | 502, `undelivered` | Not saved | "We couldn't confirm that your message reached us", keeps the text, offers a retry, email and phone |
 | 400 or 429, `rejected` | A spam check stopped it | The same |
@@ -261,7 +261,7 @@ LEAD_NOTIFY_RESEND_KEY=
 CRON_SECRET=<random, at least 16 characters>
 ```
 
-Without the Supabase settings nothing is saved, and the form says the message couldn't be confirmed. Without the `LEAD_NOTIFY_*` settings leads are saved but not emailed, and the form says the alert hasn't gone out. Without `CRON_SECRET` no email is retried. Failures are logged as `[lead.js] …`, `[leads] …` or `[lead-alerts] …`, without the visitor's details.
+Without Supabase (its settings, or the `website_leads` table) leads are only emailed. Without the `LEAD_NOTIFY_*` settings they are only saved, and the form says the alert hasn't gone out. Without both, the form says the message couldn't be confirmed. Without `CRON_SECRET` a failed email is retried only when the next lead comes in. Failures are logged as `[lead.js] …`, `[leads] …` or `[lead-alerts] …`, without the visitor's details.
 
 The contact form works with the old `service_role` key and with a new Supabase secret key (`sb_secret_…`) in `SUPABASE_SERVICE_ROLE_KEY`. Supabase is phasing out the old one in early 2027. The audit functions still send the key the old way (`Authorization: Bearer`), so test them before switching.
 

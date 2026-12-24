@@ -1,8 +1,9 @@
 // Contact form leads: cleaning, storage and the email alert.
 //
-// The same route as DutyGraph's demo requests: save the lead first, then email the
-// team through Resend, and retry the email until Resend accepts it. Used by
-// api/lead.js (the form) and api/lead-alerts.js (the retry job).
+// Save the lead first, then email the team through Resend, and retry the email until Resend
+// accepts it, like DutyGraph's demo requests. When it can't be saved it is emailed directly,
+// so one working service is enough to capture a lead. Used by api/lead.js (the form) and
+// api/lead-alerts.js (the retry job).
 //
 // Settings (server only, see README):
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   storage, shared with the advisor audits
@@ -110,7 +111,8 @@ export function alertSettings(env = process.env) {
 const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /**
- * Built only from the stored row and the settings, so a retry sends exactly the same email.
+ * Built only from the lead and the settings, so a retry sends exactly the same email. A lead
+ * that isn't stored has no id and no time, and the email says it is the only copy.
  * Without a reply address (`canReply: false`) it says so.
  */
 export function leadEmail(row, { from, to }, { canReply = true } = {}) {
@@ -118,12 +120,12 @@ export function leadEmail(row, { from, to }, { canReply = true } = {}) {
   const facts = [
     ['Name', name], ['Email', row.email], ['Phone', row.phone], ['Company website', row.company_url],
     ['Message', row.message],
-    ['Received', new Date(row.created_at).toISOString()],
+    ['Received', row.created_at && new Date(row.created_at).toISOString()],
     ['Consent', `Agreed to be contacted about this message (${row.consent_version})`],
     ['Source', row.source],
     ...Object.keys(RULES).filter((k) => row.attribution?.[k]).map((k) => [k, row.attribution[k]]),
   ].filter(([, value]) => value);
-  const end = `${canReply ? `Reply to this email to answer ${row.first_name}.` : `To answer ${row.first_name}, write to the address above. A reply to this email won't reach them.`} Saved as lead ${row.id}.`;
+  const end = `${canReply ? `Reply to this email to answer ${row.first_name}.` : `To answer ${row.first_name}, write to the address above. A reply to this email won't reach them.`} ${row.id ? `Saved as lead ${row.id}.` : 'NOT SAVED in the database: this email is the only copy, so keep it.'}`;
   return {
     from,
     to,
@@ -153,6 +155,30 @@ async function sendEmail(email, key, leadId, timeoutMs) {
   throw Object.assign(new Error(`Resend HTTP ${res.status}${data?.name ? ` (${data.name})` : ''}`), { status: res.status });
 }
 
+const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+/** Emails a lead, with one second try when that can help. Returns Resend's receipt or throws. */
+async function deliver(row, { key, ...settings }, timeoutMs) {
+  const id = row.id || 'unsaved';
+  try {
+    return await sendEmail(leadEmail(row, settings), key, id, timeoutMs);
+  } catch (err) {
+    // Resend checks addresses more strictly than the form. A lead with an odd one must
+    // still get through, so send it without the reply address; it is in the text.
+    const refused = err.status === 400 || err.status === 422;
+    // Another 4xx (a wrong key, a domain that isn't verified) gives the same answer again.
+    if (!refused && err.status >= 401 && err.status < 500 && err.status !== 429) throw err;
+    if (!refused) await wait(500);
+    return sendEmail(leadEmail(row, settings, { canReply: !refused }), key, id, timeoutMs);
+  }
+}
+
+/**
+ * Emails a lead that could not be saved. Throws unless Resend accepts it. If the database did
+ * save it after all (its answer was lost), the retry job emails it again: twice beats never.
+ */
+export const emailUnsaved = (lead, settings, timeoutMs) => deliver(lead, settings, timeoutMs);
+
 /**
  * Emails one waiting lead: the given one, or the next that is due.
  * Returns null when none is due, otherwise { id, sent }. Throws only when storage fails.
@@ -163,12 +189,7 @@ export async function sendAlert(settings, { leadId = null, timeoutMs = 5000 } = 
   let receipt = null;
   let reason = null;
   try {
-    receipt = await sendEmail(leadEmail(row, settings), settings.key, row.id, timeoutMs).catch((err) => {
-      if (err.status !== 400 && err.status !== 422) throw err;
-      // Resend checks addresses more strictly than the form. A lead with an odd one must
-      // still get through, so send it without the reply address; it is in the text.
-      return sendEmail(leadEmail(row, settings, { canReply: false }), settings.key, row.id, timeoutMs);
-    });
+    receipt = await deliver(row, settings, timeoutMs);
   } catch (err) {
     reason = err.message;
     console.error(`[leads] Alert for lead ${row.id} not sent, will retry: ${reason}`);

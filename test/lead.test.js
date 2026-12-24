@@ -11,6 +11,7 @@ import { alertSettings, cleanAttribution, leadEmail } from '../api/_leads.js';
 // functions behind the same endpoints.
 const realFetch = globalThis.fetch;
 const realLog = { log: console.log, error: console.error };
+const realTimeout = globalThis.setTimeout;
 const ENV = {
   SUPABASE_URL: 'https://db.test/',
   SUPABASE_SERVICE_ROLE_KEY: 'fake-service-key',
@@ -53,6 +54,7 @@ test.beforeEach(() => {
   storage = database;
   resend = () => json({ id: `email-${emails.length + 1}` });
   Object.assign(process.env, ENV);
+  globalThis.setTimeout = (fn, ms, ...a) => realTimeout(fn, ms === 500 ? 0 : ms, ...a); // the pause before a second try
   console.log = (...a) => logs.push(a.join(' '));
   console.error = (...a) => logs.push(a.join(' '));
   globalThis.fetch = async (url, init) => {
@@ -69,6 +71,7 @@ test.beforeEach(() => {
 });
 test.afterEach(() => {
   globalThis.fetch = realFetch;
+  globalThis.setTimeout = realTimeout;
   Object.assign(console, realLog);
   Object.keys(ENV).forEach((k) => { delete process.env[k]; });
 });
@@ -110,8 +113,9 @@ function assertSavedNotAlerted(r) {
 test('a lead is stored first, then emailed to the configured address', async () => {
   const r = await post(lead());
   assert.equal(r.status, 200);
-  assert.deepEqual([r.body.success, r.body.alerted], [true, true]);
-  assert.deepEqual(calls.map((c) => c.url.split('/').pop()), ['submit_website_lead', 'claim_website_lead_alert', 'emails', 'record_website_lead_alert']);
+  assert.deepEqual([r.body.success, r.body.alerted, r.body.saved], [true, true, true]);
+  // The last call looks for an earlier lead whose alert is still waiting.
+  assert.deepEqual(calls.map((c) => c.url.split('/').pop()), ['submit_website_lead', 'claim_website_lead_alert', 'emails', 'record_website_lead_alert', 'claim_website_lead_alert']);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].provider, 'email-1');
   assert.equal(emails.length, 1);
@@ -133,42 +137,81 @@ test('nothing talks to Airtable, with or without its old settings', async () => 
   ['AIRTABLE_PAT', 'AIRTABLE_BASE_ID', 'AIRTABLE_TABLE_NAME'].forEach((k) => { delete process.env[k]; });
 });
 
-// ---- Storage fails: never a success ----
+// ---- Storage fails: the email alone captures the lead ----
+
+function assertEmailedOnly(r) {
+  assert.equal(r.status, 200);
+  assert.deepEqual([r.body.success, r.body.alerted, r.body.saved], [true, true, false]);
+  assert.equal(emails.length, 1);
+  assert.match(emails[0].text, /NOT SAVED in the database: this email is the only copy/);
+  assert.match(emails[0].html, /NOT SAVED in the database/);
+  assert.doesNotMatch(emails[0].text, /undefined|null|Saved as lead|Received:/);
+  for (const part of ['Riley Test', 'riley@example.com', '555-0100', 'example.com', 'A local test, not a lead.', 'tier4-contact-v1', 'Website - Tier4flywheel']) assert.ok(emails[0].text.includes(part), part);
+  assert.deepEqual([emails[0].to, emails[0].reply_to], [['team@example.com'], 'riley@example.com']);
+}
+const resendDown = () => json({ name: 'internal_server_error' }, 500);
 
 for (const status of [400, 401, 404, 409, 429, 500, 503]) {
-  test(`storage ${status} is reported as not delivered, and nobody is emailed`, async () => {
+  test(`storage ${status}: the lead is emailed instead; if that fails too, the visitor is told`, async () => {
     storage = () => json({ code: 'X0000', message: 'nope' }, status);
+    assertEmailedOnly(await post(lead()));
+    resend = resendDown;
     assertNotDelivered(await post(lead()), 502, 'undelivered');
-    assert.equal(toResend().length, 0);
   });
 }
 
-test('storage unreachable, or a web page or empty answer instead of a receipt, is not delivered', async () => {
-  storage = () => { throw new TypeError('fetch failed'); };
-  assertNotDelivered(await post(lead()), 502, 'undelivered');
-  storage = () => new Response('<title>Paused</title>', { status: 200 });
-  assertNotDelivered(await post(lead()), 502, 'undelivered');
-  storage = () => json([]);
-  assertNotDelivered(await post(lead()), 502, 'undelivered');
-  assert.equal(toResend().length, 0);
+test('storage unreachable, or a web page or empty answer instead of a receipt, never counts as saved', async () => {
+  for (const broken of [() => { throw new TypeError('fetch failed'); }, () => new Response('<title>Paused</title>', { status: 200 }), () => json([])]) {
+    emails = [];
+    resend = () => json({ id: 'email-1' });
+    storage = broken;
+    assertEmailedOnly(await post(lead()));
+    resend = resendDown;
+    assertNotDelivered(await post(lead()), 502, 'undelivered');
+  }
 });
 
-test('a hanging storage is cut off and reported', async (t) => {
+test('a hanging storage is cut off, and the email still goes out before the form gives up', async (t) => {
+  const limits = [];
   t.mock.method(AbortSignal, 'timeout', (ms) => {
-    assert.ok(ms <= 5000);
-    return AbortSignal.abort(new DOMException('timed out', 'TimeoutError'));
+    limits.push(ms);
+    return limits.length === 1 ? AbortSignal.abort(new DOMException('timed out', 'TimeoutError')) : new AbortController().signal;
   });
   storage = (_fn, _args, init) => Promise.reject(init.signal.reason);
-  assertNotDelivered(await post(lead()), 502, 'undelivered');
+  assertEmailedOnly(await post(lead()));
+  assert.ok(limits[0] + 2 * limits[1] + 500 < 15000, 'the form waits 15 seconds');
 });
 
 for (const key of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) {
-  test(`missing ${key} is reported as not delivered`, async () => {
+  test(`missing ${key}: the lead is emailed`, async () => {
     delete process.env[key];
-    assertNotDelivered(await post(lead()), 502, 'undelivered');
-    assert.equal(calls.length, 0);
+    assertEmailedOnly(await post(lead()));
+    assert.ok(calls.every((c) => c.url.includes('resend')));
   });
 }
+
+test('nothing set up at all is never a success', async () => {
+  Object.keys(ENV).forEach((k) => { delete process.env[k]; });
+  assertNotDelivered(await post(lead()), 502, 'undelivered');
+  assert.equal(calls.length, 0);
+  assert.match(logs.join('\n'), /Lead not emailed either: LEAD_NOTIFY_TO/);
+});
+
+test('an unsaved lead sent again is the same email under the same key', async () => {
+  storage = () => json({}, 503);
+  await post(lead());
+  await post(lead());
+  assert.equal(new Set(emails.map((e) => e.key)).size, 1);
+  await post(lead({ message: 'Something else' }));
+  assert.equal(new Set(emails.map((e) => e.key)).size, 2);
+});
+
+test('an unsaved lead with an address Resend refuses as reply-to still gets through', async () => {
+  storage = () => json({}, 503);
+  resend = (email) => (email.reply_to ? json({ name: 'validation_error' }, 422) : json({ id: 'e' }));
+  assert.equal((await post(lead())).status, 200);
+  assert.match(emails[0].text, /To answer Riley, write to the address above.*NOT SAVED/);
+});
 
 // ---- Stored, but the email fails: said openly, then retried ----
 
@@ -213,6 +256,39 @@ for (const key of ['LEAD_NOTIFY_TO', 'LEAD_NOTIFY_FROM', 'LEAD_NOTIFY_RESEND_KEY
     assert.deepEqual((await cron()).body, { sent: 1, failed: 0 });
   });
 }
+
+test('a short Resend failure is tried again at once, under the same key', async () => {
+  for (const bad of [() => json({}, 500), () => json({}, 429), () => { throw new TypeError('fetch failed'); }]) {
+    calls = [];
+    let n = 0;
+    resend = () => { n += 1; return n === 1 ? bad() : json({ id: 'e' }); };
+    assert.equal((await post(lead({ message: String(bad) }))).body.alerted, true);
+    assert.equal(new Set(toResend().map((c) => c.init.headers['Idempotency-Key'])).size, 1);
+    assert.equal(toResend().length, 2);
+  }
+});
+
+test('a wrong key is not tried twice', async () => {
+  resend = () => json({ name: 'invalid_api_key' }, 401);
+  assertSavedNotAlerted(await post(lead()));
+  assert.equal(toResend().length, 1);
+});
+
+test('the next lead also sends one that was still waiting', async () => {
+  const good = resend;
+  resend = resendDown;
+  assertSavedNotAlerted(await post(lead({ message: 'first' })));
+  resend = good;
+  rows[0].due = true;
+  assert.equal((await post(lead({ message: 'second' }))).body.alerted, true);
+  assert.deepEqual(rows.map((r) => Boolean(r.alerted_at)), [true, true]);
+  assert.equal(emails.length, 2);
+});
+
+test('trouble with an earlier lead does not change what this visitor is told', async () => {
+  storage = (fn, args) => (fn === 'claim_website_lead_alert' && args.p_lead_id === null ? json({}, 500) : database(fn, args));
+  assert.deepEqual((await post(lead())).body.alerted, true);
+});
 
 test('changing the recipient sends under a new key, so Resend does not refuse it', async () => {
   resend = () => json({}, 500);
@@ -277,9 +353,9 @@ test('a missing CRON_SECRET opens nothing and is reported as a missing setting',
   assert.match(logs.join('\n'), /CRON_SECRET is not set/);
 });
 
-test('the retry job is scheduled, with time to finish', () => {
+test('the retry job is scheduled once a day, which every Vercel plan accepts, with time to finish', () => {
   const vercel = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'));
-  assert.deepEqual(vercel.crons, [{ path: '/api/lead-alerts', schedule: '*/5 * * * *' }]);
+  assert.deepEqual(vercel.crons, [{ path: '/api/lead-alerts', schedule: '7 13 * * *' }]);
   assert.ok(vercel.functions['api/lead-alerts.js'].maxDuration >= 60);
   assert.ok(vercel.functions['api/lead.js'].maxDuration >= 16);
 });
@@ -355,7 +431,7 @@ test('a key pasted with a line break is refused without being logged or stored',
   process.env.LEAD_NOTIFY_RESEND_KEY = 'fake-resend\nkey';
   assertSavedNotAlerted(await post(lead()));
   assert.equal(toResend().length, 0);
-  process.env.SUPABASE_SERVICE_ROLE_KEY = 'fake-service\nkey';
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'fake-service\nkey'; // and no usable email key either
   assertNotDelivered(await post(lead({ message: 'another' })), 502, 'undelivered');
   await cron();
   assert.doesNotMatch(logs.join('\n') + JSON.stringify(rows), /fake-/);

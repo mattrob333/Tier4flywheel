@@ -1,0 +1,175 @@
+// Contact form leads: cleaning, storage and the email alert.
+//
+// The same route as DutyGraph's demo requests: save the lead first, then email the
+// team through Resend, and retry the email until Resend accepts it. Used by
+// api/lead.js (the form) and api/lead-alerts.js (the retry job).
+//
+// Settings (server only, see README):
+//   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   storage, shared with the advisor audits
+//   LEAD_NOTIFY_TO                            who gets the alert, comma-separated
+//   LEAD_NOTIFY_FROM                          sender on a domain verified in Resend
+//   LEAD_NOTIFY_RESEND_KEY                    Resend API key
+import { createHash } from 'node:crypto';
+
+export const LEAD_SOURCE = 'Website - Tier4flywheel';
+// Change this when the wording next to the form's checkbox changes.
+export const CONSENT_VERSION = 'tier4-contact-v1';
+
+const EMAIL_RE = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
+export const isEmail = (value) => EMAIL_RE.test(value);
+
+// ---- What the visitor typed ----
+
+// Keeps the text as typed. Only what storage can't hold (control characters, broken
+// emoji halves) is removed; the email escapes the rest.
+function text(value, max) {
+  if (typeof value !== 'string') return '';
+  const kept = value.toWellFormed().replace(/\r\n?/g, '\n').replace(/\p{Cc}/gu, (c) => (c === '\n' || c === '\t' ? c : ''));
+  return [...kept.trim()].slice(0, max).join('');
+}
+const line = (value, max) => text(typeof value === 'string' ? value.replace(/\s+/g, ' ') : value, max);
+
+export function cleanLead(body) {
+  return {
+    first_name: line(body.firstName, 100),
+    last_name: line(body.lastName, 100),
+    email: line(body.email, 254),
+    phone: line(body.phone, 30),
+    company_url: line(body.companyUrl, 500),
+    message: text(body.message, 2000),
+    source: LEAD_SOURCE,
+    attribution: cleanAttribution(body.attribution),
+    consent_version: CONSENT_VERSION,
+  };
+}
+
+// ---- Where the visitor came from ----
+
+// The same names and limits as DutyGraph (server/lead-attribution.ts). The browser
+// is not trusted: unknown names and odd values are dropped.
+const CAMPAIGN = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'gclid', 'gbraid', 'wbraid', 'li_fat_id', 'fbclid', 'oppref'];
+const RULES = Object.fromEntries(['first', 'last'].flatMap((touch) => [
+  ...CAMPAIGN.map((name) => [`${touch}_${name}`, name.startsWith('utm_') ? /^[\w.~+ |:-]{1,100}$/ : /^[\w.~+-]{1,500}$/]),
+  [`${touch}_landing_page`, /^\/[\w./~-]{0,200}$/],
+  [`${touch}_referrer_host`, /^[a-z0-9.-]{1,120}$/i],
+]));
+
+export function cleanAttribution(value) {
+  if (!value || typeof value !== 'object') return {};
+  return Object.fromEntries(Object.entries(RULES)
+    .map(([name, rule]) => [name, typeof value[name] === 'string' ? value[name].trim() : '', rule])
+    .filter(([, item, rule]) => rule.test(item))
+    .map(([name, item]) => [name, item]));
+}
+
+// A key pasted with a line break in it makes fetch fail with an error that quotes the
+// key, which would then be logged. Refuse such a key before it is used.
+const isKey = (value) => /^[\x21-\x7e]+$/.test(value);
+
+// ---- Storage (Supabase; supabase/migrations/20261224210000_website_leads.sql) ----
+
+async function rpc(name, args, timeoutMs) {
+  const url = process.env.SUPABASE_URL;
+  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (!url || !isKey(key)) throw new Error('SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is missing or invalid');
+  const res = await fetch(`${url.replace(/\/$/, '')}/rest/v1/rpc/${name}`, {
+    method: 'POST',
+    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify(args),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const data = await res.json().catch(() => null);
+  // The code only: a database message can quote the row, which is someone's personal data.
+  if (!res.ok) throw new Error(`storage HTTP ${res.status}${data?.code ? ` (${data.code})` : ''}`);
+  return data;
+}
+
+/** Saves the lead, or finds the identical one just sent. Throws unless storage confirms it. */
+export async function storeLead(lead) {
+  const row = (await rpc('submit_website_lead', { p_lead: lead }, 5000))?.[0];
+  if (!row?.lead_id) throw new Error('storage gave no receipt');
+  return { id: row.lead_id, alerted: row.alerted === true };
+}
+
+// ---- The email alert (Resend) ----
+
+/** The alert's settings, or null when any is missing: then nothing is sent and leads wait in storage. */
+export function alertSettings(env = process.env) {
+  const to = [...new Set((env.LEAD_NOTIFY_TO || '').split(/[,;]/).map((s) => s.trim()).filter(isEmail))];
+  const from = (env.LEAD_NOTIFY_FROM || '').trim();
+  const key = (env.LEAD_NOTIFY_RESEND_KEY || '').trim();
+  return to.length && isEmail(from.replace(/^.*<([^<>]+)>$/, '$1')) && isKey(key) ? { to, from, key } : null;
+}
+
+const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+/**
+ * Built only from the stored row and the settings, so a retry sends exactly the same email.
+ * Without a reply address (`canReply: false`) it says so.
+ */
+export function leadEmail(row, { from, to }, { canReply = true } = {}) {
+  const name = `${row.first_name} ${row.last_name}`.trim();
+  const facts = [
+    ['Name', name], ['Email', row.email], ['Phone', row.phone], ['Company website', row.company_url],
+    ['Message', row.message],
+    ['Received', new Date(row.created_at).toISOString()],
+    ['Consent', `Agreed to be contacted about this message (${row.consent_version})`],
+    ['Source', row.source],
+    ...Object.keys(RULES).filter((k) => row.attribution?.[k]).map((k) => [k, row.attribution[k]]),
+  ].filter(([, value]) => value);
+  const end = `${canReply ? `Reply to this email to answer ${row.first_name}.` : `To answer ${row.first_name}, write to the address above. A reply to this email won't reach them.`} Saved as lead ${row.id}.`;
+  return {
+    from,
+    to,
+    ...(canReply ? { reply_to: row.email } : {}),
+    subject: `New message from tier4intelligence.com · ${[row.company_url, name].filter(Boolean).join(' · ')}`.slice(0, 200).toWellFormed(),
+    text: `${facts.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${end}`,
+    html: `<table cellpadding="6">${facts.map(([k, v]) => `<tr><td valign="top"><b>${escapeHtml(k)}</b></td><td>${escapeHtml(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table><p>${escapeHtml(end)}</p>`,
+  };
+}
+
+async function sendEmail(email, key, leadId, timeoutMs) {
+  const body = JSON.stringify(email);
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${key}`,
+      'Content-Type': 'application/json',
+      // Resend remembers a key for 24 hours and refuses it with a different body, so the
+      // key covers both: the same email is never sent twice, and changed settings still go out.
+      'Idempotency-Key': `tier4-lead/${leadId}/${createHash('sha256').update(body).digest('hex').slice(0, 16)}`,
+    },
+    body,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const data = await res.json().catch(() => null);
+  if (res.ok && data?.id) return data.id;
+  throw Object.assign(new Error(`Resend HTTP ${res.status}${data?.name ? ` (${data.name})` : ''}`), { status: res.status });
+}
+
+/**
+ * Emails one waiting lead: the given one, or the next that is due.
+ * Returns null when none is due, otherwise { id, sent }. Throws only when storage fails.
+ */
+export async function sendAlert(settings, { leadId = null, timeoutMs = 5000 } = {}) {
+  const row = (await rpc('claim_website_lead_alert', { p_lead_id: leadId }, timeoutMs))?.[0];
+  if (!row) return null;
+  let receipt = null;
+  let reason = null;
+  try {
+    receipt = await sendEmail(leadEmail(row, settings), settings.key, row.id, timeoutMs).catch((err) => {
+      if (err.status !== 400 && err.status !== 422) throw err;
+      // Resend checks addresses more strictly than the form. A lead with an odd one must
+      // still get through, so send it without the reply address; it is in the text.
+      return sendEmail(leadEmail(row, settings, { canReply: false }), settings.key, row.id, timeoutMs);
+    });
+  } catch (err) {
+    reason = err.message;
+    console.error(`[leads] Alert for lead ${row.id} not sent, will retry: ${reason}`);
+  }
+  await rpc('record_website_lead_alert', { p_lead_id: row.id, p_provider_id: receipt, p_error: reason }, 2000).catch((err) => {
+    // The next try repeats the same email under the same key, which Resend does not send again.
+    console.error(`[leads] Result for lead ${row.id} not recorded: ${err.message}`);
+  });
+  return { id: row.id, sent: Boolean(receipt) };
+}

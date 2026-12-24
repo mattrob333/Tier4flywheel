@@ -58,9 +58,35 @@ The home page and `/privacy/` are a static site. The source lives in the DutyGra
 - `index.html` is the home page. Vite builds it unchanged, because it loads only files from `public/site/` (CSS, one plain script, images).
 - `app.html` is the React app's page (it was `index.html` before December 2026). `vercel.json` rewrites `/admin`, `/admin/*`, `/audit` and `/audit/` to it, so the advisor console and the audit page work as before. It carries `noindex` and no company description or structured data: those belong to `index.html`.
 - Any other unknown address gets `public/404.html` with a real 404 status (it used to get the old home page).
-- The contact form sends the same JSON as the old form to `/api/lead` (`firstName`, `lastName`, `email`, `phone`, `companyUrl`, `message`, `_hp`, `_t`). `/api/lead` answers `success: true` only when Airtable confirms it stored the lead; every other outcome is a non-2xx answer with `success: false`, and the form then keeps what was typed and offers a retry, an email and the phone number. It only sends on tier4intelligence.com and on localhost; on a Vercel preview address it shows a note instead, so previews never write leads to Airtable.
+- The contact form posts to `/api/lead` (see Contact Form Leads). It only sends on tier4intelligence.com and on localhost; on a Vercel preview address it shows a note instead.
 - Google Tag Manager (`GTM-TGHWR379`, the same container as before) loads on tier4intelligence.com only.
 - Files in `public/site/` are not hashed: they are outside `/assets/`, so they don't get the one-year immutable cache.
+
+## Contact Form Leads
+
+A lead is saved first, then emailed, the way DutyGraph handles its demo requests. Airtable is not used.
+
+1. `POST /api/lead` checks the message (honeypot, 3-second rule, name, email, consent) and saves it in the Supabase table `website_leads`, with its source, first and latest campaign values, and the consent version. The same message sent again within 24 hours is counted, not saved twice.
+2. It then emails `LEAD_NOTIFY_TO` through Resend. The reply address is the visitor's.
+3. If the email isn't accepted, `GET /api/lead-alerts` tries again: every 5 minutes for the first hour, then hourly, until Resend accepts it. Vercel calls it every 5 minutes (`crons` in `vercel.json`, production only) with `CRON_SECRET`.
+
+| `/api/lead` answers | It means | The form says |
+| --- | --- | --- |
+| 200, `alerted: true` | Saved, and Resend accepted the email | "Thank you. We have your message…" |
+| 202, `alerted: false` | Saved, but the email has not gone out yet | "Your message is saved, but the alert to our team hasn't gone out yet…", with the email address and phone number |
+| 502, `undelivered` | Not saved | "We couldn't confirm that your message reached us", keeps the text, offers a retry, email and phone |
+| 400 or 429, `rejected` | A spam check stopped it | The same |
+| 400, `invalid` | Name, email or consent missing | What to fix |
+
+`/api/lead-alerts` answers 5xx when settings are missing, storage fails or an email fails, so a problem shows as a failing run on Vercel's Cron Jobs page. To see leads still waiting, run this in the Supabase SQL editor:
+
+```sql
+select id, created_at, alert_attempts, alert_error from website_leads where alerted_at is null order by created_at;
+```
+
+"Accepted by Resend" is not "arrived": a bounce shows in Resend, not here. The lead stays in `website_leads` either way, until someone deletes it.
+
+The code is in `api/_leads.js`, `api/lead.js` and `api/lead-alerts.js`. When the consent wording on the form changes, change `CONSENT_VERSION` too.
 
 ## Advisor Audit Flow
 
@@ -128,7 +154,9 @@ supabase/migrations/20260619093000_readout_proposal_mvp.sql
 supabase/migrations/20260619140000_economic_impact.sql
 ```
 
-The latest migration adds the `audit_economic_impacts` table (one row per economic estimate, with client-stated vs advisor-calculated vs assumed inputs) plus denormalized economic fields on `advisor_audits`, `audit_readouts`, and `audit_proposals`.
+(`20261224210000_website_leads.sql` is for the contact form, not the audits. It stands alone and can be run by itself.)
+
+The latest audit migration adds the `audit_economic_impacts` table (one row per economic estimate, with client-stated vs advisor-calculated vs assumed inputs) plus denormalized economic fields on `advisor_audits`, `audit_readouts`, and `audit_proposals`.
 
 The server uses `SUPABASE_SERVICE_ROLE_KEY`, so row-level security is enabled in the database but app-level owner/superuser enforcement happens in the API.
 
@@ -224,15 +252,16 @@ AUDIT_AUTH_BYPASS=false
 
 Never enable bypass flags in production.
 
-Lead/contact form variables:
+Required for the contact form, together with `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`:
 
 ```bash
-AIRTABLE_PAT=
-AIRTABLE_BASE_ID=
-AIRTABLE_TABLE_NAME=
+LEAD_NOTIFY_TO=<who gets the leads, comma-separated>
+LEAD_NOTIFY_FROM=Tier 4 Intelligence <name@a-domain-verified-in-resend>
+LEAD_NOTIFY_RESEND_KEY=
+CRON_SECRET=<random, at least 16 characters>
 ```
 
-Without all three, `/api/lead` answers 503 and the form tells the visitor the message was not confirmed. Failures are logged as `[lead.js] …`, without the visitor's details.
+Without the Supabase settings nothing is saved, and the form says the message couldn't be confirmed. Without the `LEAD_NOTIFY_*` settings leads are saved but not emailed, and the form says the alert hasn't gone out. Without `CRON_SECRET` no email is retried. Failures are logged as `[lead.js] …`, `[leads] …` or `[lead-alerts] …`, without the visitor's details.
 
 ## Local Development
 
@@ -289,11 +318,15 @@ easy to break and important to get right:
 - `test/validation.test.js` - the report validator (clean report passes,
   Pedigree/product language in the client report is rejected, score math).
 - `test/economicImpact.test.js` - economic extraction mapping and summaries.
-- `test/lead.test.js` - the contact form endpoint: success only when Airtable
-  confirms, and a clear failure for every other case (Airtable is a stand-in).
+- `test/lead.test.js` - contact form leads: saved before emailed, "success" only
+  when that is true, retries, consent, source (Supabase and Resend are stand-ins).
 
-These are fast (no network, no database) because they test plain functions. The
-LLM calls and Supabase writes are not unit-tested here; verify those on a
+These are fast (no network, no database) because they test plain functions.
+`test/leadStorage.test.js` also runs the lead endpoints against the real
+migrations in a throwaway local PostgreSQL database. It is skipped unless you set
+`TEST_DATABASE_URL=postgres://postgres@127.0.0.1:5432/postgres` (a server on this
+machine; needs the `psql` command). The LLM calls and the audits' Supabase writes
+are not unit-tested here; verify those on a
 preview deploy with a real audit.
 
 Manual checks:

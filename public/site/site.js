@@ -15,6 +15,32 @@
     document.head.appendChild(s);
   }
 
+  /* Where the visitor came from: the first and the latest arrival in this tab, sent only with the
+     contact form. The same names and rules as DutyGraph's attribution.js, but never kept longer than
+     the tab, and not stored at all under Global Privacy Control or Do Not Track. The server checks
+     every value again. */
+  const attribution = (() => {
+    const KEY = "t4-attribution-v1";
+    const FIELDS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "wbraid", "li_fat_id", "fbclid", "oppref"];
+    const now = { landing_page: location.pathname };
+    const query = new URLSearchParams(location.search);
+    for (const f of FIELDS) {
+      const v = query.get(f);
+      if (v && (f.startsWith("utm_") ? /^[\w.~+ |:-]{1,100}$/ : /^[\w.~+-]{1,500}$/).test(v)) now[f] = v;
+    }
+    try {
+      const from = new URL(document.referrer);
+      if (from.origin !== location.origin && /^https?:$/.test(from.protocol)) now.referrer_host = from.hostname; /* the site only, never the page */
+    } catch { /* no referrer: a direct visit */ }
+    const keep = navigator.globalPrivacyControl !== true && navigator.doNotTrack !== "1";
+    let saved = null;
+    try { if (keep) saved = JSON.parse(sessionStorage.getItem(KEY)); } catch { /* storage off */ }
+    const arrived = now.referrer_host || FIELDS.some((f) => now[f]);
+    const touches = { first: saved?.first || now, last: arrived || !saved?.last ? now : saved.last };
+    try { if (keep) sessionStorage.setItem(KEY, JSON.stringify(touches)); } catch { /* storage off */ }
+    return Object.fromEntries(Object.entries(touches).flatMap(([touch, values]) => Object.entries(values).map(([k, v]) => [`${touch}_${k}`, v])));
+  })();
+
   /* Notice bar: dismiss and remember. */
   const notice = $(".notice");
   const noticeKey = "t4-notice-dutygraph";
@@ -127,13 +153,15 @@
     });
   }
 
-  /* Contact form: posts to /api/lead, the old site's endpoint, with the same fields.
+  /* Contact form: posts to /api/lead, the old site's endpoint, with the same fields
+     plus consent and attribution.
      It only sends on the live domain and on this machine (localhost), never from a
      Vercel preview, whose /api/lead could write real leads.
-     "Thank you" appears only when the server answers success: true, which it does only
-     once the lead is stored. Otherwise what was typed stays in the form (and in this
-     tab's session storage, so a reload keeps it) and the visitor gets a retry, a
-     ready-made email and the phone number. */
+     "Thank you" appears only when the server says the lead is stored and the team was
+     emailed. Stored but not emailed yet (the server keeps trying) is said as it is.
+     Otherwise what was typed stays in the form (and in this tab's session storage, so a
+     reload keeps it) and the visitor gets a retry, a ready-made email and the phone
+     number. */
   const form = $("#lead");
   if (form) {
     const EMAIL = "info@tier4intelligence.com";
@@ -141,7 +169,7 @@
     const status = $(".status", form);
     const btn = $("button[type=submit]", form);
     const sendLabel = btn.firstChild;
-    const fields = $$("input:not([name=website]), textarea", form);
+    const fields = $$("input:not([name=website]):not([type=checkbox]), textarea", form); /* a reload keeps these; consent is asked again */
     const draftKey = "t4-contact-draft";
     let unsent = false;
     const val = (n) => form.elements[n].value.trim();
@@ -179,14 +207,17 @@
       status.className = kind ? `status ${kind}` : "status";
       status.replaceChildren(...parts);
     };
+    const phoneLink = () => {
+      const a = link("tel:+18885444500", "+1 (888) 544-4500");
+      a.className = "tel";
+      return a;
+    };
     const failed = (lead) => {
       unsent = true;
       saveDraft();
       sendLabel.data = "Try again ";
       btn.disabled = false;
-      const phone = link("tel:+18885444500", "+1 (888) 544-4500");
-      phone.className = "tel";
-      show("err", `${lead} Everything you typed is still here, so you can try again. You can also `, ...emailLink(), " or call ", phone, ".");
+      show("err", `${lead} Everything you typed is still here, so you can try again. You can also `, ...emailLink(), " or call ", phoneLink(), ".");
     };
 
     const draft = readDraft();
@@ -207,6 +238,7 @@
       const body = {
         firstName: val("firstName"), lastName: val("lastName"), email: val("email"),
         phone: val("phone"), companyUrl: val("companyUrl"), message: val("message"),
+        consent: form.elements.consent.checked, attribution,
         _hp: form.elements.website.value, _t: started,
       };
       btn.disabled = true;
@@ -214,11 +246,12 @@
       saveDraft();
       const stop = new AbortController();
       const timer = setTimeout(() => stop.abort(), 15000);
-      let sent = false, reason = "";
+      let sent = false, alerted = false, reason = "";
       try {
         const res = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: stop.signal });
         const answer = await res.json().catch(() => ({}));
         sent = res.ok && answer.success === true;
+        alerted = answer.alerted === true;
         if (answer.code === "invalid") reason = String(answer.error || "");
       } catch { /* offline, blocked or timed out: not sent */ }
       clearTimeout(timer);
@@ -228,7 +261,8 @@
         form.reset();
         sendLabel.data = "Send ";
         btn.disabled = false;
-        show("ok", "Thank you. We have your message and we'll be in touch soon.");
+        if (alerted) show("ok", "Thank you. We have your message and we'll be in touch soon.");
+        else show("late", "Your message is saved, but the alert to our team hasn't gone out yet. We'll keep trying. If it's urgent, email ", link(`mailto:${EMAIL}`, EMAIL), " or call ", phoneLink(), ".");
       } else {
         failed(reason ? `Not sent: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}.` : "We couldn't confirm that your message reached us.");
       }

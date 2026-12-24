@@ -193,11 +193,18 @@ textarea { resize: vertical; min-height: 96px; }
 .field-row:focus-within { border-bottom-color: var(--signal); }
 .field-row:focus-within label { color: var(--text-d); }
 input::placeholder, textarea::placeholder { color: #566275; }
+.check { grid-column: 1 / -1; display: flex; gap: 12px; align-items: flex-start; margin-top: 22px; line-height: 1.5; cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; margin: 1px 0 0; padding: 0; accent-color: var(--signal); }
+.check input:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+.check a { color: var(--text-d); border-bottom: 1px solid currentColor; }
+.check a:hover { color: var(--signal); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .send { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 28px; }
 .status { font-size: 15px; color: var(--mute-d); }
 .status.ok { color: var(--signal); }
-.status.err { color: #ff9c8f; max-width: 34em; }
+.status.late { color: var(--text-d); }
+.status.err { color: #ff9c8f; }
+.status.late, .status.err { max-width: 34em; }
 .status a { color: var(--text-d); border-bottom: 1px solid currentColor; }
 .status a:hover { color: var(--signal); }
 .tel { white-space: nowrap; }

@@ -129,42 +129,108 @@
 
   /* Contact form: posts to /api/lead, the old site's endpoint, with the same fields.
      It only sends on the live domain and on this machine (localhost), never from a
-     Vercel preview, whose /api/lead could write real leads. */
+     Vercel preview, whose /api/lead could write real leads.
+     "Thank you" appears only when the server answers success: true, which it does only
+     once the lead is stored. Otherwise what was typed stays in the form (and in this
+     tab's session storage, so a reload keeps it) and the visitor gets a retry, a
+     ready-made email and the phone number. */
   const form = $("#lead");
   if (form) {
+    const EMAIL = "info@tier4intelligence.com";
     const started = Date.now();
     const status = $(".status", form);
+    const btn = $("button[type=submit]", form);
+    const sendLabel = btn.firstChild;
+    const fields = $$("input:not([name=website]), textarea", form);
+    const draftKey = "t4-contact-draft";
+    let unsent = false;
+    const val = (n) => form.elements[n].value.trim();
+
+    const saveDraft = () => {
+      try { sessionStorage.setItem(draftKey, JSON.stringify(Object.fromEntries(fields.map((f) => [f.name, f.value])))); } catch { /* storage off: the form still holds it */ }
+    };
+    const clearDraft = () => {
+      try { sessionStorage.removeItem(draftKey); } catch { /* storage off */ }
+    };
+    const readDraft = () => {
+      try { return JSON.parse(sessionStorage.getItem(draftKey)); } catch { return null; }
+    };
+
+    const link = (href, text) => {
+      const a = document.createElement("a");
+      a.href = href;
+      a.textContent = text;
+      return a;
+    };
+    /* A ready-made email with everything typed. Some mail apps cut off long links, so a
+       long message is left for the visitor to paste rather than sent half complete. */
+    const emailHref = () => {
+      const body = [val("message"), "", `${val("firstName")} ${val("lastName")}`.trim(), val("email"), val("companyUrl"), val("phone")].join("\n").trim();
+      const href = `mailto:${EMAIL}?subject=${encodeURIComponent("Message from tier4intelligence.com")}&body=${encodeURIComponent(body)}`;
+      return href.length < 1900 ? href : "";
+    };
+    const emailLink = () => {
+      if (!emailHref()) return ["copy it into an email to ", link(`mailto:${EMAIL}`, EMAIL)];
+      const a = link(emailHref(), "email it to us");
+      a.addEventListener("click", () => { a.href = emailHref() || `mailto:${EMAIL}`; }); /* include later edits */
+      return ["", a];
+    };
+    const show = (kind, ...parts) => {
+      status.className = kind ? `status ${kind}` : "status";
+      status.replaceChildren(...parts);
+    };
+    const failed = (lead) => {
+      unsent = true;
+      saveDraft();
+      sendLabel.data = "Try again ";
+      btn.disabled = false;
+      const phone = link("tel:+18885444500", "+1 (888) 544-4500");
+      phone.className = "tel";
+      show("err", `${lead} Everything you typed is still here, so you can try again. You can also `, ...emailLink(), " or call ", phone, ".");
+    };
+
+    const draft = readDraft();
+    if (draft) {
+      for (const f of fields) if (!f.value && typeof draft[f.name] === "string") f.value = draft[f.name];
+      failed("We couldn't confirm that your last message reached us.");
+    }
+    form.addEventListener("input", () => { if (unsent) saveDraft(); });
+    btn.disabled = false;
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!form.reportValidity()) return;
-      const d = Object.fromEntries(new FormData(form));
-      const body = {
-        firstName: d.firstName || "", lastName: d.lastName || "", email: d.email || "",
-        phone: d.phone || "", companyUrl: d.companyUrl || "", message: d.message || "",
-        _hp: d.website || "", _t: started,
-      };
-      const btn = $("button[type=submit]", form);
-      btn.disabled = true;
-      status.className = "status";
-      status.textContent = "Sending…";
-      const fail = (msg) => {
-        status.className = "status err";
-        status.textContent = msg;
-        btn.disabled = false;
-      };
+      if (btn.disabled || !form.reportValidity()) return;
       if (!live && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-        fail("Preview only: on tier4intelligence.com this form sends to the team. Email info@tier4intelligence.com instead.");
+        show("err", `Preview only: nothing was sent. On tier4intelligence.com this form sends to the team. Email ${EMAIL} instead.`);
         return;
       }
+      const body = {
+        firstName: val("firstName"), lastName: val("lastName"), email: val("email"),
+        phone: val("phone"), companyUrl: val("companyUrl"), message: val("message"),
+        _hp: form.elements.website.value, _t: started,
+      };
+      btn.disabled = true;
+      show("", "Sending…");
+      saveDraft();
+      const stop = new AbortController();
+      const timer = setTimeout(() => stop.abort(), 15000);
+      let sent = false, reason = "";
       try {
-        const res = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-        if (!res.ok) throw new Error(String(res.status));
+        const res = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: stop.signal });
+        const answer = await res.json().catch(() => ({}));
+        sent = res.ok && answer.success === true;
+        if (answer.code === "invalid") reason = String(answer.error || "");
+      } catch { /* offline, blocked or timed out: not sent */ }
+      clearTimeout(timer);
+      if (sent) {
+        unsent = false;
+        clearDraft();
         form.reset();
-        status.className = "status ok";
-        status.textContent = "Thank you. We'll be in touch soon.";
+        sendLabel.data = "Send ";
         btn.disabled = false;
-      } catch {
-        fail("That didn't send. Email us at info@tier4intelligence.com.");
+        show("ok", "Thank you. We have your message and we'll be in touch soon.");
+      } else {
+        failed(reason ? `Not sent: ${reason.charAt(0).toLowerCase()}${reason.slice(1)}.` : "We couldn't confirm that your message reached us.");
       }
     });
   }

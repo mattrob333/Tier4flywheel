@@ -65,6 +65,7 @@ a:hover .ext::after, a.ext:hover::after { transform: translate(2px, -2px); }
 .head.light .btn:hover { background: var(--ink); color: var(--white); border-color: var(--ink); }
 .btn.go { background: var(--signal); color: var(--ink); border-color: var(--signal); }
 .btn.go:hover { background: var(--white); border-color: var(--white); color: var(--ink); }
+.btn:disabled { opacity: 0.55; cursor: default; }
 .btn .arr { transition: transform 0.25s ease; }
 .btn:hover .arr { transform: translateX(3px); }
 .menu-btn { width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
@@ -196,7 +197,10 @@ input::placeholder, textarea::placeholder { color: #566275; }
 .send { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 28px; }
 .status { font-size: 15px; color: var(--mute-d); }
 .status.ok { color: var(--signal); }
-.status.err { color: #ff9c8f; }
+.status.err { color: #ff9c8f; max-width: 34em; }
+.status a { color: var(--text-d); border-bottom: 1px solid currentColor; }
+.status a:hover { color: var(--signal); }
+.tel { white-space: nowrap; }
 @media (max-width: 860px) { .contact .grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 520px) { form { grid-template-columns: minmax(0, 1fr); } }
 

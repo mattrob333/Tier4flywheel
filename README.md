@@ -53,12 +53,12 @@ The public company site at `/` is plain HTML (no React): `index.html`, `public/s
 
 ## Company Site
 
-The home page and `/privacy/` are a static site. The source lives in the DutyGraph repository (`sites/tier4intelligence/` in `mattrob333/DutyGraphV2`); to update it, copy `index.html` to the root of this repo and everything else in that folder (`site/`, `privacy/`, `404.html`, `robots.txt`, `sitemap.xml`, `llms.txt`, `favicon.*`) into `public/`. That folder's README also has the release steps and the rollback plan.
+The home page and `/privacy/` are a static site. The source lives in the DutyGraph repository (`sites/tier4intelligence/` in `mattrob333/DutyGraphV2`); to update it, copy `index.html` to the root of this repo and the other site files in that folder (`site/`, `privacy/`, `404.html`, `robots.txt`, `sitemap.xml`, `llms.txt`, `favicon.*`) into `public/`. That folder's README also has the release steps and the rollback plan.
 
 - `index.html` is the home page. Vite builds it unchanged, because it loads only files from `public/site/` (CSS, one plain script, images).
 - `app.html` is the React app's page (it was `index.html` before December 2026). `vercel.json` rewrites `/admin`, `/admin/*`, `/audit` and `/audit/` to it, so the advisor console and the audit page work as before. It carries `noindex` and no company description or structured data: those belong to `index.html`.
 - Any other unknown address gets `public/404.html` with a real 404 status (it used to get the old home page).
-- The contact form sends the same JSON as the old form to `/api/lead` (`firstName`, `lastName`, `email`, `phone`, `companyUrl`, `message`, `_hp`, `_t`). It only sends on tier4intelligence.com and on localhost; on a Vercel preview address it shows a note instead, so previews never write leads to Airtable.
+- The contact form sends the same JSON as the old form to `/api/lead` (`firstName`, `lastName`, `email`, `phone`, `companyUrl`, `message`, `_hp`, `_t`). `/api/lead` answers `success: true` only when Airtable confirms it stored the lead; every other outcome is a non-2xx answer with `success: false`, and the form then keeps what was typed and offers a retry, an email and the phone number. It only sends on tier4intelligence.com and on localhost; on a Vercel preview address it shows a note instead, so previews never write leads to Airtable.
 - Google Tag Manager (`GTM-TGHWR379`, the same container as before) loads on tier4intelligence.com only.
 - Files in `public/site/` are not hashed: they are outside `/assets/`, so they don't get the one-year immutable cache.
 
@@ -232,6 +232,8 @@ AIRTABLE_BASE_ID=
 AIRTABLE_TABLE_NAME=
 ```
 
+Without all three, `/api/lead` answers 503 and the form tells the visitor the message was not confirmed. Failures are logged as `[lead.js] …`, without the visitor's details.
+
 ## Local Development
 
 Install dependencies:
@@ -287,6 +289,8 @@ easy to break and important to get right:
 - `test/validation.test.js` - the report validator (clean report passes,
   Pedigree/product language in the client report is rejected, score math).
 - `test/economicImpact.test.js` - economic extraction mapping and summaries.
+- `test/lead.test.js` - the contact form endpoint: success only when Airtable
+  confirms, and a clear failure for every other case (Airtable is a stand-in).
 
 These are fast (no network, no database) because they test plain functions. The
 LLM calls and Supabase writes are not unit-tested here; verify those on a

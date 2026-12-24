@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/site/site.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.tier4intelligence.com/#organization","name":"Tier 4 Intelligence","url":"https://www.tier4intelligence.com/","logo":"https://www.tier4intelligence.com/site/tier4-logo.png","description":"A B2B AI transformation company that solves expensive operational problems with AI and automation.","email":"info@tier4intelligence.com","address":{"@type":"PostalAddress","addressLocality":"Alpharetta","addressRegion":"GA","addressCountry":"US"},"sameAs":["https://www.linkedin.com/company/tier-4-intelligence"],"subOrganization":{"@type":"Organization","@id":"https://dutygraph.com/#organization","name":"DutyGraph","url":"https://dutygraph.com/"}},{"@type":"WebSite","@id":"https://www.tier4intelligence.com/#website","name":"Tier 4 Intelligence","alternateName":"tier4intelligence.com","url":"https://www.tier4intelligence.com/","publisher":{"@id":"https://www.tier4intelligence.com/#organization"}}]}
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.tier4intelligence.com/#organization","name":"Tier 4 Intelligence","url":"https://www.tier4intelligence.com/","logo":"https://www.tier4intelligence.com/site/tier4-logo.png","description":"A B2B AI transformation company that solves expensive operational problems with AI and automation.","email":"info@tier4intelligence.com","telephone":"+1-888-544-4500","address":{"@type":"PostalAddress","addressLocality":"Alpharetta","addressRegion":"GA","addressCountry":"US"},"sameAs":["https://www.linkedin.com/company/tier-4-intelligence"],"subOrganization":{"@type":"Organization","@id":"https://dutygraph.com/#organization","name":"DutyGraph","url":"https://dutygraph.com/"}},{"@type":"WebSite","@id":"https://www.tier4intelligence.com/#website","name":"Tier 4 Intelligence","alternateName":"tier4intelligence.com","url":"https://www.tier4intelligence.com/","publisher":{"@id":"https://www.tier4intelligence.com/#organization"}}]}
 </script>
 </head>
 <body>
@@ -78,6 +78,7 @@
         <h2 class="gap">Connect</h2>
         <a href="https://www.linkedin.com/company/tier-4-intelligence" target="_blank" rel="noopener">LinkedIn<span class="ext" aria-hidden="true"></span></a>
         <a href="mailto:info@tier4intelligence.com">info@tier4intelligence.com</a>
+        <a class="tel" href="tel:+18885444500">+1 (888) 544-4500</a>
       </div>
     </div>
   </div>
@@ -185,17 +186,18 @@
       <div class="grid">
         <div>
           <h2 id="contact-h">Bring us your most expensive problem.</h2>
-          <p class="aside">Tell us where time or money is leaking. We'll reply to talk it through. Or email <a href="mailto:info@tier4intelligence.com">info@tier4intelligence.com</a>.</p>
+          <p class="aside">Tell us where time or money is leaking. We'll reply to talk it through. Or email <a href="mailto:info@tier4intelligence.com">info@tier4intelligence.com</a> or call <a class="tel" href="tel:+18885444500">+1 (888) 544-4500</a>.</p>
+          <noscript><p class="aside">The form needs JavaScript. Without it, please email or call.</p></noscript>
         </div>
         <form id="lead" novalidate>
-          <div class="field-row"><label for="firstName">First name</label><input id="firstName" name="firstName" autocomplete="given-name" required></div>
-          <div class="field-row"><label for="lastName">Last name</label><input id="lastName" name="lastName" autocomplete="family-name" required></div>
-          <div class="field-row"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
-          <div class="field-row"><label for="companyUrl">Company website</label><input id="companyUrl" name="companyUrl" type="text" inputmode="url" autocomplete="url" placeholder="example.com"></div>
-          <div class="field-row full"><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
-          <div class="field-row full"><label for="message">What's costing you the most?</label><textarea id="message" name="message" rows="4" required></textarea></div>
+          <div class="field-row"><label for="firstName">First name</label><input id="firstName" name="firstName" maxlength="100" autocomplete="given-name" required></div>
+          <div class="field-row"><label for="lastName">Last name</label><input id="lastName" name="lastName" maxlength="100" autocomplete="family-name" required></div>
+          <div class="field-row"><label for="email">Work email</label><input id="email" name="email" type="email" maxlength="254" autocomplete="email" required></div>
+          <div class="field-row"><label for="companyUrl">Company website</label><input id="companyUrl" name="companyUrl" type="text" maxlength="500" inputmode="url" autocomplete="url" placeholder="example.com"></div>
+          <div class="field-row full"><label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel"></div>
+          <div class="field-row full"><label for="message">What's costing you the most?</label><textarea id="message" name="message" rows="4" maxlength="2000" required></textarea></div>
           <div class="hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-          <div class="send"><button class="btn go" type="submit">Send <span class="arr" aria-hidden="true">&rarr;</span></button><p class="status" role="status" aria-live="polite"></p></div>
+          <div class="send"><button class="btn go" type="submit" disabled>Send <span class="arr" aria-hidden="true">&rarr;</span></button><p class="status" role="status" aria-live="polite"></p></div>
         </form>
       </div>
     </div>
@@ -226,6 +228,7 @@
         <ul>
           <li><a href="https://www.linkedin.com/company/tier-4-intelligence" target="_blank" rel="noopener">LinkedIn<span class="ext" aria-hidden="true"></span></a></li>
           <li><a href="mailto:info@tier4intelligence.com">info@tier4intelligence.com</a></li>
+          <li><a class="tel" href="tel:+18885444500">+1 (888) 544-4500</a></li>
         </ul>
       </div>
     </div>

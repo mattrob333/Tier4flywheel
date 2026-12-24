@@ -74,14 +74,6 @@ export default defineConfig(({ mode }) => {
           // The React app (advisor console at /admin, the public page at /audit).
           // vercel.json rewrites those routes here; / is the static company home page.
           app: resolve(rootDir, 'app.html'),
-          about: resolve(rootDir, 'about/index.html'),
-          contact: resolve(rootDir, 'contact/index.html'),
-          services: resolve(rootDir, 'services/index.html'),
-          servicesAiOpportunityAudit: resolve(rootDir, 'services/ai-opportunity-audit/index.html'),
-          servicesAiStrategyBlueprint: resolve(rootDir, 'services/ai-strategy-blueprint/index.html'),
-          servicesCustomAiSolutions: resolve(rootDir, 'services/custom-ai-solutions/index.html'),
-          servicesAiEnablementTraining: resolve(rootDir, 'services/ai-enablement-training/index.html'),
-          servicesFractionalAiLeadership: resolve(rootDir, 'services/fractional-ai-leadership/index.html'),
         },
       },
     },

@@ -20,8 +20,8 @@ The public company site at `/` is plain HTML (no React): `index.html`, `public/s
 
 - `/` - the Tier 4 Intelligence company site: a static page that links off to products (DutyGraph). Its contact form posts to `/api/lead`.
 - `/privacy/` - the site's privacy notice.
-- `/audit` - public AI readiness/GEO audit entry point (React).
-- `/about`, `/contact`, `/services` and `/services/*` - the old marketing pages; they redirect (307) to sections of `/`. Their source is still in the repo.
+- `/audit` - public AI readiness/GEO audit entry point (React). Kept out of search (`noindex`), like `/admin`.
+- `/about`, `/contact`, `/services` and `/services/*` - the old marketing pages; they redirect (307) to sections of `/`. Their source is still in the repo but is no longer built.
 - `/llms-full.txt` - redirects (307) to `/llms.txt`.
 - `/api/report?domain=example.com` - public technical crawl report with a short cache.
 
@@ -53,10 +53,10 @@ The public company site at `/` is plain HTML (no React): `index.html`, `public/s
 
 ## Company Site
 
-The home page and `/privacy/` are a static site. The source lives in the DutyGraph repository (`sites/tier4intelligence/` in `mattrob333/DutyGraphV2`); to update it, copy `index.html` to the root of this repo and everything else in that folder (`site/`, `privacy/`, `404.html`, `robots.txt`, `sitemap.xml`, `llms.txt`) into `public/`.
+The home page and `/privacy/` are a static site. The source lives in the DutyGraph repository (`sites/tier4intelligence/` in `mattrob333/DutyGraphV2`); to update it, copy `index.html` to the root of this repo and everything else in that folder (`site/`, `privacy/`, `404.html`, `robots.txt`, `sitemap.xml`, `llms.txt`, `favicon.*`) into `public/`. That folder's README also has the release steps and the rollback plan.
 
 - `index.html` is the home page. Vite builds it unchanged, because it loads only files from `public/site/` (CSS, one plain script, images).
-- `app.html` is the React app's page (it was `index.html` before December 2026). `vercel.json` rewrites `/admin`, `/admin/*`, `/audit` and `/audit/` to it, so the advisor console and the audit page work as before.
+- `app.html` is the React app's page (it was `index.html` before December 2026). `vercel.json` rewrites `/admin`, `/admin/*`, `/audit` and `/audit/` to it, so the advisor console and the audit page work as before. It carries `noindex` and no company description or structured data: those belong to `index.html`.
 - Any other unknown address gets `public/404.html` with a real 404 status (it used to get the old home page).
 - The contact form sends the same JSON as the old form to `/api/lead` (`firstName`, `lastName`, `email`, `phone`, `companyUrl`, `message`, `_hp`, `_t`). It only sends on tier4intelligence.com and on localhost; on a Vercel preview address it shows a note instead, so previews never write leads to Airtable.
 - Google Tag Manager (`GTM-TGHWR379`, the same container as before) loads on tier4intelligence.com only.

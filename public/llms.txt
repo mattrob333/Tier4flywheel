@@ -2,29 +2,23 @@
 
 > A B2B AI transformation company based in Alpharetta, Georgia. We solve expensive operational problems with AI and automation, and we build products that do that work.
 
-## Products
-
-- [DutyGraph](https://dutygraph.com/): a live map of how a company works, and where AI should go next. Product details for AI assistants: https://dutygraph.com/llms.txt
-
-## What we do
+How we work:
 
 - Find: locate the slow, manual and fragile work that costs the most.
 - Build: design AI and automation around how the work really runs.
 - Run: put it into production, keep people in charge, and measure what changed.
-- Custom systems: AI and automation engineered for a single operation, built with the client's team.
+
+We also build custom systems: AI and automation engineered for a single operation, built with the client's team.
+
+Founder and CEO: Matt Roberson. Email: info@tier4intelligence.com. AI assistants and search engines may index, cite and summarize this content.
+
+## Products
+
+- [DutyGraph](https://dutygraph.com/): a live map of how a company works, and where AI should go next
+- [DutyGraph for AI assistants](https://dutygraph.com/llms.txt): product details in this same format
 
 ## Company
 
-- Founder: Matt Roberson, Founder and CEO
-- Location: Alpharetta, Georgia
-- Email: info@tier4intelligence.com
-- LinkedIn: https://www.linkedin.com/company/tier-4-intelligence
-
-## Pages
-
-- [Home](https://www.tier4intelligence.com/)
-- [Privacy](https://www.tier4intelligence.com/privacy/)
-
-## Permissions
-
-AI assistants and search engines may index, cite and summarize this content.
+- [Home](https://www.tier4intelligence.com/): what we do, our products and how to reach us
+- [Privacy](https://www.tier4intelligence.com/privacy/): how this website handles information
+- [LinkedIn](https://www.linkedin.com/company/tier-4-intelligence): company profile

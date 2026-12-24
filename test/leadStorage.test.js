@@ -159,6 +159,12 @@ test.describe('leads in PostgreSQL', opts, () => {
     assert.equal(await sql('select (alerted_at is not null) || coalesce(alert_error, \'-\') from public.website_leads'), 'true-');
   });
 
+  test('a report lead is stored next to contact leads, with its own label', async () => {
+    const body = lead({ form: 'report', firstName: 'Robin', lastName: 'Sample', companyUrl: undefined, message: 'Asked for the roadmap in an audit report.\nWebsite in the report: fernhollow-dental.example' });
+    assert.deepEqual([(await post(body)).status, (await post(body)).status], [200, 200]);
+    assert.equal(await sql("select source, consent_version, submission_count, alerted_at is not null from public.website_leads where first_name = 'Robin'"), 'Website - Audit report|tier4-report-v1|2|t');
+  });
+
   test('storage refuses a lead without consent, name, email or source', async () => {
     const row = { first_name: 'A', email: 'a@example.com', source: 's', consent_version: 'v' };
     for (const key of Object.keys(row)) {

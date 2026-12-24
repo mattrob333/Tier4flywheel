@@ -12,6 +12,8 @@ function isAllowedOrigin(origin) {
     return ALLOWED_ORIGINS.includes(origin);
 }
 
+// Takes the contact form and, with form: 'report', the form in an audit report.
+//
 // What the answer means:
 //   200 success, alerted: true    the team has been emailed. `saved` says whether the lead is
 //                                 also stored; if not, the email says it is the only copy

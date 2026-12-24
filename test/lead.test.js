@@ -375,6 +375,35 @@ test('no consent, no lead', async () => {
   assert.match(emails[0].text, /Consent: Agreed to be contacted about this message \(tier4-contact-v1\)/);
 });
 
+// ---- The form in an audit report ----
+
+const reportLead = (extra = {}) => lead({ form: 'report', phone: undefined, companyUrl: undefined, message: 'Asked for the roadmap in an audit report.\nWebsite in the report: fernhollow-dental.example\nScore: 41/100\nCompany: Fernhollow Dental', ...extra });
+
+test('a report lead takes the same route, with its own label and consent version', async () => {
+  const r = await post(reportLead());
+  assert.deepEqual([r.status, r.body.alerted, r.body.saved], [200, true, true]);
+  assert.deepEqual([rows[0].source, rows[0].consent_version], ['Website - Audit report', 'tier4-report-v1']);
+  assert.equal(emails[0].subject, 'New audit report request from tier4intelligence.com · Riley Test');
+  assert.match(emails[0].text, /Agreed to be contacted about this report \(tier4-report-v1\)/);
+  for (const part of ['riley@example.com', 'fernhollow-dental.example', '41/100', 'Company: Fernhollow Dental']) assert.ok(emails[0].text.includes(part), part);
+});
+
+test('a report lead is held to the same rules: consent, one working service, no false success', async () => {
+  assertNotDelivered(await post(reportLead({ consent: false })), 400, 'invalid');
+  assert.equal(calls.length, 0);
+  storage = () => json({}, 503);
+  const r = await post(reportLead());
+  assert.deepEqual([r.status, r.body.saved], [200, false]);
+  assert.match(emails[0].text, /NOT SAVED in the database/);
+  resend = resendDown;
+  assertNotDelivered(await post(reportLead()), 502, 'undelivered');
+});
+
+test('a form name nobody defined counts as the contact form', async () => {
+  await post(lead({ form: '__proto__' }));
+  assert.deepEqual([rows[0].source, rows[0].consent_version], ['Website - Tier4flywheel', 'tier4-contact-v1']);
+});
+
 test('source and campaign values are stored and emailed; anything else is dropped', async () => {
   await post(lead({
     source: 'forged',

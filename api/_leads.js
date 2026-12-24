@@ -1,8 +1,8 @@
-// Contact form leads: cleaning, storage and the email alert.
+// Leads from the contact form and the audit report's form: cleaning, storage and the email alert.
 //
 // Save the lead first, then email the team through Resend, and retry the email until Resend
 // accepts it, like DutyGraph's demo requests. When it can't be saved it is emailed directly,
-// so one working service is enough to capture a lead. Used by api/lead.js (the form) and
+// so one working service is enough to capture a lead. Used by api/lead.js (both forms) and
 // api/lead-alerts.js (the retry job).
 //
 // Settings (server only, see README):
@@ -12,9 +12,10 @@
 //   LEAD_NOTIFY_RESEND_KEY                    Resend API key
 import { createHash } from 'node:crypto';
 
-export const LEAD_SOURCE = 'Website - Tier4flywheel';
-// Change this when the wording next to the form's checkbox changes.
-export const CONSENT_VERSION = 'tier4-contact-v1';
+// Each form's label and the version of the wording next to its checkbox: change the version
+// when that wording changes. The browser only says which form it is.
+const CONTACT = { source: 'Website - Tier4flywheel', consent_version: 'tier4-contact-v1' };
+const REPORT = { source: 'Website - Audit report', consent_version: 'tier4-report-v1' }; // api/report.js, public/site/report.js
 
 const EMAIL_RE = /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/;
 export const isEmail = (value) => EMAIL_RE.test(value);
@@ -38,9 +39,8 @@ export function cleanLead(body) {
     phone: line(body.phone, 30),
     company_url: line(body.companyUrl, 500),
     message: text(body.message, 2000),
-    source: LEAD_SOURCE,
     attribution: cleanAttribution(body.attribution),
-    consent_version: CONSENT_VERSION,
+    ...(body.form === 'report' ? REPORT : CONTACT),
   };
 }
 
@@ -117,11 +117,12 @@ const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&l
  */
 export function leadEmail(row, { from, to }, { canReply = true } = {}) {
   const name = `${row.first_name} ${row.last_name}`.trim();
+  const [what, about] = row.source === REPORT.source ? ['audit report request', 'this report'] : ['message', 'this message'];
   const facts = [
     ['Name', name], ['Email', row.email], ['Phone', row.phone], ['Company website', row.company_url],
     ['Message', row.message],
     ['Received', row.created_at && new Date(row.created_at).toISOString()],
-    ['Consent', `Agreed to be contacted about this message (${row.consent_version})`],
+    ['Consent', `Agreed to be contacted about ${about} (${row.consent_version})`],
     ['Source', row.source],
     ...Object.keys(RULES).filter((k) => row.attribution?.[k]).map((k) => [k, row.attribution[k]]),
   ].filter(([, value]) => value);
@@ -130,7 +131,7 @@ export function leadEmail(row, { from, to }, { canReply = true } = {}) {
     from,
     to,
     ...(canReply ? { reply_to: row.email } : {}),
-    subject: `New message from tier4intelligence.com · ${[row.company_url, name].filter(Boolean).join(' · ')}`.slice(0, 200).toWellFormed(),
+    subject: `New ${what} from tier4intelligence.com · ${[row.company_url, name].filter(Boolean).join(' · ')}`.slice(0, 200).toWellFormed(),
     text: `${facts.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${end}`,
     html: `<table cellpadding="6">${facts.map(([k, v]) => `<tr><td valign="top"><b>${escapeHtml(k)}</b></td><td>${escapeHtml(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table><p>${escapeHtml(end)}</p>`,
   };

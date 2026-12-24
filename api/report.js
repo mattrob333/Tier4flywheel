@@ -359,23 +359,30 @@ function renderHTML(audit, source = '') {
   </div>`;
   const remediationSection = source === 'outbound'
     ? styledRemediationContent
-    : `<div id="remediation-gate" class="capture-card">
-  <h2 style="color:#fff;margin-bottom:8px;">Your AI Remediation Roadmap</h2>
-  <p style="color:rgba(240,242,245,.62);margin-bottom:24px;">You scored ${total}/100. Here is the prioritized fix list to move your site from invisible to citable in AI search - free.</p>
-  <input type="email" id="captureEmail" placeholder="your@email.com" />
-  <input type="text" id="captureName" placeholder="Your name" />
-  <input type="text" id="captureCompany" placeholder="Company name" />
-  <button onclick="submitCapture()">
-    Get My Remediation Roadmap
-  </button>
-  <p style="color:rgba(240,242,245,.42);font-size:12px;margin-top:12px;">
-    No spam. One email with your roadmap. That is it.
-  </p>
-</div>
+    // public/site/report.js sends this form to /api/lead. The visitor gets the roadmap once it
+    // is sent, and also when sending fails, that script can't load, or scripts are off.
+    : `<section id="remediation-gate" class="capture-card" aria-labelledby="gate-title">
+  <h2 id="gate-title">Your AI Remediation Roadmap</h2>
+  <form id="report-lead" data-domain="${domain}" data-score="${total}">
+    <p class="capture-lead">You scored ${total}/100. Leave your details to open the prioritized fix list for this site. It's free and opens on this page.</p>
+    <label for="reportName">Your name</label>
+    <input id="reportName" name="name" type="text" autocomplete="name" maxlength="150" required>
+    <label for="reportEmail">Work email</label>
+    <input id="reportEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+    <label for="reportCompany">Company name (optional)</label>
+    <input id="reportCompany" name="company" type="text" autocomplete="organization" maxlength="150">
+    <label class="capture-check"><input name="consent" type="checkbox" required><span>I agree that Tier 4 Intelligence may contact me about this report, as described in the <a href="/privacy/" target="_blank" rel="noopener">privacy notice</a>. This does not subscribe me to a newsletter.</span></label>
+    <div class="capture-hp" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+    <button type="submit" disabled>Open my roadmap</button>
+  </form>
+  <p id="report-status" class="capture-status" role="status" aria-live="polite"></p>
+</section>
+<noscript><style>#remediation-gate{display:none}#remediation-content{display:block}</style></noscript>
 
-<div id="remediation-content" style="display:none;">
+<div id="remediation-content" hidden>
   ${styledRemediationContent}
-</div>`;
+</div>
+<script src="/site/report.js" defer onerror="document.getElementById('remediation-gate').hidden=true;document.getElementById('remediation-content').hidden=false"></script>`;
   const advisorBackLink = source === 'outbound'
     ? '<div class="advisor-nav"><a class="advisor-back" href="/admin">Back to Advisor Dashboard</a><a class="advisor-back secondary" href="/admin/seo-audit">Run Another GEO Audit</a></div>'
     : '';
@@ -439,11 +446,24 @@ body{background:var(--t4-ink);color:var(--t4-txt);font-family:Inter,system-ui,-a
 .cta-card{background:rgba(94,192,138,.08);border:1px solid rgba(94,192,138,.34);border-radius:var(--t4-r);padding:28px;text-align:center;margin-bottom:20px;box-shadow:0 0 32px rgba(94,192,138,.08)}
 .cta-card h3{font-size:20px;font-weight:800;margin-bottom:8px;color:#fff;letter-spacing:-.01em}
 .cta-card p{color:var(--t4-mut);font-size:14px;line-height:1.65;margin-bottom:22px;max-width:520px;margin-left:auto;margin-right:auto}
-.capture-card{background:var(--t4-panel);border:1px solid rgba(94,192,138,.34);border-radius:var(--t4-r);padding:28px;margin:24px 0;text-align:center}
-.capture-card input{width:100%;min-height:42px;background:var(--t4-panel2);border:1px solid var(--t4-line);color:var(--t4-txt);border-radius:var(--t4-r);padding:10px 12px;font-size:14px;margin-bottom:12px}
-.capture-card input:focus{outline:none;border-color:var(--t4-good)}
-.capture-card button{width:100%;min-height:42px;background:var(--t4-good);color:#fff;border:none;border-radius:var(--t4-r);font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 0 24px rgba(94,192,138,.2)}
+.capture-card{background:var(--t4-panel);border:1px solid rgba(94,192,138,.34);border-radius:var(--t4-r);padding:28px;margin:24px 0}
+.capture-card[hidden]{display:none}
+.capture-card h2{color:#fff;font-size:22px;margin-bottom:8px}
+.capture-lead{color:var(--t4-mut);margin-bottom:20px}
+.capture-card label{display:block;font-size:13px;color:var(--t4-mut);margin-bottom:6px}
+.capture-card input:not([type=checkbox]){width:100%;min-height:44px;background:var(--t4-panel2);border:1px solid rgba(255,255,255,.28);color:var(--t4-txt);border-radius:var(--t4-r);padding:10px 12px;font-size:16px;margin-bottom:14px}
+.capture-card input,.capture-card button{font-family:inherit}
+.capture-card :focus-visible{outline:2px solid var(--t4-good);outline-offset:2px}
+.capture-card .capture-check{display:flex;gap:12px;align-items:flex-start;margin:4px 0 18px;line-height:1.5}
+.capture-check input{flex:none;width:20px;height:20px;accent-color:var(--t4-good)}
+.capture-card a{color:var(--t4-txt)}
+.capture-hp{position:absolute;left:-9999px}
+.capture-card button{width:100%;min-height:44px;background:var(--t4-good);color:var(--t4-ink);border:none;border-radius:var(--t4-r);font-size:15px;font-weight:800;cursor:pointer}
 .capture-card button:hover{background:#6dcc98}
+.capture-card button:disabled{opacity:.6;cursor:default}
+.capture-status{font-size:14px;line-height:1.6}
+.capture-status:not(:empty){margin-top:14px}
+.capture-status.err{color:#f0a0a0}
 .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 .btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:40px;background:var(--t4-good);color:#fff;font-size:14px;font-weight:800;text-decoration:none;padding:11px 18px;border-radius:var(--t4-r);box-shadow:0 0 24px rgba(94,192,138,.2)}
 .btn-primary:hover{background:#6dcc98}
@@ -532,29 +552,6 @@ function shareReport() {
     document.getElementById('shareConfirm').style.display = 'block';
     setTimeout(() => document.getElementById('shareConfirm').style.display = 'none', 3000);
   }
-}
-
-async function submitCapture() {
-  const email = document.getElementById('captureEmail').value;
-  const name = document.getElementById('captureName').value;
-  const company = document.getElementById('captureCompany').value;
-  if (!email || !email.includes('@')) {
-    alert('Please enter a valid email.');
-    return;
-  }
-  try {
-    await fetch('/api/capture', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({
-        email, name, company,
-        domain: decodeURIComponent(window.location.search.match(/domain=([^&]+)/)?.[1] || ''),
-        timestamp: new Date().toISOString()
-      })
-    });
-  } catch (e) {}
-  document.getElementById('remediation-gate').style.display = 'none';
-  document.getElementById('remediation-content').style.display = 'block';
 }
 </script>
 </body>

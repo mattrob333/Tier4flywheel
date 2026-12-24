@@ -62,7 +62,7 @@ The home page and `/privacy/` are a static site. The source lives in the DutyGra
 - Google Tag Manager (`GTM-TGHWR379`, the same container as before) loads on tier4intelligence.com only.
 - Files in `public/site/` are not hashed: they are outside `/assets/`, so they don't get the one-year immutable cache.
 
-## Contact Form Leads
+## Leads: the Contact Form and the Audit Report
 
 A lead is saved, then emailed. **Either one is enough to capture it**, so one service that is down or not set up yet doesn't lose a lead. Airtable is not used.
 
@@ -77,6 +77,8 @@ A lead is saved, then emailed. **Either one is enough to capture it**, so one se
 | 502, `undelivered` | Not saved | "We couldn't confirm that your message reached us", keeps the text, offers a retry, email and phone |
 | 400 or 429, `rejected` | A spam check stopped it | The same |
 | 400, `invalid` | Name, email or consent missing | What to fix |
+
+**The form in an audit report** (`/api/report?domain=…`, `public/site/report.js`) sends to the same endpoint with `form: "report"`, so it is saved, emailed and retried the same way. It has its own label ("Website - Audit report") and consent version (`tier4-report-v1`); the message names the audited website, its score and the company. The roadmap opens once the form is sent, and also when sending fails, in which case the visitor is told. Advisor reports (`source=outbound`) have no form. It replaces `/api/capture`, which always answered "success" while its Google Form asked for a sign-in.
 
 `/api/lead-alerts` answers 5xx when settings are missing, storage fails or an email fails, so a problem shows as a failing run on Vercel's Cron Jobs page. To see leads still waiting, run this in the Supabase SQL editor:
 

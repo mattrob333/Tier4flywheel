@@ -154,7 +154,7 @@ supabase/migrations/20260619093000_readout_proposal_mvp.sql
 supabase/migrations/20260619140000_economic_impact.sql
 ```
 
-(`20261224210000_website_leads.sql` is for the contact form, not the audits. It stands alone and can be run by itself.)
+(`20261224210000_website_leads.sql` is for the contact form, not the audits. It stands alone: run just that file in the SQL Editor. Not `supabase db push`, which also runs every older migration the project hasn't recorded.)
 
 The latest audit migration adds the `audit_economic_impacts` table (one row per economic estimate, with client-stated vs advisor-calculated vs assumed inputs) plus denormalized economic fields on `advisor_audits`, `audit_readouts`, and `audit_proposals`.
 
@@ -262,6 +262,8 @@ CRON_SECRET=<random, at least 16 characters>
 ```
 
 Without the Supabase settings nothing is saved, and the form says the message couldn't be confirmed. Without the `LEAD_NOTIFY_*` settings leads are saved but not emailed, and the form says the alert hasn't gone out. Without `CRON_SECRET` no email is retried. Failures are logged as `[lead.js] …`, `[leads] …` or `[lead-alerts] …`, without the visitor's details.
+
+The contact form works with the old `service_role` key and with a new Supabase secret key (`sb_secret_…`) in `SUPABASE_SERVICE_ROLE_KEY`. Supabase is phasing out the old one in early 2027. The audit functions still send the key the old way (`Authorization: Bearer`), so test them before switching.
 
 ## Local Development
 

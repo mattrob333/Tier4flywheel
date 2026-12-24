@@ -74,7 +74,13 @@ async function rpc(name, args, timeoutMs) {
   if (!url || !isKey(key)) throw new Error('SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is missing or invalid');
   const res = await fetch(`${url.replace(/\/$/, '')}/rest/v1/rpc/${name}`, {
     method: 'POST',
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+    headers: {
+      apikey: key,
+      // Only the old service_role key is a JWT. Supabase is phasing it out in early 2027;
+      // the secret keys that replace it (sb_secret_…) belong in the apikey header alone.
+      ...(key.startsWith('sb_') ? {} : { Authorization: `Bearer ${key}` }),
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(args),
     signal: AbortSignal.timeout(timeoutMs),
   });

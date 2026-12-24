@@ -293,6 +293,7 @@
     const size = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2);
       w = cv.clientWidth; h = cv.clientHeight;
+      if (!w || !h) return; /* hidden: nothing to draw, and the grid below would never end */
       cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       f = Math.max(h, w * 0.55) * 1.05;
@@ -305,6 +306,7 @@
       return [w / 2 + ((x - mx) * f) / d, hz + ((CAM - y) * f) / d, y, d];
     };
     const draw = () => {
+      if (!w || !h) return;
       ctx.clearRect(0, 0, w, h);
       const off = (t * 0.35) % SP;
       const hz = horizon();

@@ -361,6 +361,17 @@ test('a key pasted with a line break is refused without being logged or stored',
   assert.doesNotMatch(logs.join('\n') + JSON.stringify(rows), /fake-/);
 });
 
+test('both kinds of Supabase key are sent the way Supabase expects', async () => {
+  const sentWith = async (key) => {
+    calls.length = 0;
+    process.env.SUPABASE_SERVICE_ROLE_KEY = key;
+    assert.equal((await post(lead({ message: key }))).status, 200);
+    return calls.filter((c) => c.url.includes('/rpc/')).map((c) => c.init.headers);
+  };
+  for (const h of await sentWith('eyJ.fake.jwt')) assert.deepEqual([h.apikey, h.Authorization], ['eyJ.fake.jwt', 'Bearer eyJ.fake.jwt']);
+  for (const h of await sentWith('sb_secret_fake')) assert.deepEqual([h.apikey, h.Authorization], ['sb_secret_fake', undefined]);
+});
+
 test('other methods never create a lead', async () => {
   assert.equal((await post(lead(), 'GET')).status, 405);
   assert.equal((await post(undefined, 'OPTIONS')).status, 200);

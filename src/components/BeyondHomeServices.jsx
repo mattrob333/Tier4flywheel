@@ -13,7 +13,7 @@ const BeyondHomeServices = () => {
                 <p className="font-sans text-lg text-ghost-white/70 leading-relaxed mb-8">
                     Tier 4 Intelligence develops products, frameworks, and systems that help organizations operate more intelligently. Current and future offerings will be featured here as the portfolio grows.
                 </p>
-                <a href="#contact" className="font-sans font-medium text-brand-green hover:text-white transition-colors duration-300 link-lift">
+                <a href="/contact/" className="font-sans font-medium text-brand-green hover:text-white transition-colors duration-300 link-lift">
                     Talk with our team &rarr;
                 </a>
             </div>

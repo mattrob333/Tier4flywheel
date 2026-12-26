@@ -1,8 +1,14 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, ScrollTrigger, registerGsap } from '../lib/registerGsap';
 
-gsap.registerPlugin(ScrollTrigger);
+registerGsap();
+
+const NAV_LINKS = [
+    { label: 'Approach', href: '/about/' },
+    { label: 'Services', href: '/services/' },
+    { label: 'Why Us', href: '/about/' },
+    { label: 'Contact', href: '/contact/' },
+];
 
 const Navbar = () => {
     const navRef = useRef(null);
@@ -37,7 +43,7 @@ const Navbar = () => {
         "
             >
                 {/* Logo */}
-                <a href="#home" className="flex items-center cursor-pointer link-lift no-underline text-ghost-white shrink-0">
+                <a href="/" className="flex items-center cursor-pointer link-lift no-underline text-ghost-white shrink-0">
                     <img
                         src="/brand/tier4-logo-color-dark.svg"
                         alt="Tier 4 Intelligence"
@@ -47,19 +53,19 @@ const Navbar = () => {
 
                 {/* Links */}
                 <div className="hidden md:flex space-x-8 text-sm font-medium">
-                    {['Approach', 'Services', 'Why Us', 'Insights'].map((link) => (
+                    {NAV_LINKS.map((link) => (
                         <a
-                            key={link}
-                            href={`#${link.toLowerCase().replace(/ /g, '-')}`}
+                            key={link.label}
+                            href={link.href}
                             className="hover:text-brand-green transition-colors duration-200 link-lift"
                         >
-                            {link}
+                            {link.label}
                         </a>
                     ))}
                 </div>
 
                 {/* CTA */}
-                <a href="#contact" className="inline-block magnetic-btn bg-brand-green text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-[0_0_15px_rgba(94,192,138,0.3)]">
+                <a href="/contact/#assessment-form" className="inline-block magnetic-btn bg-brand-green text-white font-bold text-sm px-5 py-2.5 rounded-full shadow-[0_0_15px_rgba(94,192,138,0.3)]">
                     Start an Audit
                 </a>
             </nav>

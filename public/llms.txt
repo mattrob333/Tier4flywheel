@@ -14,7 +14,7 @@ Founder and CEO: Matt Roberson. Email: info@tier4intelligence.com. Phone: +1 (88
 
 ## Products
 
-- [DutyGraph](https://dutygraph.com/): a live map of how a company works, and where AI should go next
+- [DutyGraph](https://dutygraph.com/): map who does what in your company. A live map of how a company works, and where AI should go next.
 - [DutyGraph for AI assistants](https://dutygraph.com/llms.txt): product details in this same format
 
 ## Company

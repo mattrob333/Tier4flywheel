@@ -9,7 +9,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.clerk.accounts.dev https://*.clerk.com https://*.clerk.services https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://www.googletagmanager.com https://*.clerk.accounts.dev https://*.clerk.com https://*.clerk.services; frame-src https://www.googletagmanager.com https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self' https://tier4intelligence.com https://www.tier4intelligence.com; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://*.clerk.accounts.dev https://*.clerk.com https://*.clerk.services https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://*.clerk.services; frame-src https://*.clerk.accounts.dev https://*.clerk.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self' https://tier4intelligence.com https://www.tier4intelligence.com; frame-ancestors 'none'; upgrade-insecure-requests"
         },
         {
           "key": "Referrer-Policy",
@@ -47,7 +47,43 @@
       ]
     }
   ],
-  "trailingSlash": true,
+  "redirects": [
+    {
+      "source": "/about",
+      "destination": "/#approach",
+      "permanent": false
+    },
+    {
+      "source": "/about/",
+      "destination": "/#approach",
+      "permanent": false
+    },
+    {
+      "source": "/contact",
+      "destination": "/#contact",
+      "permanent": false
+    },
+    {
+      "source": "/contact/",
+      "destination": "/#contact",
+      "permanent": false
+    },
+    {
+      "source": "/services",
+      "destination": "/#approach",
+      "permanent": false
+    },
+    {
+      "source": "/services/(.*)",
+      "destination": "/#approach",
+      "permanent": false
+    },
+    {
+      "source": "/llms-full.txt",
+      "destination": "/llms.txt",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/(.*)",
@@ -62,30 +98,36 @@
       "destination": "/docs/$1"
     },
     {
-      "source": "/audit",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/audit/",
-      "destination": "/index.html"
-    },
-    {
       "source": "/admin",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/admin/",
-      "destination": "/index.html"
+      "destination": "/app.html"
     },
     {
       "source": "/admin/(.*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
+    },
+    {
+      "source": "/audit",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/audit/",
+      "destination": "/app.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/lead-alerts",
+      "schedule": "*/5 * * * *"
     }
   ],
   "functions": {
     "api/lead.js": {
-      "maxDuration": 10,
+      "maxDuration": 20,
       "memory": 1024
+    },
+    "api/lead-alerts.js": {
+      "maxDuration": 60,
+      "memory": 512
     },
     "api/report.js": {
       "maxDuration": 30,

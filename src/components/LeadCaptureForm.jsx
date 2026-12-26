@@ -22,7 +22,8 @@ const LeadCaptureForm = () => {
         setStatus('submitting');
 
         try {
-            // Posting to our internal serverless function which routes to Airtable
+            // Not used by the public site since December 2026. /api/lead also needs `consent: true`,
+            // which this form does not ask for, so it would be refused.
             const response = await fetch('/api/lead', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { HOME_FAQS } from '../src/data/homeFaqs.js'
 
 const rootDir = fileURLToPath(new URL('..', import.meta.url))
 
@@ -67,6 +66,26 @@ const extractVisibleFaqs = (html) => {
   }))
 }
 
+test('homepage is crawlable HTML with H1, www canonical, and DutyGraph link', () => {
+  const html = read('index.html')
+
+  assert.match(html, /<h1[^>]*>[\s\S]*Intelligence/)
+  assert.equal(extractCanonical(html), 'https://www.tier4intelligence.com/')
+  assert.match(html, /https:\/\/dutygraph\.com\//)
+  assert.match(html, /DutyGraph: map who does what in your company/)
+  assert.match(html, /href="#contact"|href="\/#contact"/)
+  assert.doesNotMatch(html, /id="root"/)
+})
+
+test('homepage meta description is 150 to 160 characters', () => {
+  const description = extractMetaDescription(read('index.html'))
+  assert.ok(
+    description.length >= 150 && description.length <= 160,
+    `homepage description is ${description.length} characters`,
+  )
+  assert.doesNotMatch(description, /—/)
+})
+
 test('inner pages use www canonicals', () => {
   for (const relativePath of INNER_PAGES) {
     const canonical = extractCanonical(read(relativePath))
@@ -81,9 +100,8 @@ test('robots.txt points the sitemap at the www host', () => {
   assert.doesNotMatch(robots, /Sitemap: https:\/\/tier4intelligence\.com\/sitemap\.xml/)
 })
 
-test('meta descriptions are 150 to 160 characters', () => {
-  const pages = ['index.html', ...INNER_PAGES]
-  for (const relativePath of pages) {
+test('inner-page meta descriptions are 150 to 160 characters', () => {
+  for (const relativePath of INNER_PAGES) {
     const description = extractMetaDescription(read(relativePath))
     assert.ok(
       description.length >= 150 && description.length <= 160,
@@ -93,19 +111,11 @@ test('meta descriptions are 150 to 160 characters', () => {
   }
 })
 
-test('FAQPage schema matches visible questions and answers', () => {
+test('inner-page FAQPage schema matches visible questions and answers', () => {
   for (const relativePath of INNER_PAGES) {
     const html = read(relativePath)
     assert.deepEqual(extractFaqSchema(html), extractVisibleFaqs(html), relativePath)
   }
-})
-
-test('homepage FAQ data matches JSON-LD', () => {
-  const schema = extractFaqSchema(read('index.html'))
-  assert.deepEqual(
-    schema,
-    HOME_FAQS.map((item) => ({ question: item.question, answer: item.answer })),
-  )
 })
 
 test('services index uses the AI consulting title', () => {
@@ -125,8 +135,12 @@ test('AI Opportunity Audit page has in-body CTAs and a direct-answer section', (
   assert.match(html, /<h2 class="section-title">What is an AI audit\?<\/h2>/)
 })
 
-test('site pages and llms files link to DutyGraph', () => {
+test('site pages and llms.txt link to DutyGraph', () => {
   const files = [
+    'index.html',
+    'public/404.html',
+    'public/privacy/index.html',
+    'public/llms.txt',
     'src/components/Footer.jsx',
     'about/index.html',
     'contact/index.html',
@@ -136,16 +150,21 @@ test('site pages and llms files link to DutyGraph', () => {
     'services/custom-ai-solutions/index.html',
     'services/ai-enablement-training/index.html',
     'services/fractional-ai-leadership/index.html',
-    '404.html',
-    'public/llms.txt',
-    'public/llms-full.txt',
   ]
 
   for (const relativePath of files) {
     const contents = read(relativePath)
     assert.match(contents, /https:\/\/dutygraph\.com\//, relativePath)
-    assert.match(contents, /DutyGraph: map who does what in your company|DutyGraph is the work-mapping product/, relativePath)
   }
+
+  assert.match(
+    read('index.html'),
+    /DutyGraph: map who does what in your company/,
+  )
+  assert.match(
+    read('public/llms.txt'),
+    /DutyGraph: map who does what in your company|map who does what in your company/,
+  )
 })
 
 test('vercel.json does not rewrite unknown routes to the homepage', () => {
@@ -157,4 +176,6 @@ test('vercel.json does not rewrite unknown routes to the homepage', () => {
   )
   assert.ok(config.rewrites.some((rule) => rule.source === '/admin/(.*)'))
   assert.ok(config.rewrites.some((rule) => rule.source === '/audit'))
+  assert.ok(config.rewrites.every((rule) => rule.destination !== '/index.html'))
+  assert.ok(config.redirects.some((rule) => rule.source === '/services/(.*)'))
 })

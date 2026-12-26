@@ -1,3 +1,5 @@
+import { alertSettings, cleanLead, emailUnsaved, isEmail, sendAlert, storeLead } from './_leads.js';
+
 const ALLOWED_ORIGINS = [
     'https://tier4intelligence.com',
     'https://www.tier4intelligence.com',
@@ -10,12 +12,20 @@ function isAllowedOrigin(origin) {
     return ALLOWED_ORIGINS.includes(origin);
 }
 
-function sanitize(str, maxLen = 500) {
-    if (typeof str !== 'string') return '';
-    return str.slice(0, maxLen).replace(/<[^>]*>/g, '').trim();
+// Takes the contact form and, with form: 'report', the form in an audit report.
+//
+// What the answer means:
+//   200 success, alerted: true    the team has been emailed. `saved` says whether the lead is
+//                                 also stored; if not, the email says it is the only copy
+//   202 success, alerted: false   the lead is stored, but the email has not gone out yet
+//                                 (api/lead-alerts.js and the next lead try again); the form
+//                                 says so
+//   anything else                 neither stored nor emailed, so the form keeps the message and
+//                                 offers another way to reach us. `code` is "invalid" when the
+//                                 visitor can fix something, else "rejected" or "undelivered".
+function fail(res, status, code, error) {
+    return res.status(status).json({ success: false, code, error });
 }
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default async function handler(req, res) {
     const origin = req.headers.origin || '';
@@ -29,69 +39,67 @@ export default async function handler(req, res) {
     if (req.method === 'OPTIONS') return res.status(200).end();
     if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
-    const lead = req.body;
-
-    // Bot detection: honeypot field filled or form submitted too fast (< 3s)
-    if (lead._hp) {
-        console.log('[lead.js] Honeypot triggered, rejecting silently');
-        return res.status(200).json({ success: true, message: 'Thank you! We will be in touch shortly.' });
-    }
-    if (lead._t && Date.now() - Number(lead._t) < 3000) {
-        console.log('[lead.js] Timing check failed (too fast), rejecting silently');
-        return res.status(200).json({ success: true, message: 'Thank you! We will be in touch shortly.' });
+    const body = req.body;
+    if (!body || typeof body !== 'object') {
+        return fail(res, 400, 'invalid', 'First name and email are required');
     }
 
-    if (!lead || !lead.email || !lead.firstName) {
-        return res.status(400).json({ error: 'First name and email are required' });
+    // Bot detection: honeypot field filled or form submitted too fast (< 3s).
+    // Autofill or a quick resend can trip these too, so say the message was not taken.
+    if (body._hp) {
+        console.log('[lead.js] Honeypot triggered, not delivered');
+        return fail(res, 400, 'rejected', 'This message was not accepted');
+    }
+    const elapsed = body._t ? Date.now() - Number(body._t) : NaN; // negative when the visitor's clock runs fast
+    if (elapsed >= 0 && elapsed < 3000) {
+        console.log('[lead.js] Timing check failed (too fast), not delivered');
+        return fail(res, 429, 'rejected', 'This message was sent too quickly. Please try again');
     }
 
-    if (!EMAIL_RE.test(lead.email)) {
-        return res.status(400).json({ error: 'Invalid email address' });
+    const lead = cleanLead(body);
+    if (!lead.first_name || !lead.email) {
+        return fail(res, 400, 'invalid', 'First name and email are required');
+    }
+    if (!isEmail(lead.email)) {
+        return fail(res, 400, 'invalid', 'Invalid email address');
+    }
+    if (body.consent !== true) {
+        return fail(res, 400, 'invalid', 'Please tick the box so we may contact you about this message');
     }
 
-    const AIRTABLE_PAT = process.env.AIRTABLE_PAT;
-    const AIRTABLE_BASE_ID = process.env.AIRTABLE_BASE_ID;
-    const AIRTABLE_TABLE_NAME = process.env.AIRTABLE_TABLE_NAME;
-
-    if (!AIRTABLE_PAT || !AIRTABLE_BASE_ID || !AIRTABLE_TABLE_NAME) {
-        console.error('[lead.js] MISSING AIRTABLE ENV VARS');
-        return res.status(200).json({ success: true, message: 'Thank you! We will be in touch shortly.' });
-    }
-
-    const fields = {
-        'First Name': sanitize(lead.firstName, 100),
-        'Last Name': sanitize(lead.lastName, 100),
-        'Email': sanitize(lead.email, 254),
-        'Phone': sanitize(lead.phone, 30),
-        'Company URL': sanitize(lead.companyUrl, 500),
-        'Message': sanitize(lead.message, 2000),
-        'Source': 'Website - Tier4flywheel',
-        'Submitted At': new Date().toISOString()
-    };
-
+    const started = Date.now();
+    const settings = alertSettings();
+    let stored;
     try {
-        const airtableRes = await fetch(
-            `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(AIRTABLE_TABLE_NAME)}`,
-            {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${AIRTABLE_PAT}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ fields })
-            }
-        );
-
-        if (airtableRes.ok) {
-            return res.status(200).json({ success: true, message: 'Lead captured successfully.' });
-        }
-
-        const errBody = await airtableRes.text();
-        console.error('[lead.js] Airtable error:', airtableRes.status, errBody);
+        stored = await storeLead(lead);
     } catch (err) {
-        console.error('[lead.js] Airtable request failed:', err.message);
+        // Not stored. An email the team receives still captures the lead.
+        console.error('[lead.js] Lead not stored:', err.message);
+        try {
+            if (!settings) throw new Error('LEAD_NOTIFY_TO, LEAD_NOTIFY_FROM or LEAD_NOTIFY_RESEND_KEY is missing or invalid');
+            await emailUnsaved(lead, settings, 3500);
+            return res.status(200).json({ success: true, alerted: true, saved: false, message: 'Lead emailed.' });
+        } catch (mailErr) {
+            console.error('[lead.js] Lead not emailed either:', mailErr.message);
+            return fail(res, 502, 'undelivered', 'We could not deliver your message');
+        }
     }
 
-    // Airtable failed - still return success to user (lead is logged by Vercel)
-    return res.status(200).json({ success: true, message: 'Thank you! We will be in touch shortly.' });
+    // Stored. Email the team now; whatever goes wrong here is tried again later.
+    let alerted = stored.alerted;
+    if (!alerted) {
+        if (!settings) console.error(`[lead.js] Lead ${stored.id} is stored but nobody was emailed: LEAD_NOTIFY_TO, LEAD_NOTIFY_FROM or LEAD_NOTIFY_RESEND_KEY is missing or invalid`);
+        try {
+            alerted = settings ? (await sendAlert(settings, { leadId: stored.id, timeoutMs: 3000 }))?.sent === true : false;
+        } catch (err) {
+            console.error(`[lead.js] Alert for lead ${stored.id} will be retried:`, err.message);
+        }
+        // Email works right now, so also send one earlier lead that is still waiting, if any.
+        if (alerted && Date.now() - started < 4000) {
+            await sendAlert(settings, { timeoutMs: 2000 }).catch((err) => console.error('[lead.js] No earlier lead retried:', err.message));
+        }
+    }
+    return alerted
+        ? res.status(200).json({ success: true, alerted: true, saved: true, message: 'Lead captured successfully.' })
+        : res.status(202).json({ success: true, alerted: false, saved: true, message: 'Lead saved. The email alert will be retried.' });
 }

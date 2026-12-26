@@ -1,3 +1,7 @@
+import React, { useLayoutEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Identity from './components/Identity';
@@ -8,13 +12,25 @@ import Philosophy from './components/Philosophy';
 import SocialProof from './components/SocialProof';
 import BeyondHomeServices from './components/BeyondHomeServices';
 import FAQSection from './components/FAQSection';
-import HomeFAQ from './components/HomeFAQ';
 import CTASection from './components/CTASection';
 import Footer from './components/Footer';
 
+gsap.registerPlugin(ScrollTrigger);
+
 function App() {
+  const appRef = useRef(null);
+
+  useLayoutEffect(() => {
+    // Setup global GSAP context
+    let ctx = gsap.context(() => {
+      // Global animations can go here if needed
+    }, appRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <div className="relative w-full min-h-screen">
+    <div ref={appRef} className="relative w-full min-h-screen">
       <Navbar />
       <Hero />
       <Identity />
@@ -24,7 +40,6 @@ function App() {
       <BeyondHomeServices />
       <Flywheel />
       <FAQSection />
-      <HomeFAQ />
       <AIReadinessAudit />
       <CTASection />
       <Footer />

@@ -20,8 +20,23 @@
   const others = () => [link(`mailto:${EMAIL}`, EMAIL), " or call ", link("tel:+18885444500", "+1 (888) 544-4500"), "."];
 
   /* Where the visitor came from: what the site noted earlier in this tab (site.js), else this
-     arrival. The server checks every value again. */
+     arrival. Under Global Privacy Control or Do Not Track, attribution is neither stored nor sent.
+     The server checks every value again. */
+  const privacySignal = () => {
+    const nav = typeof navigator === "object" && navigator ? navigator : null;
+    const win = typeof window === "object" && window ? window : null;
+    return (
+      nav?.globalPrivacyControl === true ||
+      nav?.doNotTrack === "1" ||
+      nav?.doNotTrack === "yes" ||
+      win?.doNotTrack === "1"
+    );
+  };
   const attribution = () => {
+    if (privacySignal()) {
+      try { sessionStorage.removeItem("t4-attribution-v1"); } catch { /* storage off */ }
+      return {};
+    }
     let touches = null;
     try { touches = JSON.parse(sessionStorage.getItem("t4-attribution-v1")); } catch { /* storage off */ }
     if (!touches?.first) {
@@ -29,7 +44,7 @@
       for (const [k, v] of new URLSearchParams(location.search)) if (/^(utm_(source|medium|campaign|term|content)|gclid|gbraid|wbraid|li_fat_id|fbclid|oppref)$/.test(k)) now[k] = v;
       try {
         const from = new URL(document.referrer);
-        if (from.origin !== location.origin) now.referrer_host = from.hostname;
+        if (from.origin !== location.origin && /^https?:$/.test(from.protocol)) now.referrer_host = from.hostname;
       } catch { /* a direct visit */ }
       touches = { first: now, last: now };
     }

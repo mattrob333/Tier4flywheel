@@ -5,22 +5,23 @@
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const live = /(^|\.)tier4intelligence\.com$/.test(location.hostname);
 
-  /* Analytics: Google Tag Manager, on the live domain only (same container as the old site). */
-  if (live) {
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-    const s = document.createElement("script");
-    s.async = true;
-    s.src = "https://www.googletagmanager.com/gtm.js?id=GTM-TGHWR379";
-    document.head.appendChild(s);
-  }
-
   /* Where the visitor came from: the first and the latest arrival in this tab, sent only with the
      contact form. The same names and rules as DutyGraph's attribution.js, but never kept longer than
-     the tab, and not stored at all under Global Privacy Control or Do Not Track. The server checks
-     every value again. */
+     the tab. Under Global Privacy Control or Do Not Track, attribution is neither stored nor sent.
+     The server checks every value again. */
   const attribution = (() => {
     const KEY = "t4-attribution-v1";
+    const nav = typeof navigator === "object" && navigator ? navigator : null;
+    const win = typeof window === "object" && window ? window : null;
+    const privacySignal =
+      nav?.globalPrivacyControl === true ||
+      nav?.doNotTrack === "1" ||
+      nav?.doNotTrack === "yes" ||
+      win?.doNotTrack === "1";
+    if (privacySignal) {
+      try { sessionStorage.removeItem(KEY); } catch { /* storage off */ }
+      return {};
+    }
     const FIELDS = ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "gclid", "gbraid", "wbraid", "li_fat_id", "fbclid", "oppref"];
     const now = { landing_page: location.pathname };
     const query = new URLSearchParams(location.search);
@@ -32,12 +33,11 @@
       const from = new URL(document.referrer);
       if (from.origin !== location.origin && /^https?:$/.test(from.protocol)) now.referrer_host = from.hostname; /* the site only, never the page */
     } catch { /* no referrer: a direct visit */ }
-    const keep = navigator.globalPrivacyControl !== true && navigator.doNotTrack !== "1";
     let saved = null;
-    try { if (keep) saved = JSON.parse(sessionStorage.getItem(KEY)); } catch { /* storage off */ }
+    try { saved = JSON.parse(sessionStorage.getItem(KEY)); } catch { /* storage off */ }
     const arrived = now.referrer_host || FIELDS.some((f) => now[f]);
     const touches = { first: saved?.first || now, last: arrived || !saved?.last ? now : saved.last };
-    try { if (keep) sessionStorage.setItem(KEY, JSON.stringify(touches)); } catch { /* storage off */ }
+    try { sessionStorage.setItem(KEY, JSON.stringify(touches)); } catch { /* storage off */ }
     return Object.fromEntries(Object.entries(touches).flatMap(([touch, values]) => Object.entries(values).map(([k, v]) => [`${touch}_${k}`, v])));
   })();
 

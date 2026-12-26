@@ -4,7 +4,7 @@
 // It emails every stored lead whose alert has not been accepted yet. It answers 5xx when
 // something needs a person, so a problem shows up as a failing run in Vercel.
 import { timingSafeEqual } from 'node:crypto';
-import { alertSettings, sendAlert } from './_leads.js';
+import { alertSettings, pauseStaleAlerts, purgeExpiredLeads, retentionPolicy, retryPolicy, sendAlert } from './_leads.js';
 
 // Vercel stops this function at 60 seconds (vercel.json); start nothing new after 40.
 const BUDGET_MS = 40000;
@@ -30,19 +30,34 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'Lead alerts are not configured' });
   }
 
+  const retry = retryPolicy();
+  const retention = retentionPolicy();
   let sent = 0;
   let failed = 0;
+  let paused = 0;
+  let purged = 0;
   try {
     const started = Date.now();
+    if (retry) {
+      paused = await pauseStaleAlerts(retry.maxAttempts);
+      if (paused > 0) console.error(`[lead-alerts] Paused ${paused} stale lead alert(s) for operator review`);
+    }
     while (Date.now() - started < BUDGET_MS) {
       const result = await sendAlert(settings);
       if (!result) break;
       if (result.sent) sent += 1;
       else failed += 1;
     }
+    if (retention && Date.now() - started < BUDGET_MS) {
+      purged = await purgeExpiredLeads(retention);
+      if (purged > 0) console.log(`[lead-alerts] Purged ${purged} expired lead row(s)`);
+    }
   } catch (err) {
     console.error('[lead-alerts] Storage failed:', err.message);
     return res.status(502).json({ error: 'Lead storage failed', sent, failed });
   }
-  return res.status(failed ? 502 : 200).json({ sent, failed });
+  const body = { sent, failed };
+  if (retry) body.paused = paused;
+  if (retention) body.purged = purged;
+  return res.status(failed || paused ? 502 : 200).json(body);
 }

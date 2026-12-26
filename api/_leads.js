@@ -201,3 +201,50 @@ export async function sendAlert(settings, { leadId = null, timeoutMs = 5000 } = 
   });
   return { id: row.id, sent: Boolean(receipt) };
 }
+
+// ---- Optional policy controls (no built-in default; unset means disabled) ----
+
+export function parsePositiveInt(raw, min, max) {
+  if (raw === undefined || raw === null) return null;
+  const value = String(raw).trim();
+  if (!/^\d+$/.test(value)) return null;
+  const n = Number(value);
+  return Number.isSafeInteger(n) && n >= min && n <= max ? n : null;
+}
+
+export function retryPolicy(env = process.env) {
+  const raw = env.LEAD_ALERT_MAX_ATTEMPTS;
+  if (raw === undefined || String(raw).trim() === '') return null;
+  const maxAttempts = parsePositiveInt(raw, 1, 10000);
+  if (!maxAttempts) {
+    console.error('[leads] LEAD_ALERT_MAX_ATTEMPTS is invalid; stale alert pausing disabled');
+    return null;
+  }
+  return { maxAttempts };
+}
+
+export function retentionPolicy(env = process.env) {
+  const raw = env.LEAD_RETENTION_DAYS;
+  if (raw === undefined || String(raw).trim() === '') return null;
+  const retentionDays = parsePositiveInt(raw, 1, 3650);
+  if (!retentionDays) {
+    console.error('[leads] LEAD_RETENTION_DAYS is invalid; automatic retention purge disabled');
+    return null;
+  }
+  const includeUnalerted = String(env.LEAD_RETENTION_INCLUDE_UNALERTED || '').trim().toLowerCase() === 'true';
+  return { retentionDays, includeUnalerted };
+}
+
+export async function pauseStaleAlerts(maxAttempts, timeoutMs = 5000) {
+  const count = await rpc('pause_stale_website_lead_alerts', { p_max_attempts: maxAttempts }, timeoutMs);
+  return typeof count === 'number' && Number.isFinite(count) ? count : Number(count?.[0]?.pause_stale_website_lead_alerts ?? 0);
+}
+
+export async function purgeExpiredLeads({ retentionDays, includeUnalerted = false, limit = 200 }, timeoutMs = 5000) {
+  const count = await rpc(
+    'purge_expired_website_leads',
+    { p_retention_days: retentionDays, p_limit: limit, p_include_unalerted: includeUnalerted === true },
+    timeoutMs,
+  );
+  return typeof count === 'number' && Number.isFinite(count) ? count : Number(count?.[0]?.purge_expired_website_leads ?? 0);
+}

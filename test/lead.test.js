@@ -54,6 +54,7 @@ test.beforeEach(() => {
   storage = database;
   resend = () => json({ id: `email-${emails.length + 1}` });
   Object.assign(process.env, ENV);
+  delete process.env.RESEND_API_KEY;
   globalThis.setTimeout = (fn, ms, ...a) => realTimeout(fn, ms === 500 ? 0 : ms, ...a); // the pause before a second try
   console.log = (...a) => logs.push(a.join(' '));
   console.error = (...a) => logs.push(a.join(' '));
@@ -74,6 +75,7 @@ test.afterEach(() => {
   globalThis.setTimeout = realTimeout;
   Object.assign(console, realLog);
   Object.keys(ENV).forEach((k) => { delete process.env[k]; });
+  delete process.env.RESEND_API_KEY;
 });
 
 const lead = (extra = {}) => ({
@@ -192,6 +194,7 @@ for (const key of ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY']) {
 
 test('nothing set up at all is never a success', async () => {
   Object.keys(ENV).forEach((k) => { delete process.env[k]; });
+  delete process.env.RESEND_API_KEY;
   assertNotDelivered(await post(lead()), 502, 'undelivered');
   assert.equal(calls.length, 0);
   assert.match(logs.join('\n'), /Lead not emailed either: LEAD_NOTIFY_TO/);
@@ -508,4 +511,102 @@ test('empty details are left out of the email', () => {
   const email = leadEmail({ id: 'x', first_name: 'Ann', last_name: '', email: 'a@example.com', phone: '', company_url: '', message: '', source: 's', attribution: {}, consent_version: 'v', created_at: '2026-12-24T12:00:00+00:00' }, { from: 'f', to: ['t'] });
   assert.doesNotMatch(email.text, /Phone|Company|Message:/);
   assert.equal(email.subject, 'New message from tier4intelligence.com · Ann');
+});
+
+test('alertSettings falls back to RESEND_API_KEY only when LEAD_NOTIFY_RESEND_KEY is absent', () => {
+  const base = { LEAD_NOTIFY_TO: 'team@example.com', LEAD_NOTIFY_FROM: 'leads@example.com' };
+  assert.equal(alertSettings({ ...base, LEAD_NOTIFY_RESEND_KEY: 'fake-primary-key' }).key, 'fake-primary-key');
+  for (const absent of [undefined, '', '   ']) {
+    assert.equal(alertSettings({ ...base, LEAD_NOTIFY_RESEND_KEY: absent, RESEND_API_KEY: ' fake-fallback-key ' }).key, 'fake-fallback-key');
+  }
+  assert.equal(alertSettings({ ...base, LEAD_NOTIFY_RESEND_KEY: 'fake-primary-key', RESEND_API_KEY: 'fake-fallback-key' }).key, 'fake-primary-key');
+  for (const badPrimary of ['fake-primary\nkey', 'bad key']) {
+    assert.equal(alertSettings({ ...base, LEAD_NOTIFY_RESEND_KEY: badPrimary, RESEND_API_KEY: 'fake-fallback-key' }), null);
+  }
+  for (const badFallback of [undefined, '', '   ', 'fake-fallback\nkey', 'bad key']) {
+    assert.equal(alertSettings({ ...base, RESEND_API_KEY: badFallback }), null);
+  }
+  assert.equal(alertSettings(base), null);
+});
+
+test('storage down: contact and report forms succeed via RESEND_API_KEY fallback when primary is absent', async () => {
+  delete process.env.LEAD_NOTIFY_RESEND_KEY;
+  process.env.RESEND_API_KEY = 'fake-fallback-key';
+  for (const [status, extra] of [[404, {}], [503, { form: 'report' }]]) {
+    emails = [];
+    calls = [];
+    storage = () => json({ code: 'PGRST202' }, status);
+    const r = await post(extra.form === 'report' ? reportLead() : lead());
+    assert.equal(r.status, 200);
+    assert.deepEqual([r.body.success, r.body.alerted, r.body.saved], [true, true, false]);
+    assert.equal(toResend().length, 1);
+    assert.equal(toResend()[0].init.headers.Authorization, 'Bearer fake-fallback-key');
+    assert.match(emails[0].text, /NOT SAVED in the database: this email is the only copy/);
+  }
+});
+
+test('storage down: RESEND_API_KEY fallback still fails visibly when Resend rejects or fails', async () => {
+  delete process.env.LEAD_NOTIFY_RESEND_KEY;
+  process.env.RESEND_API_KEY = 'fake-fallback-key';
+  storage = () => json({}, 503);
+  for (const status of [401, 500]) {
+    calls = [];
+    resend = () => json({ name: status === 401 ? 'invalid_api_key' : 'internal_server_error' }, status);
+    assertNotDelivered(await post(lead()), 502, 'undelivered');
+    assert.equal(toResend()[0].init.headers.Authorization, 'Bearer fake-fallback-key');
+  }
+});
+
+test('storage down: missing or invalid keys fail visibly without sending or logging secrets', async () => {
+  storage = () => json({}, 503);
+
+  // Neither key set
+  delete process.env.LEAD_NOTIFY_RESEND_KEY;
+  delete process.env.RESEND_API_KEY;
+  assertNotDelivered(await post(lead()), 502, 'undelivered');
+  assert.equal(toResend().length, 0);
+
+  // Absent primary + invalid fallback
+  process.env.RESEND_API_KEY = 'fake-fallback\nkey';
+  assertNotDelivered(await post(lead()), 502, 'undelivered');
+  assert.equal(toResend().length, 0);
+
+  // Invalid primary + valid fallback must NOT silently fall back
+  process.env.LEAD_NOTIFY_RESEND_KEY = 'fake-primary\nkey';
+  process.env.RESEND_API_KEY = 'fake-fallback-key';
+  assertNotDelivered(await post(lead()), 502, 'undelivered');
+  assert.equal(toResend().length, 0);
+  assert.doesNotMatch(logs.join('\n'), /fake-primary|fake-fallback/);
+});
+
+test('storage down: LEAD_NOTIFY_RESEND_KEY takes precedence over RESEND_API_KEY', async () => {
+  process.env.LEAD_NOTIFY_RESEND_KEY = 'fake-primary-key';
+  process.env.RESEND_API_KEY = 'fake-fallback-key';
+  storage = () => json({}, 503);
+  const r = await post(lead());
+  assert.equal(r.status, 200);
+  assert.deepEqual([r.body.success, r.body.alerted, r.body.saved], [true, true, false]);
+  assert.equal(toResend().length, 1);
+  assert.equal(toResend()[0].init.headers.Authorization, 'Bearer fake-primary-key');
+});
+
+test('cron retry job uses RESEND_API_KEY fallback and refuses invalid fallback', async () => {
+  delete process.env.LEAD_NOTIFY_RESEND_KEY;
+  process.env.RESEND_API_KEY = 'fake-fallback-key';
+  resend = () => json({}, 500);
+  assertSavedNotAlerted(await post(lead()));
+  rows[0].due = true;
+  calls = [];
+  resend = () => json({ id: 'email-fallback' });
+  const ok = await cron();
+  assert.equal(ok.status, 200);
+  assert.deepEqual(ok.body, { sent: 1, failed: 0 });
+  assert.equal(toResend()[0].init.headers.Authorization, 'Bearer fake-fallback-key');
+
+  process.env.RESEND_API_KEY = 'fake-bad\nfallback';
+  calls = [];
+  const bad = await cron();
+  assert.equal(bad.status, 503);
+  assert.equal(calls.length, 0);
+  assert.doesNotMatch(logs.join('\n'), /fake-bad|fake-fallback/);
 });

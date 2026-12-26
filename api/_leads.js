@@ -9,7 +9,7 @@
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY   storage, shared with the advisor audits
 //   LEAD_NOTIFY_TO                            who gets the alert, comma-separated
 //   LEAD_NOTIFY_FROM                          sender on a domain verified in Resend
-//   LEAD_NOTIFY_RESEND_KEY                    Resend API key
+//   LEAD_NOTIFY_RESEND_KEY                    Resend API key (falls back to RESEND_API_KEY when absent)
 import { createHash } from 'node:crypto';
 
 // Each form's label and the version of the wording next to its checkbox: change the version
@@ -104,7 +104,9 @@ export async function storeLead(lead) {
 export function alertSettings(env = process.env) {
   const to = [...new Set((env.LEAD_NOTIFY_TO || '').split(/[,;]/).map((s) => s.trim()).filter(isEmail))];
   const from = (env.LEAD_NOTIFY_FROM || '').trim();
-  const key = (env.LEAD_NOTIFY_RESEND_KEY || '').trim();
+  const primaryKey = typeof env.LEAD_NOTIFY_RESEND_KEY === 'string' ? env.LEAD_NOTIFY_RESEND_KEY.trim() : '';
+  const fallbackKey = typeof env.RESEND_API_KEY === 'string' ? env.RESEND_API_KEY.trim() : '';
+  const key = primaryKey || fallbackKey;
   return to.length && isEmail(from.replace(/^.*<([^<>]+)>$/, '$1')) && isKey(key) ? { to, from, key } : null;
 }
 

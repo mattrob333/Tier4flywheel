@@ -44,7 +44,7 @@ const AIReadinessAudit = () => {
         </div>
         <div className="mt-12 flex flex-col items-center gap-4">
           <a
-            href="#contact"
+            href="/#contact"
             className="magnetic-btn bg-brand-green text-white font-bold text-lg px-8 py-4 rounded-full inline-flex items-center justify-center space-x-2 shadow-[0_0_30px_rgba(94,192,138,0.3)]"
           >
             <span>Start an AI Opportunity Audit</span>

@@ -157,8 +157,10 @@
      plus consent and attribution.
      It only sends on the live domain and on this machine (localhost), never from a
      Vercel preview, whose /api/lead could write real leads.
-     "Thank you" appears only when the server says the lead is stored and the team was
-     emailed. Stored but not emailed yet (the server keeps trying) is said as it is.
+     "Thank you" appears only when the server confirms `alerted: true`. Stored but not
+     emailed yet (`saved: true`, `alerted: false`; the server keeps trying) is said as it
+     is. A bare `{ success: true }` without `saved: true` or `alerted: true` (such as from
+     an older or rolled-back API) is treated as unconfirmed.
      Otherwise what was typed stays in the form (and in this tab's session storage, so a
      reload keeps it) and the visitor gets a retry, a ready-made email and the phone
      number. */
@@ -249,9 +251,11 @@
       let sent = false, alerted = false, reason = "";
       try {
         const res = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: stop.signal });
-        const answer = await res.json().catch(() => ({}));
-        sent = res.ok && answer.success === true;
+        const raw = await res.json().catch(() => null);
+        const answer = raw && typeof raw === "object" ? raw : {};
+        const saved = answer.saved === true;
         alerted = answer.alerted === true;
+        sent = res.ok && answer.success === true && (saved || alerted);
         if (answer.code === "invalid") reason = String(answer.error || "");
         if (answer.code === "rejected") form.elements.website.value = ""; /* some browsers fill in the hidden spam field: let the retry through */
       } catch { /* offline, blocked or timed out: not sent */ }

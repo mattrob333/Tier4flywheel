@@ -334,25 +334,13 @@ function renderHTML(audit, source = '') {
     <div class="meta-note">${audit.meta.workflow}</div>
   </div>`;
   const issuesMarkup = issueRows || '<div style="color:#71717a;font-size:14px">No critical issues detected.</div>';
-  const remediationContent = `<div class="card">
-    <div class="card-title">Issues Found</div>
-    ${issuesMarkup}
-  </div>
-  <div class="cta-card">
-    <h3>Get Your Full Remediation Plan</h3>
-    <p>We can take ${domain} from ${total} to 75+ in under two weeks. One 30-minute call, we walk through every fix live — no commitment required.</p>
-    <div class="btn-row">
-      <a class="btn-primary" href="https://tier4intelligence.com/?utm_source=report&utm_medium=audit&utm_campaign=${utmDomain}" target="_blank">Book a Free Call →</a>
-    </div>
-  </div>`;
-  void remediationContent;
   const styledRemediationContent = `<div class="card">
     <div class="card-title">Issues Found</div>
     ${issuesMarkup}
   </div>
   <div class="cta-card">
     <h3>Get Your Full Remediation Plan</h3>
-    <p>We can take ${domain} from ${total} to 75+ in under two weeks. One 30-minute call, we walk through every fix live - no commitment required.</p>
+    <p>Book a 30-minute call and we will walk through the findings for ${domain} and prioritized remediation steps live - no commitment required.</p>
     <div class="btn-row">
       <a class="btn-primary" href="https://www.tier4intelligence.com/?utm_source=report&utm_medium=audit&utm_campaign=${utmDomain}#contact" target="_blank" rel="noopener">Book a Free Call -></a>
     </div>

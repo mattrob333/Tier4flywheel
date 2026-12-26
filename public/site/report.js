@@ -60,9 +60,11 @@
     let sent = false, alerted = false, reason = "";
     try {
       const res = await fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: stop.signal });
-      const answer = await res.json().catch(() => ({}));
-      sent = res.ok && answer.success === true;
+      const raw = await res.json().catch(() => null);
+      const answer = raw && typeof raw === "object" ? raw : {};
+      const saved = answer.saved === true;
       alerted = answer.alerted === true;
+      sent = res.ok && answer.success === true && (saved || alerted);
       if (answer.code === "invalid") reason = String(answer.error || "");
       if (answer.code === "rejected") form.elements.website.value = ""; /* some browsers fill in the hidden spam field: let the retry through */
     } catch { /* offline, blocked or timed out: not sent */ }

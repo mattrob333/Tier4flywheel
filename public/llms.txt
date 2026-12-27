@@ -16,6 +16,20 @@ Founder and CEO: Matt Roberson. Email: info@tier4intelligence.com. Phone: +1 (88
 
 - [DutyGraph](https://dutygraph.com/): a live map of how a company works, and where AI should go next
 - [DutyGraph for AI assistants](https://dutygraph.com/llms.txt): product details in this same format
+- [TakeoffSpeed](https://www.takeoffspeed.com/): plan-to-bid software for small general contractors, from a PDF plan set to a takeoff, quotes and a proposal
+
+## Free tools
+
+Each runs in the browser, needs no sign-up, and keeps what you enter on your own device.
+
+- [Task Triage](https://www.tier4intelligence.com/tools/task-triage/): decide which work AI should take first, from the hours a team actually spends
+- [Backup Plan](https://www.tier4intelligence.com/tools/backup-plan/): find the work a business can't do without one person, then get it written down
+- [Price Check](https://www.tier4intelligence.com/tools/price-check/): check vendor invoices against agreed prices, allowed surcharges and duplicates before paying
+- [Payout Tie-Out](https://www.tier4intelligence.com/tools/payout-tie-out/): tie Stripe and PayPal payouts to bank deposits, with fees, refunds and disputes split out and draft journal entries
+- [Meter to Invoice](https://www.tier4intelligence.com/tools/meter-to-invoice/): turn monthly usage into a QuickBooks Online invoice import file, with overages worked out and the billing month checked
+- [Seat Sweep](https://www.tier4intelligence.com/tools/seat-sweep/): see what a company pays for AI tools, who uses them, and where company data goes
+- [Agent Roster](https://www.tier4intelligence.com/tools/agent-roster/): find AI agents with no owner, or with more access than their owner
+- [Problem Radar](https://www.tier4intelligence.com/tools/problem-radar/): find problems people will pay to solve, before building anything
 
 ## Company
 

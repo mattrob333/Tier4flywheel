@@ -1,0 +1,2357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Payout Tie-Out</title>
+<meta name="description" content="Payout Tie-Out is a free tool that rebuilds Stripe and PayPal payouts from their exports, ties each one to a bank deposit, shows what is in transit at month-end, and drafts journal entries for review.">
+<link rel="canonical" href="https://www.tier4intelligence.com/tools/payout-tie-out/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Payout Tie-Out rebuilds each Stripe and PayPal payout from a CSV export, splitting out gross sales, fees, refunds and disputes, and matches each payout to a bank deposit. You paste or upload the exports and bank lines, set a period end to see what is in transit, and copy draft journal entries for month-end close. It is a ruled table on a stone page with indigo figures. Also called a Stripe payout reconciliation, PayPal reconciliation or processor clearing account tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+:root{
+  color-scheme:light dark;
+  --page:#e7e4df;--panel:#ffffff;--ink:#111111;--quiet:#5b5752;--rule:#cfcac2;
+  --accent:#4338ca;--on-accent:#ffffff;--tint:rgba(67,56,202,.08);--shade:rgba(0,0,0,.035);
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#171513;--panel:#211e1b;--ink:#f2efea;--quiet:#a49d94;--rule:#3a3530;
+  --accent:#8b85ff;--on-accent:#171513;--tint:rgba(139,133,255,.13);--shade:rgba(255,255,255,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#171513;--panel:#211e1b;--ink:#f2efea;--quiet:#a49d94;--rule:#3a3530;
+    --accent:#8b85ff;--on-accent:#171513;--tint:rgba(139,133,255,.13);--shade:rgba(255,255,255,.04);
+  }
+}
+html{background:var(--page);color:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.5;background:var(--page);color:var(--ink)}
+a{color:var(--ink);text-underline-offset:3px}
+h1,h2,h3,h4{margin:0}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.quiet{color:var(--quiet)}
+.small{font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type="file"]:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px}
+
+/* top bar and tabs */
+.top{padding:28px 0 14px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.brand h1{font-size:clamp(32px,5vw,44px);font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.brand .purpose{margin-top:8px;color:var(--quiet);font-size:18px;max-width:56ch}
+.datactl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status{color:var(--quiet);font-size:14px;margin-right:4px}
+.tabs{border-bottom:1px solid var(--rule)}
+.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:0 14px;color:var(--quiet);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tab:first-child{padding-left:0}
+.tab:hover{color:var(--ink)}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .count{font-weight:400}
+.tab[aria-current="page"] .count{color:var(--accent);font-weight:600}
+
+main{padding:22px 0 40px}
+main>.wrap{display:grid;gap:18px}
+.view{display:grid;gap:18px}
+.viewhead{display:grid;gap:4px}
+.viewhead h2{font-size:24px;font-weight:800;line-height:1.1}
+.viewhead p{color:var(--quiet);max-width:76ch}
+h3{font-size:19px;font-weight:800;line-height:1.2}
+.section{display:grid;gap:10px}
+.sechead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
+
+/* controls */
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(.94)}
+.btn.plain{background:transparent;border-color:transparent;color:var(--quiet);padding:0 10px}
+.btn.plain:hover{color:var(--ink);border-color:var(--rule)}
+.btn[disabled]{opacity:.55;cursor:default}
+.linkbtn{font:inherit;font-weight:600;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left;min-height:44px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:8px 10px;width:100%}
+textarea{resize:vertical;line-height:1.4}
+textarea.code{font-size:15px}
+input[type="checkbox"]{width:22px;height:22px;min-height:0;accent-color:var(--accent);margin:0}
+input:hover,select:hover,textarea:hover{border-color:var(--quiet)}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.field{display:grid;gap:4px;font-weight:600;font-size:14px}
+.check{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.ctlrow{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end}
+.ctlrow label.field{min-width:170px}
+.ctlrow .narrow{width:110px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
+/* panels and tables */
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px}
+.tablewrap{background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--quiet);padding:12px 10px 10px;border-bottom:1px solid var(--rule);vertical-align:bottom}
+td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top;overflow-wrap:anywhere}
+tbody tr:last-child td{border-bottom:0}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:600;border-top:1px solid var(--ink);border-bottom:0}
+.zero{color:var(--quiet)}
+.strong{font-weight:600}
+.big{font-weight:800}
+.diff{color:var(--accent);font-weight:800}
+.ties{color:var(--quiet);font-weight:600}
+.tag{display:inline-block;font-size:13px;font-weight:600;line-height:1.3;padding:2px 9px;border-radius:999px;border:1px solid var(--rule);white-space:nowrap;color:var(--ink);background:var(--page)}
+.tag.dashed{border-style:dashed;color:var(--quiet)}
+.tag.hot{border-color:var(--accent);color:var(--accent);background:transparent}
+.pname{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.pname .pid{color:var(--quiet);overflow-wrap:anywhere}
+.ptags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;align-items:center}
+tr.pdetail>td{background:var(--shade);padding:14px 14px 18px}
+.detail{display:grid;gap:14px}
+.detail .tablewrap{border-radius:6px}
+.detail th,.detail td{font-size:15px;padding:7px 8px}
+tr.flag td{background:var(--tint)}
+.hints{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.hints li{padding-left:14px;border-left:2px solid var(--rule)}
+.hints li.strongh{border-left-color:var(--accent)}
+.empty{background:var(--panel);border:1px dashed var(--rule);border-radius:8px;padding:24px 20px;display:grid;gap:12px;justify-items:start}
+.samplenote{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--panel);border:1px dashed var(--quiet);border-radius:8px;padding:10px 12px 10px 16px}
+.notice,.viewhead p.notice{font-weight:800;font-size:18px;color:var(--ink)}
+.msgline{font-weight:600}
+.msgline.err,.err{color:var(--accent);font-weight:600}
+.plainlist{margin:0;padding-left:20px;display:grid;gap:8px}
+.addgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px 28px}
+.addmain{display:grid;gap:10px;align-content:start}
+.formats{display:grid;gap:10px;align-content:start}
+.drop.over{outline:3px dashed var(--accent);outline-offset:-6px}
+.filelist{display:grid;gap:10px}
+.file{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;display:grid;gap:10px}
+.filehead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.filehead h4{font-size:17px;font-weight:800;overflow-wrap:anywhere}
+.filemeta{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--quiet);font-size:15px}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px}
+details{background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+details>summary{cursor:pointer;font-weight:600;padding:10px 16px;min-height:44px;display:flex;align-items:center;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:12px;flex:none;transition:transform .15s}
+details[open]>summary::before{transform:rotate(45deg)}
+details>.inner{padding:4px 16px 18px;display:grid;gap:12px}
+details.inset{background:transparent;border-color:var(--rule)}
+details.inset>summary{padding-left:12px}
+.how{margin:0;padding-left:20px;display:grid;gap:8px;max-width:84ch}
+pre.msg{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.45;background:var(--page);border-radius:6px;padding:12px 14px;max-height:320px;overflow:auto}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.fig{background:var(--panel);padding:16px 20px;display:grid;gap:2px;align-content:start}
+.fig .n{font-size:40px;font-weight:800;line-height:1.05;color:var(--accent);overflow-wrap:anywhere}
+.fig .n .cur{font-size:18px;font-weight:600;color:var(--quiet);margin-left:6px;white-space:nowrap;display:inline-block}
+.fig .l{color:var(--quiet);font-size:15px;margin-top:4px}
+.fig .more{font-size:14px;color:var(--quiet)}
+.bignum{font-size:40px;font-weight:800;line-height:1.05;color:var(--accent)}
+
+/* entries */
+.entries{display:grid;gap:14px}
+.entry{background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.entryhead{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between;padding:12px 14px 6px}
+.entryhead h4{font-size:17px;font-weight:800;overflow-wrap:anywhere}
+.entry table{border-top:1px solid var(--rule);table-layout:fixed}
+.entry td.acct{font-weight:600}
+.entrycheck{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 14px;border-top:1px solid var(--rule);font-size:15px}
+.ok{font-weight:800}
+.bad{font-weight:800;color:var(--accent)}
+.acctgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 14px}
+.ai-box{border:1px solid var(--ink);border-radius:8px;padding:14px 16px;display:grid;gap:10px;background:var(--panel)}
+.ai-box ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.drafttag{font-size:14px;font-weight:600;color:var(--quiet)}
+.ai-wrap{display:grid;gap:10px}
+body:not(.ai-on) .ai-only{display:none!important}
+
+/* dialogs and toast */
+dialog{border:1px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg{padding:20px;display:grid;gap:14px}
+.dlg h2{font-size:24px;font-weight:800;line-height:1.1}
+.dlg-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:0 auto;max-width:560px;background:var(--ink);color:var(--page);border-radius:8px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:50;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s,transform .18s}
+#toast.show{opacity:1;pointer-events:auto;transform:none}
+#toast .btn{background:transparent;color:var(--page);border-color:var(--quiet)}
+#toast span{padding:10px 0}
+
+footer.foot{border-top:1px solid var(--rule);padding:22px 0 80px}
+footer .wrap{display:grid;gap:6px}
+footer a{font-weight:600}
+
+/* stacked tables on narrow screens */
+@media (max-width:900px){
+  .stack thead,.stack colgroup{display:none}
+  .stack,.stack tbody,.stack tfoot{display:block}
+  .stack tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+  .stack tbody tr:last-child{border-bottom:0}
+  .stack tfoot tr{border-top:1px solid var(--ink)}
+  .stack td{display:block;border:0;padding:0}
+  .stack td.full{grid-column:1/-1}
+  .stack td.num{text-align:left;white-space:normal}
+  .stack td[data-label]::before{content:attr(data-label);display:block;font-size:13px;color:var(--quiet);font-weight:600;margin-bottom:1px}
+  .stack td[data-label=""]::before{display:none}
+  .stack.three tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stack tr.pdetail{display:block;padding:0}
+  .stack tr.pdetail>td{display:block;padding:12px}
+  .addgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fig{padding:14px 16px}
+  .fig .n,.bignum{font-size:30px}
+  .panel{padding:16px}
+}
+@media (max-width:480px){
+  .brand .purpose{font-size:17px}
+  .status{flex-basis:100%}
+  .tab{padding:0 10px}
+  .stack tr{grid-template-columns:minmax(0,1fr)}
+  .stack.two tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .stack.three tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Payout Tie-Out</h1>
+      <p class="purpose">Tie every Stripe and PayPal payout to the bank, with fees, refunds and disputes split out.</p>
+    </div>
+    <div class="datactl">
+      <span class="status" id="save-status" role="status">Saved in this browser</span>
+      <button class="btn" id="copy-data" type="button" data-act="copy-data">Copy data</button>
+      <button class="btn" id="paste-data" type="button" data-act="paste-open">Paste data</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Views">
+  <div class="wrap">
+    <a class="tab" id="tab-import" href="#import">Import <span class="count" id="count-import"></span></a>
+    <a class="tab" id="tab-payouts" href="#payouts">Payouts <span class="count" id="count-payouts"></span></a>
+    <a class="tab" id="tab-bank" href="#bank">Bank <span class="count" id="count-bank"></span></a>
+    <a class="tab" id="tab-entries" href="#entries">Entries <span class="count" id="count-entries"></span></a>
+  </div>
+</nav>
+
+<main id="main">
+  <div class="wrap">
+    <div id="sample-note"></div>
+
+    <section class="view" id="view-import" aria-labelledby="h-import">
+      <div class="viewhead">
+        <h2 id="h-import">Import</h2>
+        <p>Paste or upload Stripe and PayPal CSV exports. The format is read from the headers. Check the columns if a guess is wrong.</p>
+      </div>
+      <div id="imp-figs"></div>
+      <div class="panel drop" id="imp-drop">
+        <div class="addgrid">
+          <div class="addmain">
+            <label class="field" for="imp-text">Paste a CSV export</label>
+            <textarea class="code" id="imp-text" rows="5" spellcheck="false" placeholder="Paste the whole file, header row included"></textarea>
+            <div class="toolbar">
+              <button class="btn primary" id="imp-add" type="button" data-act="imp-add">Add export</button>
+              <input class="sr" type="file" id="imp-file" accept=".csv,.txt,text/csv,text/plain" multiple>
+              <label class="btn" for="imp-file" id="imp-file-label">Choose CSV files</label>
+              <span class="quiet small">or drop files here</span>
+            </div>
+            <div id="imp-msg" role="status"></div>
+          </div>
+          <div class="formats">
+            <h3>Exports it reads</h3>
+            <ul class="plainlist">
+              <li><strong>Stripe balance history.</strong> id, Type, Source, Amount, Fee, Net, Currency, Created, Available On, Description, Transfer.</li>
+              <li><strong>Stripe payout reconciliation, itemized.</strong> balance_transaction_id, reporting_category, gross, fee, net, automatic_payout_id.</li>
+              <li><strong>PayPal activity download.</strong> Date, Time, Type, Status, Currency, Gross, Fee, Net, Transaction ID, Balance Impact.</li>
+            </ul>
+            <p class="quiet small">Bank lines go on the <a href="#bank">Bank</a> tab.</p>
+          </div>
+        </div>
+      </div>
+      <div id="imp-files"></div>
+      <div id="imp-cats"></div>
+      <div id="imp-unclassified"></div>
+      <div class="panel" id="imp-limits">
+        <h3>What it doesn't do</h3>
+        <p style="margin-top:6px;max-width:84ch">It has no live connection to Stripe, PayPal or any accounting system: it reads only the files you give it. It doesn't convert currencies. It doesn't build revenue recognition schedules. The entries it drafts are for your review and are never posted.</p>
+      </div>
+    </section>
+
+    <section class="view" id="view-payouts" aria-labelledby="h-payouts" hidden>
+      <div class="viewhead">
+        <h2 id="h-payouts">Payouts</h2>
+        <p>Each payout rebuilt from its rows: gross charges, refunds, disputes, fees and adjustments. The computed net is checked against the payout amount.</p>
+      </div>
+      <div class="panel ctlrow">
+        <label class="field" for="period-start">Period starts
+          <input type="date" id="period-start">
+        </label>
+        <label class="field" for="period-end">Period end
+          <input type="date" id="period-end">
+        </label>
+        <p class="quiet small" style="flex:1 1 280px;max-width:60ch">Rows created on or before the period end that are paid out after it, or not yet, are in transit at period end.</p>
+      </div>
+      <div id="po-figs"></div>
+      <div id="po-body"></div>
+      <div id="po-transit"></div>
+      <details id="po-how">
+        <summary>How this is worked out</summary>
+        <div class="inner">
+          <ul class="how">
+            <li>Each row's net is its gross minus its fee. Files show fees with different signs: when gross plus fee equals net (as in PayPal files), the fee is read as a cost.</li>
+            <li>Rows go into a payout by the payout id in the export (Stripe's Transfer column or automatic_payout_id). Without one, each row goes to the first payout from the same processor, in the same currency, on or after its available date. Those payouts are marked <strong>Inferred by date</strong>.</li>
+            <li>Computed net = charges + refunds + disputes + fees + adjustments. Refunds, disputes and fees are negative.</li>
+            <li>Difference = computed net minus payout amount. Zero means the payout ties.</li>
+            <li>In transit at period end = rows created on or before the period end whose payout is dated after it, or that aren't in a payout yet. Their net is the processor clearing balance to carry at month end.</li>
+            <li>Currencies are kept apart. Nothing is converted.</li>
+            <li>Stripe dates are in UTC and PayPal dates are in the time zone the file states, so a sale late on the last day of the month can land on the next day.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section class="view" id="view-bank" aria-labelledby="h-bank" hidden>
+      <div class="viewhead">
+        <h2 id="h-bank">Bank</h2>
+        <p>Paste bank lines to match each payout to a deposit with exactly the same amount, within a few days of the payout date.</p>
+      </div>
+      <div class="panel drop" id="bank-drop">
+        <div class="addgrid">
+          <div class="addmain">
+            <label class="field" for="bank-text">Paste bank lines (date, description, amount)</label>
+            <textarea class="code" id="bank-text" rows="4" spellcheck="false" placeholder="Date,Description,Amount"></textarea>
+            <div class="toolbar">
+              <button class="btn primary" id="bank-add" type="button" data-act="bank-add">Add bank lines</button>
+              <input class="sr" type="file" id="bank-file" accept=".csv,.txt,text/csv,text/plain" multiple>
+              <label class="btn" for="bank-file" id="bank-file-label">Choose CSV files</label>
+            </div>
+            <div id="bank-msg" role="status"></div>
+          </div>
+          <div class="formats">
+            <h3>Bank files it reads</h3>
+            <p class="quiet">Any CSV with a date, a description and either one amount column or separate debit and credit columns. A file with no header row works too, if its columns are in that order.</p>
+          </div>
+        </div>
+      </div>
+      <div id="bank-sources"></div>
+      <div class="panel ctlrow">
+        <label class="field" for="bank-window">Match window, days either side
+          <input class="narrow" type="number" id="bank-window" min="0" max="30" step="1" inputmode="numeric">
+        </label>
+        <label class="field" for="bank-cur">Bank account currency
+          <select id="bank-cur"></select>
+        </label>
+        <button class="btn" id="bank-reset" type="button" data-act="bank-reset">Reset matches</button>
+      </div>
+      <div id="bank-figs"></div>
+      <div id="bank-pairs"></div>
+      <div id="bank-unmatched"></div>
+      <div id="bank-proc"></div>
+      <details id="bank-lines">
+        <summary>All bank lines</summary>
+        <div class="inner">
+          <div id="bank-lines-body"></div>
+          <form id="bl-form" class="ctlrow" autocomplete="off">
+            <label class="field" for="bl-date">Date<input type="date" id="bl-date" required></label>
+            <label class="field" for="bl-desc" style="flex:1 1 200px">Description<input id="bl-desc" maxlength="140" placeholder="STRIPE TRANSFER"></label>
+            <label class="field" for="bl-amount">Amount<input id="bl-amount" inputmode="decimal" placeholder="412.74" required></label>
+            <button class="btn" type="submit" id="bl-add">Add a line</button>
+            <p class="err" id="bl-err" role="alert"></p>
+          </form>
+        </div>
+      </details>
+      <details id="bank-how">
+        <summary>How this is worked out</summary>
+        <div class="inner">
+          <ul class="how">
+            <li>A payout matches a bank line with exactly the same amount, dated within the window either side of the payout date.</li>
+            <li>Each payout and each bank line is used once. Pairs with the closest dates are made first; at the same distance, a deposit after the payout wins.</li>
+            <li>Matches you make by hand come first. Unmatching a pair stops it being matched again until you press Reset matches.</li>
+            <li>Only payouts in the bank account's currency are matched.</li>
+            <li>A payout with no deposit, dated close to or after the last bank line, is marked as possibly in transit.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section class="view" id="view-entries" aria-labelledby="h-entries" hidden>
+      <div class="viewhead">
+        <h2 id="h-entries">Entries</h2>
+        <p class="notice" id="entries-notice">Draft entries for your review. Nothing is posted anywhere.</p>
+      </div>
+      <div class="panel ctlrow">
+        <div class="field" style="display:grid;gap:4px">
+          <span class="strong small">Entries</span>
+          <div class="seg" role="group" aria-label="Entries">
+            <button class="btn" type="button" id="mode-payout" data-act="entry-mode" data-mode="payout" aria-pressed="true">One per payout</button>
+            <button class="btn" type="button" id="mode-period" data-act="entry-mode" data-mode="period" aria-pressed="false">One summary for the period</button>
+          </div>
+        </div>
+        <label class="check" for="entries-inperiod" id="inperiod-wrap"><input type="checkbox" id="entries-inperiod"> Only payouts dated in the period</label>
+        <p class="quiet small" id="entries-period" style="flex:1 1 220px"></p>
+      </div>
+      <details id="acct-box">
+        <summary>Account names</summary>
+        <div class="inner">
+          <p class="quiet small">Use the names in your chart of accounts. They're used in the entries and in what you copy.</p>
+          <div class="acctgrid" id="acct-grid"></div>
+        </div>
+      </details>
+      <div class="toolbar">
+        <button class="btn primary" id="copy-csv" type="button" data-act="copy-csv">Copy as CSV</button>
+        <button class="btn" id="copy-text" type="button" data-act="copy-text">Copy as text</button>
+        <span class="quiet small" id="entries-count"></span>
+      </div>
+      <div id="entries-list"></div>
+      <details id="entries-how">
+        <summary>How this is worked out</summary>
+        <div class="inner">
+          <ul class="how">
+            <li><strong>One per payout.</strong> Debit Bank for the payout amount, and debit Refunds, Chargebacks, Processing fees and Dispute fees. Credit Sales for gross charges and Chargebacks for disputes won. If the payout doesn't tie, the difference goes to Processor clearing so it stays visible until you explain it.</li>
+            <li><strong>In transit at period end.</strong> One entry per processor dated the period end: debit Processor clearing for the net in transit, with sales, refunds and fees for those rows. Reverse it on the first day of the next period, so the next payout's entry books those rows.</li>
+            <li><strong>One summary for the period.</strong> All rows created in the period, Bank for payouts dated in the period, and Processor clearing takes the rest: the change in money the processor holds for you.</li>
+            <li>Every amount is in whole cents, so debits and credits are compared exactly.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><a href="https://tier4intelligence.com" target="_blank" rel="noopener">Made by Tier 4 Intelligence</a></p>
+    <p class="quiet small">Your data stays in this browser. Nothing you enter is sent anywhere.</p>
+  </div>
+</footer>
+
+<dialog id="copy-dialog" aria-labelledby="copy-title">
+  <div class="dlg">
+    <h2 id="copy-title">Copy this text</h2>
+    <p class="quiet" id="copy-why">Your browser didn't allow copying here. Select the text and copy it by hand.</p>
+    <label class="sr" for="copy-text-area">Text to copy</label>
+    <textarea class="code" id="copy-text-area" rows="12" readonly></textarea>
+    <div class="dlg-actions">
+      <button class="btn primary" id="copy-close" type="button" data-act="dialog-close" data-dialog="copy-dialog">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="paste-dialog" aria-labelledby="paste-title">
+  <div class="dlg">
+    <h2 id="paste-title">Paste data</h2>
+    <p class="quiet">Paste text you copied with Copy data. It replaces everything here: exports, bank lines, matches and settings.</p>
+    <label class="sr" for="paste-text">Data to paste</label>
+    <textarea class="code" id="paste-text" rows="10" spellcheck="false"></textarea>
+    <p class="err" id="paste-err" role="alert"></p>
+    <div class="dlg-actions">
+      <button class="btn" id="paste-cancel" type="button" data-act="dialog-close" data-dialog="paste-dialog">Cancel</button>
+      <button class="btn primary" id="paste-apply" type="button" data-act="paste-apply">Replace my data</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <div class="dlg">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p id="confirm-msg"></p>
+    <div class="dlg-actions">
+      <button class="btn" id="confirm-no" type="button" data-act="confirm-no">Cancel</button>
+      <button class="btn primary" id="confirm-yes" type="button" data-act="confirm-yes">Yes, go ahead</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><span class="toolbar"><button class="btn" id="toast-undo" type="button" data-act="undo">Undo</button><button class="btn" id="toast-close" type="button" data-act="toast-close">Close</button></span></div>
+
+<script>
+{
+  /* ------------------------------------------------------------------
+     Constants and sample data
+     ------------------------------------------------------------------ */
+  const SLUG = 'payout-tie-out';
+  const LS_KEY = 't4-payout-tie-out-v1';
+  const VIEWS = ['import', 'payouts', 'bank', 'entries'];
+  const CATS = ['charge', 'refund', 'dispute', 'dispute_reversal', 'fee', 'adjustment', 'payout', 'other'];
+  const CAT_NAME = { charge: 'Charge', refund: 'Refund', dispute: 'Dispute', dispute_reversal: 'Dispute reversal', fee: 'Fee', adjustment: 'Adjustment', payout: 'Payout', other: 'Other' };
+  const CAT_PLURAL = { charge: 'Charges', refund: 'Refunds', dispute: 'Disputes', dispute_reversal: 'Dispute reversals', fee: 'Fees', adjustment: 'Adjustments', payout: 'Payouts', other: 'Other' };
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+  const SAMPLE_STRIPE = `id,Type,Source,Amount,Fee,Net,Currency,Created (UTC),Available On (UTC),Description,Transfer
+txn_S040,payout,po_4004,-412.74,0.00,-412.74,usd,2026-12-01 02:00:00,2026-12-01 00:00:00,STRIPE PAYOUT,
+txn_S039,charge,ch_1031,47.00,1.66,45.34,usd,2026-11-30 20:19:07,2026-12-02 00:00:00,Order 1231,
+txn_S038,charge,ch_1030,91.00,2.94,88.06,usd,2026-11-30 11:44:59,2026-12-02 00:00:00,Order 1230,
+txn_S037,charge,ch_1029,66.00,2.21,63.79,usd,2026-11-29 18:12:21,2026-12-01 00:00:00,Order 1229,po_4004
+txn_S036,charge,ch_1028,52.00,1.81,50.19,usd,2026-11-28 14:58:36,2026-11-30 00:00:00,Order 1228,po_4004
+txn_S035,charge,ch_1027,78.00,2.56,75.44,usd,2026-11-27 22:47:10,2026-11-29 00:00:00,Order 1227,po_4004
+txn_S034,charge,ch_1026,135.00,4.22,130.78,usd,2026-11-27 08:05:43,2026-11-29 00:00:00,Order 1226,po_4004
+txn_S033,refund,re_2002,-36.00,0.00,-36.00,usd,2026-11-26 09:30:18,2026-11-26 00:00:00,REFUND FOR CHARGE (ch_1020),po_4004
+txn_S032,charge,ch_1025,89.00,2.88,86.12,usd,2026-11-24 15:39:50,2026-11-26 00:00:00,Order 1225,po_4004
+txn_S031,payout,po_4003,-404.41,0.00,-404.41,usd,2026-11-24 02:00:00,2026-11-24 00:00:00,STRIPE PAYOUT,
+txn_S030,charge,ch_1024,44.00,1.58,42.42,usd,2026-11-23 10:14:26,2026-11-25 00:00:00,Order 1224,po_4004
+txn_S029,charge,ch_1023,63.00,2.13,60.87,usd,2026-11-21 17:28:04,2026-11-23 00:00:00,Order 1223,po_4003
+txn_S028,charge,ch_1022,27.00,1.08,25.92,usd,2026-11-20 12:51:39,2026-11-22 00:00:00,Order 1222,po_4003
+txn_S027,adjustment,du_3001,45.00,0.00,45.00,usd,2026-11-20 04:40:00,2026-11-20 00:00:00,Chargeback reversal for ch_1005,po_4003
+txn_S026,charge,ch_1021,72.00,2.39,69.61,usd,2026-11-19 20:06:55,2026-11-21 00:00:00,Order 1221,po_4003
+txn_S025,charge,ch_1020,36.00,1.34,34.66,usd,2026-11-18 13:20:17,2026-11-20 00:00:00,Order 1220,po_4003
+txn_S024,charge,ch_1019,120.00,3.78,116.22,usd,2026-11-17 16:33:42,2026-11-19 00:00:00,Order 1219,po_4003
+txn_S023,payout,po_4002,-323.38,0.00,-323.38,usd,2026-11-17 02:00:00,2026-11-17 00:00:00,STRIPE PAYOUT,
+txn_S022,charge,ch_1018,54.00,1.87,52.13,usd,2026-11-16 09:47:08,2026-11-18 00:00:00,Order 1218,po_4003
+txn_S021,charge,ch_1017,48.00,1.69,46.31,usd,2026-11-15 19:55:14,2026-11-17 00:00:00,Order 1217,po_4002
+txn_S020,charge,ch_1016,31.00,1.20,29.80,usd,2026-11-14 11:09:30,2026-11-16 00:00:00,Order 1216,po_4002
+txn_S019,charge,ch_1015,67.50,2.26,65.24,usd,2026-11-13 14:22:51,2026-11-15 00:00:00,Order 1215,po_4002
+txn_S018,adjustment,du_3001,-45.00,15.00,-60.00,usd,2026-11-13 03:15:00,2026-11-13 00:00:00,Chargeback withdrawal for ch_1005,po_4002
+txn_S017,charge,ch_1014,95.00,3.06,91.94,usd,2026-11-12 18:44:05,2026-11-14 00:00:00,Order 1214,po_4002
+txn_S016,refund,re_2001,-40.00,0.00,-40.00,usd,2026-11-12 10:02:33,2026-11-12 00:00:00,REFUND FOR CHARGE (ch_1004),po_4002
+txn_S015,charge,ch_1013,22.00,0.94,21.06,usd,2026-11-11 15:17:49,2026-11-13 00:00:00,Order 1213,po_4002
+txn_S014,charge,ch_1012,76.00,2.50,73.50,usd,2026-11-10 20:31:27,2026-11-12 00:00:00,Order 1212,po_4002
+txn_S013,charge,ch_1011,41.00,1.49,39.51,usd,2026-11-10 08:49:11,2026-11-12 00:00:00,Order 1211,po_4002
+txn_S012,payout,po_4001,-464.25,0.00,-464.25,usd,2026-11-10 02:00:00,2026-11-10 00:00:00,STRIPE PAYOUT,
+txn_S011,charge,ch_1010,58.00,1.98,56.02,usd,2026-11-09 12:03:36,2026-11-11 00:00:00,Order 1210,po_4002
+txn_S010,charge,ch_1009,33.00,1.26,31.74,usd,2026-11-08 17:40:58,2026-11-10 00:00:00,Order 1209,po_4001
+txn_S009,charge,ch_1008,86.00,2.79,83.21,usd,2026-11-07 10:26:19,2026-11-09 00:00:00,Order 1208,po_4001
+txn_S008,charge,ch_1007,52.00,1.81,50.19,usd,2026-11-06 21:14:45,2026-11-08 00:00:00,Order 1207,po_4001
+txn_S007,charge,ch_1006,29.50,1.16,28.34,usd,2026-11-06 13:58:02,2026-11-08 00:00:00,Order 1206,po_4001
+txn_S006,charge,ch_1005,45.00,1.61,43.39,usd,2026-11-05 11:37:20,2026-11-07 00:00:00,Order 1205,po_4001
+txn_S005,charge,ch_1004,112.00,3.55,108.45,usd,2026-11-04 16:05:41,2026-11-06 00:00:00,Order 1204,po_4001
+txn_S004,charge,ch_1003,24.00,1.00,23.00,usd,2026-11-03 09:12:54,2026-11-05 00:00:00,Order 1203,po_4001
+txn_S003,stripe_fee,,-3.00,0.00,-3.00,usd,2026-11-03 06:00:12,2026-11-03 00:00:00,Billing usage fee (Oct 2026),po_4001
+txn_S002,charge,ch_1002,64.50,2.17,62.33,usd,2026-11-02 19:48:33,2026-11-04 00:00:00,Order 1202,po_4001
+txn_S001,charge,ch_1001,38.00,1.40,36.60,usd,2026-11-02 14:21:07,2026-11-04 00:00:00,Order 1201,po_4001`;
+
+  const SAMPLE_PAYPAL = `"Date","Time","TimeZone","Name","Type","Status","Currency","Gross","Fee","Net","Transaction ID","Balance Impact","Balance"
+"11/04/2026","10:12:44","PST","Rosa Delgado","Express Checkout Payment","Completed","USD","56.00","-2.44","53.56","SAMPLEPP0000001","Credit","93.56"
+"11/09/2026","16:40:02","PST","Tom Whitaker","Express Checkout Payment","Completed","USD","34.00","-1.68","32.32","SAMPLEPP0000002","Credit","125.88"
+"11/12/2026","09:05:37","PST","Tom Whitaker","Payment Refund","Completed","USD","-34.00","0.00","-34.00","SAMPLEPP0000003","Debit","91.88"
+"11/18/2026","08:30:00","PST","","General Withdrawal","Completed","USD","-91.88","0.00","-91.88","SAMPLEPP0000004","Debit","0.00"
+"11/27/2026","13:22:15","PST","June Okafor","Express Checkout Payment","Completed","USD","88.00","-3.56","84.44","SAMPLEPP0000005","Credit","84.44"`;
+
+  const SAMPLE_BANK = `Date,Description,Amount
+11/02/2026,RENT STUDIO 4B,"-1,200.00"
+11/06/2026,CANDLE WAX SUPPLIER INV 2231,(486.20)
+11/11/2026,STRIPE TRANSFER,464.25
+11/13/2026,SHIPPING LABELS,-142.35
+11/18/2026,STRIPE TRANSFER,323.38
+11/20/2026,MOBILE CHECK DEPOSIT,250.00
+11/23/2026,PAYPAL TRANSFER,91.88
+11/25/2026,STRIPE TRANSFER,404.41
+11/30/2026,MONTHLY SERVICE FEE,-12.00`;
+
+  /* ------------------------------------------------------------------
+     Export formats: header aliases (lowercase, letters and digits only)
+     ------------------------------------------------------------------ */
+  const FIELD_LABEL = {
+    id: 'Transaction id', type: 'Type', source: 'Source id', gross: 'Gross amount', fee: 'Fee', net: 'Net',
+    currency: 'Currency', created: 'Created date', time: 'Time', available: 'Available date', payout: 'Payout id',
+    payoutDate: 'Payout date', description: 'Description', name: 'Name', status: 'Status', impact: 'Balance impact', balance: 'Balance'
+  };
+  const FORMATS = {
+    stripe_bh: {
+      label: 'Stripe balance history', src: 'Stripe',
+      fields: ['id', 'type', 'source', 'gross', 'fee', 'net', 'currency', 'created', 'available', 'description', 'payout'],
+      alias: {
+        id: ['id', 'balancetransactionid'], type: ['type', 'reportingcategory'], source: ['source', 'sourceid'],
+        gross: ['amount', 'gross'], fee: ['fee', 'fees'], net: ['net'], currency: ['currency'],
+        created: ['createdutc', 'created', 'createddate', 'createddateutc'], available: ['availableonutc', 'availableon', 'availabledate'],
+        description: ['description'], payout: ['transfer', 'payout', 'payoutid', 'automaticpayoutid']
+      },
+      need: ['type', 'gross', 'created'],
+      sig: ['type', 'amount', 'availableonutc', 'availableon', 'transfer', 'source', 'createdutc']
+    },
+    stripe_recon: {
+      label: 'Stripe payout reconciliation', src: 'Stripe',
+      fields: ['id', 'type', 'source', 'gross', 'fee', 'net', 'currency', 'created', 'available', 'description', 'payout', 'payoutDate'],
+      alias: {
+        id: ['balancetransactionid', 'id'], type: ['reportingcategory', 'category', 'type'], source: ['sourceid', 'source'],
+        gross: ['gross', 'amount'], fee: ['fee'], net: ['net'], currency: ['currency'], created: ['createdutc', 'created'],
+        available: ['availableonutc', 'availableon'], description: ['description'], payout: ['automaticpayoutid', 'payoutid'],
+        payoutDate: ['automaticpayouteffectiveat', 'automaticpayouteffectiveatutc', 'payoutdate', 'payoutexpectedarrivaldate']
+      },
+      need: ['type', 'gross', 'created'],
+      sig: ['reportingcategory', 'balancetransactionid', 'automaticpayoutid', 'automaticpayouteffectiveat', 'automaticpayouteffectiveatutc', 'sourceid']
+    },
+    paypal: {
+      label: 'PayPal activity', src: 'PayPal',
+      fields: ['id', 'type', 'status', 'name', 'gross', 'fee', 'net', 'currency', 'created', 'time', 'description', 'impact', 'balance'],
+      alias: {
+        id: ['transactionid'], type: ['type'], status: ['status'], name: ['name'], gross: ['gross'], fee: ['fee'], net: ['net'],
+        currency: ['currency'], created: ['date'], time: ['time'], description: ['itemtitle', 'subject', 'note'],
+        impact: ['balanceimpact'], balance: ['balance']
+      },
+      need: ['type', 'gross', 'created'],
+      sig: ['transactionid', 'balanceimpact', 'timezone', 'gross', 'name', 'status']
+    }
+  };
+  const BANK_FIELDS = ['date', 'description', 'amount', 'credit', 'debit'];
+  const BANK_LABEL = { date: 'Date', description: 'Description', amount: 'Amount', credit: 'Credit (money in)', debit: 'Debit (money out)' };
+  const BANK_ALIAS = {
+    date: ['date', 'posteddate', 'postingdate', 'transactiondate', 'bookingdate', 'valuedate', 'posted'],
+    description: ['description', 'details', 'memo', 'payee', 'name', 'narrative', 'transactiondescription', 'reference', 'particulars'],
+    amount: ['amount', 'transactionamount', 'value', 'amountusd'],
+    credit: ['credit', 'credits', 'deposit', 'deposits', 'moneyin', 'paidin', 'creditamount'],
+    debit: ['debit', 'debits', 'withdrawal', 'withdrawals', 'moneyout', 'paidout', 'debitamount']
+  };
+  const ALL_ALIASES = new Set();
+  Object.values(FORMATS).forEach(F => Object.values(F.alias).forEach(a => a.forEach(x => ALL_ALIASES.add(x))));
+  Object.values(BANK_ALIAS).forEach(a => a.forEach(x => ALL_ALIASES.add(x)));
+  const ACCT_FIELDS = [
+    ['bank', 'Bank'], ['clearing', 'Processor clearing'], ['sales', 'Sales or Accounts receivable'], ['fees', 'Processing fees'],
+    ['refunds', 'Refunds'], ['chargebacks', 'Chargebacks'], ['disputeFees', 'Dispute fees'], ['adjustments', 'Other adjustments']
+  ];
+
+  /* ------------------------------------------------------------------
+     Small helpers
+     ------------------------------------------------------------------ */
+  const $ = id => document.getElementById(id);
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const pad2 = n => String(n).padStart(2, '0');
+  function uid(p) { return p + Math.random().toString(36).slice(2, 9); }
+  function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'x'; }
+  function hk(h) { return String(h == null ? '' : h).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+
+  // Money is kept in whole cents.
+  function parseMoney(raw) {
+    if (raw == null) return null;
+    let s = String(raw).trim();
+    if (!s) return null;
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    s = s.replace(/[A-Za-z$\u20ac\u00a3\u00a5\u20b9\s\u00a0'\u2019]/g, '');
+    if (/^\(.*\)$/.test(s)) { neg = !neg; s = s.slice(1, -1); }
+    if (/[-\u2212\u2013]$/.test(s)) { neg = !neg; s = s.slice(0, -1); }
+    if (/^[-\u2212\u2013]/.test(s)) { neg = !neg; s = s.slice(1); }
+    if (/^\+/.test(s)) s = s.slice(1);
+    const lastDot = s.lastIndexOf('.'), lastComma = s.lastIndexOf(',');
+    if (lastDot >= 0 && lastComma >= 0) {
+      s = lastComma > lastDot ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+    } else if (lastComma >= 0) {
+      const tail = s.length - lastComma - 1;
+      s = ((s.match(/,/g) || []).length === 1 && tail !== 3) ? s.replace(',', '.') : s.replace(/,/g, '');
+    }
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    const v = Math.round(parseFloat(s) * 100);
+    if (!isFinite(v)) return null;
+    return neg ? -v : v;
+  }
+  function fmt(c) {
+    c = c || 0;
+    const a = Math.abs(c);
+    return (c < 0 ? '\u2212' : '') + Math.floor(a / 100).toLocaleString('en-US') + '.' + pad2(a % 100);
+  }
+  function fmtSigned(c) { return c > 0 ? '+' + fmt(c) : fmt(c); }
+  function plain(c) { c = c || 0; const a = Math.abs(c); return (c < 0 ? '-' : '') + Math.floor(a / 100) + '.' + pad2(a % 100); }
+  function numCell(c, label, k, extra) {
+    return '<td class="num' + (c ? '' : ' zero') + (extra ? ' ' + extra : '') + '" data-label="' + esc(label) + '"' + (k ? ' data-k="' + k + '" data-c="' + (c || 0) + '"' : '') + '>' + fmt(c) + '</td>';
+  }
+
+  // Dates are 'YYYY-MM-DD' strings, compared as text. Day arithmetic uses UTC days so time zones don't shift them.
+  function todayStr() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function lastMonthEnd() { const d = new Date(); const e = new Date(d.getFullYear(), d.getMonth(), 0); return e.getFullYear() + '-' + pad2(e.getMonth() + 1) + '-' + pad2(e.getDate()); }
+  function dayNum(s) { const p = String(s).split('-').map(Number); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }
+  function fromDayNum(n) { const d = new Date(n * 86400000); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
+  function addDays(s, k) { return fromDayNum(dayNum(s) + k); }
+  function isDate(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(s || ''))) return false;
+    const p = s.split('-').map(Number);
+    return validYMD(p[0], p[1], p[2]);
+  }
+  function validYMD(y, m, d) {
+    if (!(y >= 1970 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return false;
+    return new Date(Date.UTC(y, m - 1, d)).getUTCMonth() === m - 1;
+  }
+  function ymd(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+  function fmtDate(s) { if (!isDate(s)) return s || ''; const p = s.split('-').map(Number); return p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0]; }
+  function fmtRange(a, b) { return fmtDate(a) + ' to ' + fmtDate(b); }
+  function parseTime(raw) {
+    const m = String(raw || '').trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap])?\.?m?\.?/i);
+    if (!m) return '';
+    let h = +m[1];
+    if (m[4]) { const pm = /p/i.test(m[4]); if (h === 12) h = pm ? 12 : 0; else if (pm) h += 12; }
+    if (h > 23) return '';
+    return pad2(h) + ':' + m[2] + ':' + (m[3] || '00');
+  }
+  // Returns { date, time } or null. order is 'mdy' or 'dmy' for slashed dates.
+  function parseDateTime(raw, order) {
+    const s = String(raw == null ? '' : raw).trim();
+    if (!s) return null;
+    let m;
+    if (/^\d{10}(\d{3})?$/.test(s)) {
+      const d = new Date(s.length === 13 ? +s : +s * 1000);
+      return { date: ymd(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()), time: pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()) };
+    }
+    if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[T\s]+(.*))?$/))) {
+      if (!validYMD(+m[1], +m[2], +m[3])) return null;
+      return { date: ymd(+m[1], +m[2], +m[3]), time: parseTime(m[4]) };
+    }
+    if ((m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})(?:[T\s,]+(.*))?$/))) {
+      let a = +m[1], b = +m[2], y = +m[3];
+      if (y < 100) y += 2000;
+      let mo, d;
+      if (order === 'dmy') { d = a; mo = b; } else { mo = a; d = b; }
+      if (!validYMD(y, mo, d)) { if (validYMD(y, b, a)) { mo = b; d = a; } else return null; }
+      return { date: ymd(y, mo, d), time: parseTime(m[4]) };
+    }
+    if ((m = s.match(/^(\d{1,2})[\s-]+([A-Za-z]{3,})\.?[\s,-]+(\d{4})(?:[T\s,]+(.*))?$/))) {
+      const mo = MONTHS.indexOf(m[2].slice(0, 3).toLowerCase()) + 1;
+      if (mo && validYMD(+m[3], mo, +m[1])) return { date: ymd(+m[3], mo, +m[1]), time: parseTime(m[4]) };
+      return null;
+    }
+    if ((m = s.match(/^([A-Za-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})(?:[T\s,]+(.*))?$/))) {
+      const mo = MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) + 1;
+      if (mo && validYMD(+m[3], mo, +m[2])) return { date: ymd(+m[3], mo, +m[2]), time: parseTime(m[4]) };
+    }
+    return null;
+  }
+  // For a column of slashed dates, decide month-first or day-first.
+  function detectOrder(values) {
+    let order = 'mdy';
+    for (const v of values.slice(0, 1000)) {
+      const m = String(v || '').trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-]\d{2,4}/);
+      if (!m) continue;
+      if (+m[1] > 12) return 'dmy';
+      if (+m[2] > 12) order = 'mdy';
+    }
+    return order;
+  }
+
+  /* ------------------------------------------------------------------
+     CSV parsing: quotes, doubled quotes, commas and line breaks inside quotes
+     ------------------------------------------------------------------ */
+  function parseCSV(text) {
+    text = String(text || '').replace(/^\uFEFF/, '');
+    const firstLine = (text.split(/\r?\n/).find(l => l.trim()) || '');
+    const count = ch => { let n = 0, q = false; for (const c of firstLine) { if (c === '"') q = !q; else if (!q && c === ch) n++; } return n; };
+    let delim = ',', best = 0;
+    [',', ';', '\t'].forEach(d => { const n = count(d); if (n > best) { best = n; delim = d; } });
+    const rows = [];
+    let row = [], field = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+        else field += c;
+        continue;
+      }
+      if (c === '"') { q = true; continue; }
+      if (c === delim) { row.push(field); field = ''; continue; }
+      if (c === '\r') continue;
+      if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; continue; }
+      field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows.map(r => r.map(v => v.trim())).filter(r => r.some(v => v !== ''));
+  }
+  function findHeaderRow(rows) {
+    const lim = Math.min(rows.length, 15);
+    for (let i = 0; i < lim; i++) {
+      if (rows[i].filter(c => ALL_ALIASES.has(hk(c))).length >= 2) return i;
+    }
+    return 0;
+  }
+
+  /* ------------------------------------------------------------------
+     Format detection and column mapping
+     ------------------------------------------------------------------ */
+  function guessMap(format, headers) {
+    const F = FORMATS[format];
+    const keys = headers.map(hk);
+    const used = new Set();
+    const map = {};
+    F.fields.forEach(f => { map[f] = -1; });
+    F.fields.forEach(f => {
+      for (const a of (F.alias[f] || [])) {
+        const i = keys.findIndex((k, j) => k === a && !used.has(j));
+        if (i >= 0) { map[f] = i; used.add(i); break; }
+      }
+    });
+    return map;
+  }
+  function guessBankMap(headers) {
+    const keys = headers.map(hk);
+    const used = new Set();
+    const map = {};
+    BANK_FIELDS.forEach(f => {
+      map[f] = -1;
+      for (const a of BANK_ALIAS[f]) {
+        const i = keys.findIndex((k, j) => (k === a || (f !== 'date' && k.startsWith(a))) && !used.has(j));
+        if (i >= 0) { map[f] = i; used.add(i); break; }
+      }
+    });
+    if (map.amount >= 0) { map.credit = -1; map.debit = -1; }
+    return map;
+  }
+  function looksLikeBank(headers) {
+    const m = guessBankMap(headers);
+    return m.date >= 0 && (m.amount >= 0 || m.credit >= 0 || m.debit >= 0);
+  }
+  function detectFormat(headers) {
+    const keys = headers.map(hk);
+    let best = null, bestScore = 0;
+    Object.keys(FORMATS).forEach(f => {
+      const F = FORMATS[f];
+      const map = guessMap(f, headers);
+      if (F.need.some(n => map[n] < 0)) return;
+      const score = F.sig.filter(k => keys.includes(k)).length;
+      if (score > bestScore) { bestScore = score; best = f; }
+    });
+    return { format: bestScore >= 2 ? best : null, bank: looksLikeBank(headers) };
+  }
+  function makeImport(name, text) {
+    const all = parseCSV(text);
+    if (all.length < 2) return { error: 'There are no rows to read in ' + name + '. Paste the whole file, header row included.' };
+    const hi = findHeaderRow(all);
+    const headers = all[hi].map((h, i) => h || ('Column ' + (i + 1)));
+    const rows = all.slice(hi + 1);
+    const det = detectFormat(headers);
+    const format = det.format || 'stripe_bh';
+    return {
+      imp: { id: uid('i'), name, format, headers, rows, headerAt: hi, map: guessMap(format, headers), dateFmt: 'auto', cur: 'USD', typeMap: {}, guessed: !det.format },
+      det
+    };
+  }
+  function makeBankImport(name, text) {
+    const all = parseCSV(text);
+    if (!all.length) return { error: 'There are no lines to read in ' + name + '.' };
+    let hi = findHeaderRow(all);
+    let headers, rows, map;
+    const first = all[0];
+    const headerless = parseDateTime(first[0], 'mdy') && first.slice(1).some(v => parseMoney(v) != null);
+    if (headerless) {
+      headers = first.map((_, i) => 'Column ' + (i + 1));
+      rows = all;
+      hi = -1;
+      map = { date: 0, description: first.length > 2 ? 1 : -1, amount: first.length > 2 ? 2 : 1, credit: -1, debit: -1 };
+    } else {
+      headers = all[hi].map((h, i) => h || ('Column ' + (i + 1)));
+      rows = all.slice(hi + 1);
+      map = guessBankMap(headers);
+    }
+    return { imp: { id: uid('b'), name, headers, rows, headerAt: hi, map, dateFmt: 'auto' }, ok: map.date >= 0 && (map.amount >= 0 || map.credit >= 0 || map.debit >= 0) };
+  }
+
+  /* ------------------------------------------------------------------
+     Classification into charge, refund, dispute, dispute_reversal, fee, adjustment, payout, other
+     ------------------------------------------------------------------ */
+  const STRIPE_TYPES = {
+    charge: 'charge', payment: 'charge',
+    refund: 'refund', payment_refund: 'refund', refund_failure: 'refund', payment_failure_refund: 'refund',
+    payout_cancel: 'adjustment', payout_failure: 'adjustment', payout_reversal: 'adjustment',
+    payout_minimum_balance_hold: 'adjustment', payout_minimum_balance_release: 'adjustment',
+    stripe_fee: 'fee', tax_fee: 'fee', network_cost: 'fee', fee: 'fee', stripe_fx_fee: 'fee',
+    dispute_reversal: 'dispute_reversal',
+    reserve_transaction: 'adjustment', reserved_funds: 'adjustment', risk_reserved_funds: 'adjustment', risk_released_funds: 'adjustment',
+    contribution: 'adjustment', climate_order_purchase: 'adjustment', climate_order_refund: 'adjustment', other_adjustment: 'adjustment',
+    partial_capture_reversal: 'adjustment', anticipation_repayment: 'adjustment', topup: 'adjustment', topup_reversal: 'adjustment',
+    connect_reserved_funds: 'adjustment', unreconciled_customer_funds: 'adjustment', charge_failure: 'refund'
+  };
+  function classStripe(t, desc, gross) {
+    if (t === 'payout') return gross <= 0 ? 'payout' : 'adjustment';
+    if (t === 'dispute' || t === 'issuing_dispute') return gross < 0 ? 'dispute' : 'dispute_reversal';
+    if (t === 'adjustment') {
+      if (/chargeback|dispute/i.test(desc)) return gross < 0 ? 'dispute' : 'dispute_reversal';
+      return 'adjustment';
+    }
+    return STRIPE_TYPES[t] || null;
+  }
+  function classPayPal(t, gross) {
+    if (/withdraw|transfer to bank|payout|bank transfer/.test(t)) return gross < 0 ? 'payout' : 'adjustment';
+    if (/hold|reserve/.test(t)) return 'adjustment';
+    if (/(chargeback|dispute) fee/.test(t)) return 'fee';
+    if (/((chargeback|dispute).*(reversal|release|cancel))|((reversal|cancellation|release) of (chargeback|dispute))/.test(t)) return 'dispute_reversal';
+    if (/chargeback|dispute|payment reversal/.test(t)) return gross < 0 ? 'dispute' : 'dispute_reversal';
+    if (/refund/.test(t)) return 'refund';
+    if (/currency conversion/.test(t)) return 'other';
+    if (/fee/.test(t)) return 'fee';
+    if (/payment|sale|invoice|subscription|donation|order|checkout/.test(t)) return gross >= 0 ? 'charge' : null;
+    return null;
+  }
+  function classify(imp, type, desc, gross) {
+    const k = String(type || '').trim().toLowerCase();
+    const o = imp.typeMap && imp.typeMap[k];
+    if (o && CATS.includes(o)) return { cat: o, unclassified: false, mapped: true };
+    const c = imp.format === 'paypal' ? classPayPal(k, gross) : classStripe(k, desc, gross);
+    return c ? { cat: c, unclassified: false } : { cat: 'other', unclassified: true };
+  }
+
+  /* ------------------------------------------------------------------
+     Normalising rows
+     ------------------------------------------------------------------ */
+  function normalizeImport(imp) {
+    const F = FORMATS[imp.format] || FORMATS.stripe_bh;
+    const m = imp.map || {};
+    const get = (r, f) => { const i = m[f]; return (i != null && i >= 0 && i < r.length) ? String(r[i] == null ? '' : r[i]).trim() : ''; };
+    const order = imp.dateFmt === 'mdy' || imp.dateFmt === 'dmy' ? imp.dateFmt
+      : detectOrder(imp.rows.map(r => get(r, 'created')).concat(imp.rows.map(r => get(r, 'available'))));
+    const rows = [], skipped = [], warns = [];
+    imp.rows.forEach((r, i) => {
+      const line = (imp.headerAt || 0) + i + 2;
+      const raw = r.join(', ').slice(0, 140);
+      const g0 = parseMoney(get(r, 'gross')), f0 = parseMoney(get(r, 'fee')), n0 = parseMoney(get(r, 'net'));
+      if (g0 == null && n0 == null) { skipped.push({ line, why: 'No amount it could read', raw }); return; }
+      const cdt = parseDateTime(get(r, 'created'), order);
+      if (!cdt) { skipped.push({ line, why: 'No date it could read', raw }); return; }
+      const feeIsNegative = imp.format === 'paypal';
+      let gross, fee, warn = '';
+      if (g0 != null && n0 != null) {
+        gross = g0;
+        if (f0 == null) fee = g0 - n0;
+        else if (g0 - f0 === n0) fee = f0;
+        else if (g0 + f0 === n0) fee = -f0;
+        else { fee = g0 - n0; warn = 'The fee in the file is ' + fmt(f0) + ', but gross minus net is ' + fmt(fee) + '. It used ' + fmt(fee) + '.'; }
+      } else if (g0 != null) {
+        gross = g0; fee = f0 == null ? 0 : (feeIsNegative ? -f0 : f0);
+      } else {
+        fee = f0 == null ? 0 : (feeIsNegative ? -f0 : f0); gross = n0 + fee;
+      }
+      let time = cdt.time;
+      if (m.time >= 0) { const t = parseTime(get(r, 'time')); if (t) time = t; }
+      const adt = parseDateTime(get(r, 'available'), order);
+      const pdt = parseDateTime(get(r, 'payoutDate'), order);
+      const type = get(r, 'type');
+      const desc = get(r, 'description') || get(r, 'name');
+      const cl = classify(imp, type, desc, gross);
+      const row = {
+        key: imp.id + ':' + i, imp: imp.id, impName: imp.name, line, src: F.src, fmt: imp.format,
+        id: get(r, 'id') || get(r, 'source'), source: get(r, 'source'), type, typeKey: type.toLowerCase(),
+        cat: cl.cat, unclassified: cl.unclassified,
+        disputeFee: cl.cat === 'fee' && /dispute|chargeback/i.test(type + ' ' + desc),
+        gross, fee, net: gross - fee,
+        cur: (get(r, 'currency') || imp.cur || 'USD').toUpperCase().slice(0, 6),
+        created: cdt.date, ctime: time || '', available: adt ? adt.date : cdt.date, atime: adt ? (adt.time || '') : (time || ''),
+        payout: get(r, 'payout'), payoutDate: pdt ? pdt.date : '',
+        desc, balance: m.balance >= 0 ? parseMoney(get(r, 'balance')) : null,
+        warn, excluded: '', group: '', how: ''
+      };
+      if (imp.format === 'paypal' && /^memo$/i.test(get(r, 'impact'))) row.excluded = 'Memo row: it does not change the PayPal balance';
+      if (warn) warns.push(row);
+      rows.push(row);
+    });
+    return { rows, skipped, warns, order };
+  }
+  function byTime(a, b) {
+    const x = a.created + ' ' + a.ctime, y = b.created + ' ' + b.ctime;
+    return x < y ? -1 : x > y ? 1 : a.line - b.line;
+  }
+
+  /* ------------------------------------------------------------------
+     Totals. Columns show each part's effect on the payout (refunds, disputes and fees negative).
+     ------------------------------------------------------------------ */
+  function totalsOf(rows, payoutFee) {
+    const t = { charges: 0, refunds: 0, disputes: 0, reversals: 0, fees: 0, adjustments: 0, net: 0, n: rows.length };
+    rows.forEach(r => {
+      t.net += r.net;
+      if (r.cat === 'charge') { t.charges += r.gross; t.fees -= r.fee; }
+      else if (r.cat === 'refund') { t.refunds += r.gross; t.fees -= r.fee; }
+      else if (r.cat === 'dispute') { t.disputes += r.gross; t.fees -= r.fee; }
+      else if (r.cat === 'dispute_reversal') { t.disputes += r.gross; t.reversals += r.gross; t.fees -= r.fee; }
+      else if (r.cat === 'fee') { t.fees += r.gross - r.fee; }
+      else { t.adjustments += r.gross - r.fee; }
+    });
+    t.fees -= payoutFee || 0;
+    t.net -= payoutFee || 0;
+    return t;
+  }
+  // For journal entries: amounts as debits (positive) by account.
+  function breakdown(rows, payoutFee) {
+    const b = { sales: 0, refunds: 0, chargebacks: 0, reversals: 0, procFees: 0, disputeFees: 0, adjustments: 0 };
+    rows.forEach(r => {
+      if (r.cat === 'charge') { b.sales += r.gross; b.procFees += r.fee; }
+      else if (r.cat === 'refund') { b.refunds -= r.gross; b.procFees += r.fee; }
+      else if (r.cat === 'dispute') { b.chargebacks -= r.gross; b.disputeFees += r.fee; }
+      else if (r.cat === 'dispute_reversal') { b.reversals += r.gross; b.disputeFees += r.fee; }
+      else if (r.cat === 'fee') { if (r.disputeFee) b.disputeFees += r.fee - r.gross; else b.procFees += r.fee - r.gross; }
+      else { b.adjustments += r.gross - r.fee; }
+    });
+    b.procFees += payoutFee || 0;
+    b.net = b.sales - b.refunds - b.chargebacks + b.reversals - b.procFees - b.disputeFees + b.adjustments;
+    return b;
+  }
+
+  /* ------------------------------------------------------------------
+     Grouping rows into payouts
+     ------------------------------------------------------------------ */
+  function buildGroups(M, live) {
+    const map = new Map();
+    const mk = (key, src, cur, pid) => {
+      let g = map.get(key);
+      if (!g) {
+        g = { key, src, cur, pid, date: '', time: '', hasLine: false, amount: 0, payoutFee: 0, rows: [], payoutRows: [], explicit: 0, inferred: 0, unpaid: false, amountFromRows: false };
+        map.set(key, g);
+      }
+      return g;
+    };
+    const nonPay = [];
+    live.forEach(r => {
+      if (r.cat !== 'payout') { nonPay.push(r); return; }
+      const pid = r.payout || r.source || r.id || ('line ' + r.line);
+      const g = mk(r.src + '|' + r.cur + '|' + pid, r.src, r.cur, pid);
+      g.hasLine = true;
+      g.payoutRows.push(r);
+      g.amount += -r.gross;
+      g.payoutFee += r.fee;
+      if (!g.date || (r.created + ' ' + r.ctime) < (g.date + ' ' + g.time)) { g.date = r.created; g.time = r.ctime; }
+      r.group = g.key;
+      r.how = 'line';
+    });
+    const pending = [];
+    nonPay.forEach(r => {
+      if (!r.payout) { pending.push(r); return; }
+      const g = mk(r.src + '|' + r.cur + '|' + r.payout, r.src, r.cur, r.payout);
+      g.rows.push(r);
+      g.explicit++;
+      r.group = g.key;
+      r.how = 'id';
+      if (!g.hasLine && r.payoutDate && (!g.payoutDate || r.payoutDate > g.payoutDate)) g.payoutDate = r.payoutDate;
+    });
+    map.forEach(g => {
+      if (g.hasLine) return;
+      g.amountFromRows = true;
+      g.date = g.payoutDate || g.rows.reduce((d, r) => (r.available > d ? r.available : d), '');
+    });
+    const cands = [...map.values()].filter(g => g.hasLine && g.explicit === 0)
+      .sort((a, b) => ((a.date + ' ' + a.time) < (b.date + ' ' + b.time) ? -1 : 1));
+    pending.forEach(r => {
+      const rk = r.available + ' ' + (r.atime || '00:00:00');
+      const g = cands.find(c => c.src === r.src && c.cur === r.cur && (c.date + ' ' + (c.time || '23:59:59')) >= rk);
+      if (g) { g.rows.push(r); g.inferred++; r.group = g.key; r.how = 'date'; return; }
+      const u = mk('unpaid|' + r.src + '|' + r.cur, r.src, r.cur, '');
+      u.unpaid = true;
+      u.rows.push(r);
+      r.group = u.key;
+      r.how = 'none';
+    });
+    map.forEach(g => {
+      g.rows.sort(byTime);
+      g.t = totalsOf(g.rows, g.payoutFee);
+      if (g.amountFromRows) g.amount = g.t.net;
+      g.diff = g.unpaid ? 0 : g.t.net - g.amount;
+    });
+    const curOrder = c => { const i = M.curs.indexOf(c); return i < 0 ? 99 : i; };
+    M.groups = [...map.values()].sort((a, b) =>
+      curOrder(a.cur) - curOrder(b.cur) || (a.unpaid - b.unpaid) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.src < b.src ? -1 : a.src > b.src ? 1 : 0));
+    M.byKey = map;
+  }
+  function groupName(M, key) {
+    const g = M.byKey.get(key);
+    if (!g) return 'no payout';
+    if (g.unpaid) return 'not in a payout yet';
+    return g.src + ' payout ' + g.pid + ' (' + fmtDate(g.date) + ')';
+  }
+
+  /* ------------------------------------------------------------------
+     Bank lines and matching
+     ------------------------------------------------------------------ */
+  function bankLines(s) {
+    const out = [];
+    const info = {};
+    s.bankImports.forEach(bi => {
+      const m = bi.map || {};
+      const get = (r, f) => { const i = m[f]; return (i != null && i >= 0 && i < r.length) ? String(r[i] == null ? '' : r[i]).trim() : ''; };
+      const order = bi.dateFmt === 'mdy' || bi.dateFmt === 'dmy' ? bi.dateFmt : detectOrder(bi.rows.map(r => get(r, 'date')));
+      let read = 0, skipped = 0;
+      bi.rows.forEach((r, i) => {
+        const id = bi.id + ':' + i;
+        const dt = parseDateTime(get(r, 'date'), order);
+        let amt = null;
+        if (m.amount >= 0) amt = parseMoney(get(r, 'amount'));
+        else {
+          const c = parseMoney(get(r, 'credit')), d = parseMoney(get(r, 'debit'));
+          if (c != null || d != null) amt = Math.abs(c || 0) - Math.abs(d || 0);
+        }
+        if (!dt || amt == null) { skipped++; return; }
+        read++;
+        if (s.bankHidden[id]) return;
+        out.push({ id, from: bi.id, date: dt.date, desc: get(r, 'description'), amount: amt });
+      });
+      info[bi.id] = { read, skipped, order };
+    });
+    s.bankExtra.forEach(x => { if (!s.bankHidden[x.id]) out.push({ id: x.id, from: 'hand', date: x.date, desc: x.desc, amount: x.amount }); });
+    out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+    return { lines: out, info };
+  }
+  const isProc = l => /stripe|paypal/i.test(l.desc || '');
+  function matchBank(M, s) {
+    const N = s.settings.windowDays;
+    const cur = M.bankCur;
+    const lines = M.lines;
+    const payable = M.groups.filter(g => !g.unpaid && g.date && g.cur === cur && g.amount !== 0);
+    const otherCur = M.groups.filter(g => !g.unpaid && g.cur !== cur);
+    const byId = new Map(lines.map(l => [l.id, l]));
+    const usedL = new Set(), usedP = new Set(), pairs = [];
+    Object.keys(s.manual).forEach(pk => {
+      const lid = s.manual[pk];
+      const g = payable.find(x => x.key === pk), l = byId.get(lid);
+      if (!g || !l || usedL.has(lid) || usedP.has(pk)) return;
+      pairs.push({ g, l, d: dayNum(l.date) - dayNum(g.date), by: 'hand' });
+      usedL.add(lid); usedP.add(pk);
+    });
+    const blocked = new Set(s.blocked);
+    const cands = [];
+    payable.forEach(g => {
+      if (usedP.has(g.key)) return;
+      lines.forEach((l, li) => {
+        if (usedL.has(l.id) || l.amount !== g.amount || blocked.has(g.key + '>' + l.id)) return;
+        const d = dayNum(l.date) - dayNum(g.date);
+        if (Math.abs(d) > N) return;
+        cands.push({ g, l, d, li });
+      });
+    });
+    cands.sort((a, b) => Math.abs(a.d) - Math.abs(b.d) || b.d - a.d || (a.g.date < b.g.date ? -1 : a.g.date > b.g.date ? 1 : 0) || a.li - b.li);
+    cands.forEach(c => {
+      if (usedP.has(c.g.key) || usedL.has(c.l.id)) return;
+      pairs.push({ g: c.g, l: c.l, d: c.d, by: 'auto' });
+      usedP.add(c.g.key); usedL.add(c.l.id);
+    });
+    pairs.sort((a, b) => (a.g.date < b.g.date ? -1 : a.g.date > b.g.date ? 1 : 0));
+    const first = lines.length ? lines[0].date : '';
+    const last = lines.length ? lines[lines.length - 1].date : '';
+    const unmatched = payable.filter(g => !usedP.has(g.key)).map(g => {
+      const free = lines.filter(l => !usedL.has(l.id));
+      const same = free.filter(l => l.amount === g.amount).sort((a, b) => Math.abs(dayNum(a.date) - dayNum(g.date)) - Math.abs(dayNum(b.date) - dayNum(g.date)))[0];
+      let status = 'Unmatched', why;
+      if (!lines.length) why = 'No bank lines yet.';
+      else if (same) {
+        const d = dayNum(same.date) - dayNum(g.date);
+        why = 'A line for the same amount is on ' + fmtDate(same.date) + ', ' + plural(Math.abs(d), 'day') + (d >= 0 ? ' after' : ' before') + ' the payout: outside the \u00b1' + N + ' day window. Match it by hand if it is this payout.';
+      } else if (g.date > last || dayNum(g.date) + N > dayNum(last)) {
+        status = 'In transit';
+        why = g.date > last
+          ? 'Paid out on ' + fmtDate(g.date) + ', after the bank lines end on ' + fmtDate(last) + '. It should reach the bank after that.'
+          : 'Paid out on ' + fmtDate(g.date) + ', close to the end of the bank lines (' + fmtDate(last) + '). It may still be on its way.';
+      } else if (dayNum(g.date) + N < dayNum(first)) {
+        why = 'Paid out before the bank lines start on ' + fmtDate(first) + '.';
+      } else {
+        why = 'No bank line of ' + fmt(g.amount) + ' within \u00b1' + N + ' days.';
+      }
+      return { g, status, why, same };
+    });
+    const freeProc = lines.filter(l => !usedL.has(l.id) && isProc(l));
+    const otherDeposits = lines.filter(l => !usedL.has(l.id) && !isProc(l) && l.amount > 0).length;
+    const matchedFor = {};
+    pairs.forEach(p => { matchedFor[p.l.id] = p.g.key; });
+    return { pairs, unmatched, freeProc, otherDeposits, otherCur, payable, first, last, usedL, matchedFor };
+  }
+
+  /* ------------------------------------------------------------------
+     In transit at period end
+     ------------------------------------------------------------------ */
+  function transitOf(M, live) {
+    const PE = M.PE;
+    const rows = live.filter(r => {
+      if (r.cat === 'payout' || r.created > PE) return false;
+      const g = M.byKey.get(r.group);
+      return !g || g.unpaid || !g.date || g.date > PE;
+    });
+    const byCur = {};
+    rows.forEach(r => {
+      const c = byCur[r.cur] || (byCur[r.cur] = { cur: r.cur, rows: [], bySrc: {} });
+      c.rows.push(r);
+      (c.bySrc[r.src] || (c.bySrc[r.src] = [])).push(r);
+    });
+    Object.values(byCur).forEach(c => {
+      c.t = totalsOf(c.rows, 0);
+      c.srcT = {};
+      Object.keys(c.bySrc).forEach(src => { c.srcT[src] = totalsOf(c.bySrc[src], 0); });
+    });
+    return { rows, byCur };
+  }
+
+  /* ------------------------------------------------------------------
+     Draft journal entries
+     ------------------------------------------------------------------ */
+  function addLine(L, account, signedDebit, memo) {
+    if (!signedDebit) return;
+    L.push({ account, debit: signedDebit > 0 ? signedDebit : 0, credit: signedDebit < 0 ? -signedDebit : 0, memo });
+  }
+  function linesFrom(b, A, L) {
+    addLine(L, A.refunds, b.refunds, 'Refunds');
+    addLine(L, A.chargebacks, b.chargebacks, 'Disputes (chargebacks)');
+    addLine(L, A.fees, b.procFees, 'Processing fees');
+    addLine(L, A.disputeFees, b.disputeFees, 'Dispute fees');
+    addLine(L, A.adjustments, -b.adjustments, 'Adjustments and other rows');
+    addLine(L, A.sales, -b.sales, 'Gross charges');
+    addLine(L, A.chargebacks, -b.reversals, 'Disputes won (reversals)');
+    return L;
+  }
+  function makeEntry(date, title, L, extra) {
+    const lines = L.filter(l => l.debit > 0).concat(L.filter(l => l.credit > 0));
+    const D = lines.reduce((s, l) => s + l.debit, 0), C = lines.reduce((s, l) => s + l.credit, 0);
+    return Object.assign({ date, title, lines, D, C, balanced: D === C }, extra || {});
+  }
+  function buildEntries(M, s) {
+    const A = s.settings.accounts;
+    const E = [];
+    const inPeriod = d => d >= M.PS && d <= M.PE;
+    const live = M.live;
+    if (s.settings.entryMode === 'payout') {
+      M.groups.filter(g => !g.unpaid && (!s.settings.inPeriodOnly || inPeriod(g.date))).forEach(g => {
+        const L = [];
+        addLine(L, A.bank, g.amount, g.src + ' payout ' + g.pid);
+        linesFrom(breakdown(g.rows, g.payoutFee), A, L);
+        if (g.diff) addLine(L, A.clearing, g.diff, 'Difference to explain: the payout is ' + fmt(Math.abs(g.diff)) + (g.diff < 0 ? ' more' : ' less') + ' than its rows');
+        E.push(makeEntry(g.date, g.src + ' payout ' + g.pid + ' (' + g.cur + ')', L, { key: g.key, diff: g.diff, cur: g.cur, kind: 'payout' }));
+      });
+      const bySC = {};
+      M.transit.rows.forEach(r => { (bySC[r.src + '|' + r.cur] || (bySC[r.src + '|' + r.cur] = [])).push(r); });
+      Object.keys(bySC).sort().forEach(k => {
+        const [src, cur] = k.split('|');
+        const b = breakdown(bySC[k], 0);
+        const L = [];
+        addLine(L, A.clearing, b.net, 'In transit at period end. Reverse on ' + addDays(M.PE, 1));
+        linesFrom(b, A, L);
+        E.push(makeEntry(M.PE, src + ' in transit at ' + fmtDate(M.PE) + ' (' + cur + ')', L, { cur, kind: 'accrual', reverseOn: addDays(M.PE, 1), n: bySC[k].length }));
+      });
+    } else {
+      const sc = {};
+      live.forEach(r => { sc[r.src + '|' + r.cur] = true; });
+      Object.keys(sc).sort().forEach(k => {
+        const [src, cur] = k.split('|');
+        const act = live.filter(r => r.src === src && r.cur === cur && r.cat !== 'payout' && inPeriod(r.created));
+        const pays = M.groups.filter(g => !g.unpaid && g.src === src && g.cur === cur && inPeriod(g.date));
+        const pf = pays.reduce((t, g) => t + g.payoutFee, 0);
+        const bank = pays.reduce((t, g) => t + g.amount, 0);
+        const b = breakdown(act, pf);
+        const L = [];
+        addLine(L, A.bank, bank, plural(pays.length, 'payout') + ' dated in the period');
+        addLine(L, A.clearing, b.net - bank, 'Change in money ' + src + ' holds for you');
+        linesFrom(b, A, L);
+        if (L.length) E.push(makeEntry(M.PE, src + ' summary, ' + fmtRange(M.PS, M.PE) + ' (' + cur + ')', L, { cur, kind: 'period', n: act.length, pays: pays.length }));
+      });
+    }
+    return E;
+  }
+  function entriesCSV(E) {
+    const q = v => (/[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v);
+    const out = ['Date,Entry,Account,Debit,Credit,Memo'];
+    E.forEach(e => e.lines.forEach(l => {
+      out.push([e.date, e.title, l.account, l.debit ? plain(l.debit) : '', l.credit ? plain(l.credit) : '', l.memo].map(x => q(String(x))).join(','));
+    }));
+    return out.join('\n');
+  }
+  function entriesText(E) {
+    const out = ['Draft entries for your review. Nothing is posted anywhere.', ''];
+    E.forEach(e => {
+      out.push(e.date + '  ' + e.title);
+      const w = Math.max(18, ...e.lines.map(l => l.account.length));
+      e.lines.forEach(l => {
+        const amt = plain(l.debit || l.credit);
+        out.push('  ' + (l.debit ? 'Dr' : 'Cr') + '  ' + l.account.padEnd(w) + '  ' + amt.padStart(12) + '   ' + l.memo);
+      });
+      out.push('  ' + (e.balanced ? 'Balanced' : 'NOT balanced') + ': debits ' + plain(e.D) + ', credits ' + plain(e.C));
+      out.push('');
+    });
+    return out.join('\n');
+  }
+
+  /* ------------------------------------------------------------------
+     The whole model, worked out from state on every render
+     ------------------------------------------------------------------ */
+  function compute(s) {
+    const M = { rows: [], perImp: {}, groups: [], byKey: new Map(), curs: [] };
+    s.imports.forEach(imp => {
+      let r;
+      try { r = normalizeImport(imp); } catch (e) { r = { rows: [], skipped: [{ line: 0, why: 'Could not read this file', raw: '' }], warns: [], order: 'mdy' }; }
+      M.perImp[imp.id] = r;
+      M.rows.push(...r.rows);
+    });
+    const live = M.rows.filter(r => !r.excluded);
+    M.live = live;
+    const curCount = {};
+    live.forEach(r => { curCount[r.cur] = (curCount[r.cur] || 0) + 1; });
+    M.curs = Object.keys(curCount).sort((a, b) => curCount[b] - curCount[a] || (a < b ? -1 : 1));
+    buildGroups(M, live);
+    M.PE = isDate(s.settings.periodEnd) ? s.settings.periodEnd : lastMonthEnd();
+    M.PS = isDate(s.settings.periodStart) ? s.settings.periodStart : M.PE.slice(0, 8) + '01';
+    M.transit = transitOf(M, live);
+    const bl = bankLines(s);
+    M.lines = bl.lines;
+    M.bankInfo = bl.info;
+    M.bankCur = s.settings.bankCur || guessBankCur(M);
+    M.match = matchBank(M, s);
+    M.entries = buildEntries(M, s);
+    const seen = {};
+    M.dupes = 0;
+    live.forEach(r => { if (!r.id) return; const k = r.src + '|' + r.id; if (seen[k]) M.dupes++; else seen[k] = true; });
+    return M;
+  }
+
+  // The bank account's currency, if not chosen: the one whose payout amounts show up in the bank lines most.
+  function guessBankCur(M) {
+    const amounts = new Set(M.lines.map(l => l.amount));
+    let best = M.curs[0] || 'USD', bestScore = -1;
+    M.curs.forEach((cur, i) => {
+      const pays = M.groups.filter(g => !g.unpaid && g.cur === cur);
+      const score = pays.filter(g => amounts.has(g.amount)).length * 1000 + pays.length * 10 - i;
+      if (score > bestScore) { bestScore = score; best = cur; }
+    });
+    return best;
+  }
+
+  /* Hints for a payout that doesn't tie, worked out from the rows alone. */
+  function hintsFor(g, M) {
+    const H = [];
+    if (!g.diff) return H;
+    const d = g.diff;
+    const same = M.live.filter(r => r.src === g.src && r.cur === g.cur);
+    const withBal = same.filter(r => r.balance != null).sort(byTime);
+    if (withBal.length) {
+      const first = withBal[0];
+      const opening = first.balance - first.net;
+      const firstPayout = M.groups.filter(x => x.src === g.src && x.cur === g.cur && x.hasLine).sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+      if (opening && opening === -d && firstPayout && firstPayout.key === g.key) {
+        H.push({ strong: true, text: 'The file\u2019s Balance column shows ' + fmt(opening) + ' already in the ' + g.src + ' account before its first row. The payout took that too, so it is ' + fmt(opening) + ' more than the rows here. Book it against last period\u2019s clearing balance.' });
+      } else if (opening) {
+        H.push({ text: 'The file\u2019s Balance column shows ' + fmt(opening) + ' in the ' + g.src + ' account before its first row.' });
+      }
+    }
+    if (!g.rows.length) H.push({ text: 'No rows in the file belong to this payout. The export may start after its transactions were made.' });
+    const feeSum = -g.t.fees;
+    if (feeSum && Math.abs(d) === Math.abs(feeSum)) H.push({ text: 'The difference equals this payout\u2019s fees (' + fmt(Math.abs(feeSum)) + '). Check the fee column and its sign on the Import tab.' });
+    const elsewhere = same.find(r => r.cat !== 'payout' && r.group !== g.key && r.net === -d);
+    if (elsewhere) H.push({ text: 'A row of ' + fmt(elsewhere.net) + ' net (' + (elsewhere.id || elsewhere.desc) + ', ' + fmtDate(elsewhere.created) + ') is in ' + groupName(M, elsewhere.group) + '. If it belongs here, the payout ties.' });
+    const inHere = g.rows.find(r => r.net === d);
+    if (inHere) H.push({ text: 'Row ' + (inHere.id || inHere.desc) + ' (' + fmt(inHere.net) + ' net) matches the difference exactly. It may belong to another payout.' });
+    if (Math.abs(d) <= 2) H.push({ text: 'The difference is a cent or two: look for rounding in the export.' });
+    if (g.inferred) H.push({ text: 'Rows were grouped by date because the export has no payout id. A row from the payout day may belong to the next payout.' });
+    if (!H.length) H.push({ text: 'Common causes: rows outside the export\u2019s dates, a balance carried in from before the export, a reserve or hold, or a currency conversion.' });
+    return H;
+  }
+
+  /* ------------------------------------------------------------------
+     State
+     ------------------------------------------------------------------ */
+  function defaultAccounts() {
+    return { bank: 'Bank', clearing: 'Processor clearing', sales: 'Sales', fees: 'Processing fees', refunds: 'Refunds', chargebacks: 'Chargebacks', disputeFees: 'Dispute fees', adjustments: 'Other adjustments' };
+  }
+  function defaultSettings() {
+    return { periodEnd: lastMonthEnd(), periodStart: '', windowDays: 3, bankCur: '', entryMode: 'payout', inPeriodOnly: true, accounts: defaultAccounts() };
+  }
+  function emptyState() {
+    return { v: 1, sample: false, imports: [], bankImports: [], bankExtra: [], bankHidden: {}, manual: {}, blocked: [], notes: {}, settings: defaultSettings() };
+  }
+  function sampleState() {
+    const s = emptyState();
+    s.sample = true;
+    const a = makeImport('stripe-balance-history-nov-2026.csv', SAMPLE_STRIPE).imp;
+    const b = makeImport('paypal-activity-nov-2026.csv', SAMPLE_PAYPAL).imp;
+    const c = makeBankImport('checking-account-nov-2026.csv', SAMPLE_BANK).imp;
+    a.sample = b.sample = c.sample = true;
+    s.imports = [a, b];
+    s.bankImports = [c];
+    s.settings.periodEnd = '2026-11-30';
+    return s;
+  }
+  function isState(s) { return !!s && typeof s === 'object' && Array.isArray(s.imports) && !!s.settings && typeof s.settings === 'object'; }
+  function migrate(s) {
+    const out = Object.assign(emptyState(), s);
+    out.settings = Object.assign(defaultSettings(), s.settings || {});
+    out.settings.accounts = Object.assign(defaultAccounts(), (s.settings && s.settings.accounts) || {});
+    ACCT_FIELDS.forEach(([k]) => { out.settings.accounts[k] = String(out.settings.accounts[k] || defaultAccounts()[k]).slice(0, 80); });
+    ['imports', 'bankImports', 'bankExtra', 'blocked'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+    ['bankHidden', 'manual', 'notes'].forEach(k => { if (!out[k] || typeof out[k] !== 'object' || Array.isArray(out[k])) out[k] = {}; });
+    out.imports = out.imports.filter(i => i && Array.isArray(i.rows) && Array.isArray(i.headers)).map(i => {
+      const x = Object.assign({ id: uid('i'), name: 'Export', format: 'stripe_bh', map: {}, typeMap: {}, dateFmt: 'auto', cur: 'USD', headerAt: 0 }, i);
+      if (!FORMATS[x.format]) x.format = 'stripe_bh';
+      if (!x.map || typeof x.map !== 'object') x.map = guessMap(x.format, x.headers);
+      if (!x.typeMap || typeof x.typeMap !== 'object') x.typeMap = {};
+      return x;
+    });
+    out.bankImports = out.bankImports.filter(i => i && Array.isArray(i.rows) && Array.isArray(i.headers)).map(i => {
+      const x = Object.assign({ id: uid('b'), name: 'Bank lines', map: {}, dateFmt: 'auto', headerAt: 0 }, i);
+      if (!x.map || typeof x.map !== 'object') x.map = guessBankMap(x.headers);
+      return x;
+    });
+    out.bankExtra = out.bankExtra.filter(x => x && isDate(x.date) && Number.isInteger(x.amount));
+    out.blocked = out.blocked.filter(x => typeof x === 'string');
+    const w = parseInt(out.settings.windowDays, 10);
+    out.settings.windowDays = isFinite(w) ? Math.max(0, Math.min(30, w)) : 3;
+    if (!isDate(out.settings.periodEnd)) out.settings.periodEnd = lastMonthEnd();
+    if (out.settings.periodStart && !isDate(out.settings.periodStart)) out.settings.periodStart = '';
+    if (!['payout', 'period'].includes(out.settings.entryMode)) out.settings.entryMode = 'payout';
+    out.settings.inPeriodOnly = out.settings.inPeriodOnly !== false;
+    out.settings.bankCur = typeof out.settings.bankCur === 'string' ? out.settings.bankCur : '';
+    out.sample = !!out.sample;
+    out.v = 1;
+    return out;
+  }
+
+  let state = null;
+  let M = null;
+  let view = 'import';
+  let started = false;
+  let dirty = false;
+  let saveTimer = null;
+  let localOK = false, cloudOK = false, cloudRef = null, cloudTried = false, writing = false, writeAgain = false;
+  let undoSnap = null, toastTimer = null, confirmFn = null;
+  let pendingBankText = null;
+  let sampleCleared = false;
+  const openRows = new Map();
+  const detailsOpen = new Map();
+  // Keep a details panel open or closed across re-renders once it has been shown.
+  function openAttr(id, dflt) { return (detailsOpen.has(id) ? detailsOpen.get(id) : dflt) ? ' open' : ''; }
+  const ai = { busy: {}, draft: {}, err: {} };
+  let sample = null;
+
+  /* ------------------------------------------------------------------
+     Storage: hot snapshot, localStorage, private Claude storage
+     ------------------------------------------------------------------ */
+  function testLocal() {
+    try { localStorage.setItem(LS_KEY + '-test', '1'); localStorage.removeItem(LS_KEY + '-test'); return true; } catch (e) { return false; }
+  }
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (d && isState(d.state)) return d.state;
+      if (isState(d)) return d;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, at: Date.now(), state })); localOK = true; }
+    catch (e) { localOK = false; }
+  }
+  function changed() {
+    dirty = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 600);
+  }
+  function saveNow() {
+    clearTimeout(saveTimer); saveTimer = null;
+    saveLocal();
+    if (cloudRef) writeCloud();
+    storageStatus();
+  }
+  async function writeCloud() {
+    if (writing) { writeAgain = true; return; }
+    writing = true;
+    try { await cloudRef.set({ v: 1, at: Date.now(), state: JSON.parse(JSON.stringify(state)) }); cloudOK = true; }
+    catch (e) { cloudOK = false; }
+    writing = false;
+    storageStatus();
+    if (writeAgain) { writeAgain = false; writeCloud(); }
+  }
+  async function connectCloud() {
+    if (cloudTried) return;
+    cloudTried = true;
+    try {
+      const use = self.claude && self.claude.use;
+      const [db, user] = use ? await Promise.all([use('db'), use('user')]) : [null, null];
+      if (!db || !user) return;
+      const id = await user.id();
+      if (!id) return;
+      const ref = db.doc('data/users/' + id + '/' + SLUG);
+      const snap = await ref.get();
+      cloudRef = ref;
+      const d = snap && snap.exists ? snap.data() : null;
+      if (d && isState(d.state)) {
+        cloudOK = true;
+        if (!dirty) { state = migrate(clone(d.state)); saveLocal(); render(); }
+        else writeCloud();
+      } else if (dirty) {
+        writeCloud();
+      }
+      storageStatus();
+    } catch (e) { /* stay on browser storage */ }
+  }
+  function storageStatus() {
+    const el = $('save-status');
+    if (!el) return;
+    el.textContent = cloudOK ? 'Saved to your Claude account' : localOK ? 'Saved in this browser' : 'Not saved: copy your data before closing';
+  }
+
+  /* ------------------------------------------------------------------
+     Dialogs, toast, copy
+     ------------------------------------------------------------------ */
+  function openDialog(id) { const d = $(id); try { if (!d.open) d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  function closeDialog(id) { const d = $(id); try { d.close(); } catch (e) { d.removeAttribute('open'); } }
+  function ask(msg, fn, yes) {
+    $('confirm-msg').textContent = msg;
+    $('confirm-yes').textContent = yes || 'Yes, go ahead';
+    confirmFn = fn;
+    openDialog('confirm-dialog');
+  }
+  function toast(msg, withUndo) {
+    $('toast-msg').textContent = msg;
+    $('toast-undo').hidden = !withUndo;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, withUndo ? 9000 : 3500);
+  }
+  function hideToast() { $('toast').classList.remove('show'); }
+  function snapshot() { undoSnap = clone(state); }
+  function doUndo() {
+    if (!undoSnap) return;
+    state = migrate(undoSnap);
+    undoSnap = null;
+    changed();
+    render();
+    toast('Undone.');
+  }
+  async function copyText(text, what) {
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('no clipboard');
+      await navigator.clipboard.writeText(text);
+      toast(what + ' copied.');
+    } catch (e) {
+      $('copy-text-area').value = text;
+      openDialog('copy-dialog');
+      try { $('copy-text-area').focus(); $('copy-text-area').select(); } catch (e2) { /* ignore */ }
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Rendering
+     ------------------------------------------------------------------ */
+  function safe(boxId, fn) {
+    try { fn(); }
+    catch (e) {
+      const box = $(boxId);
+      if (box) box.innerHTML = '<p class="err">Something went wrong drawing this part. Your data is safe: use Copy data to keep a copy.</p>';
+    }
+  }
+  function withFocus(fn) {
+    const a = document.activeElement;
+    const id = a && a.id;
+    let sel = null;
+    try { if (a && typeof a.selectionStart === 'number') sel = [a.selectionStart, a.selectionEnd]; } catch (e) { /* ignore */ }
+    fn();
+    if (!id) return;
+    const el = $(id);
+    if (el && el !== a && el.focus) {
+      try { el.focus({ preventScroll: true }); if (sel && el.setSelectionRange) el.setSelectionRange(sel[0], sel[1]); } catch (e) { /* ignore */ }
+    }
+  }
+  function render() {
+    withFocus(() => {
+      try { M = compute(state); } catch (e) { M = null; }
+      VIEWS.forEach(v => {
+        $('view-' + v).hidden = v !== view;
+        const t = $('tab-' + v);
+        if (v === view) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+      });
+      safe('sample-note', renderSampleNote);
+      if (!M) { $('view-' + view).insertAdjacentHTML('afterbegin', '<p class="err">Something went wrong reading the data. Use Copy data to keep a copy, then Paste data to start again.</p>'); return; }
+      renderTabs();
+      if (view === 'import') { safe('imp-figs', renderImportFigs); safe('imp-files', renderFiles); safe('imp-cats', renderCats); safe('imp-unclassified', renderUnclassified); }
+      else if (view === 'payouts') { renderPeriodInputs(); safe('po-figs', renderPayoutFigs); safe('po-body', renderPayouts); safe('po-transit', renderTransit); }
+      else if (view === 'bank') { safe('bank-sources', renderBankSources); renderBankControls(); safe('bank-figs', renderBankFigs); safe('bank-pairs', renderPairs); safe('bank-unmatched', renderUnmatched); safe('bank-proc', renderProc); safe('bank-lines-body', renderBankLines); }
+      else if (view === 'entries') { renderEntryControls(); safe('entries-list', renderEntries); }
+      storageStatus();
+    });
+  }
+  function renderTabs() {
+    $('count-import').textContent = M.rows.length ? String(M.rows.length) : '';
+    const paid = M.groups.filter(g => !g.unpaid);
+    const off = paid.filter(g => g.diff).length;
+    $('count-payouts').textContent = paid.length ? String(paid.length) : '';
+    $('tab-payouts').title = off ? plural(off, 'payout') + ' with a difference' : '';
+    $('count-bank').textContent = M.match.payable.length ? M.match.pairs.length + '/' + M.match.payable.length : '';
+    $('count-entries').textContent = M.entries.length ? String(M.entries.length) : '';
+  }
+  function renderSampleNote() {
+    const box = $('sample-note');
+    if (!state.sample) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="samplenote" id="sample-banner"><span><strong>Sample data: replace it with your own.</strong> <span class="quiet">A fictional online candle shop\u2019s November: Stripe balance history, PayPal activity and bank lines.</span></span>' +
+      '<button class="btn" id="clear-sample" type="button" data-act="clear-sample">Clear sample</button></div>';
+  }
+  function figs(items) {
+    return '<div class="figs">' + items.map(f => '<div class="fig"' + (f.id ? ' id="' + f.id + '"' : '') + '><div class="n">' + f.n + '</div><div class="l">' + f.l + '</div>' + (f.more ? '<div class="more">' + f.more + '</div>' : '') + '</div>').join('') + '</div>';
+  }
+  function moneyFig(byCur, pick) {
+    const curs = Object.keys(byCur);
+    if (!curs.length) return { n: '0.00', more: '' };
+    const main = M.curs.find(c => byCur[c] != null) || curs[0];
+    const rest = curs.filter(c => c !== main).map(c => fmt(pick(byCur[c])) + ' ' + esc(c));
+    return { n: fmt(pick(byCur[main])) + '<span class="cur">' + esc(main) + '</span>', more: rest.length ? 'Also ' + rest.join(', ') : '' };
+  }
+  function tieCounts() {
+    const paid = M.groups.filter(g => !g.unpaid && g.hasLine);
+    return { paid, tie: paid.filter(g => !g.diff).length };
+  }
+
+  /* ----- Import view ----- */
+  function renderImportFigs() {
+    const box = $('imp-figs');
+    if (!state.imports.length) { box.innerHTML = ''; return; }
+    const tc = tieCounts();
+    const tf = moneyFig(M.transit.byCur, c => c.t.net);
+    box.innerHTML = figs([
+      { id: 'fig-rows', n: String(M.rows.length), l: 'Rows read from ' + plural(state.imports.length, 'file') },
+      { id: 'fig-payouts', n: String(M.groups.filter(g => !g.unpaid).length), l: 'Payouts found' },
+      { id: 'fig-tie', n: tc.tie + ' of ' + tc.paid.length, l: 'Payouts that tie to the cent', more: tc.paid.length > tc.tie ? '<a href="#payouts">See the difference</a>' : '' },
+      { id: 'fig-transit', n: tf.n, l: 'In transit at ' + esc(fmtDate(M.PE)), more: tf.more }
+    ]);
+  }
+  function mapSelect(id, headers, value, extraAttrs) {
+    return '<select id="' + id + '" ' + extraAttrs + '><option value="-1"' + (value < 0 ? ' selected' : '') + '>Not in this file</option>' +
+      headers.map((h, i) => '<option value="' + i + '"' + (i === value ? ' selected' : '') + '>' + esc(h) + '</option>').join('') + '</select>';
+  }
+  function renderFiles() {
+    const box = $('imp-files');
+    if (!state.imports.length) {
+      box.innerHTML = '<div class="empty" id="imp-empty"><h3>No exports yet</h3><p>Paste or upload a Stripe or PayPal CSV above to start. Or load the sample to see how it works.</p><button class="btn" id="load-sample" type="button" data-act="load-sample">Load the sample</button></div>';
+      return;
+    }
+    const html = state.imports.map(imp => {
+      const r = M.perImp[imp.id] || { rows: [], skipped: [], warns: [] };
+      const F = FORMATS[imp.format];
+      const dates = r.rows.map(x => x.created).sort();
+      const curs = [...new Set(r.rows.map(x => x.cur))];
+      const hasPid = r.rows.some(x => x.payout);
+      const sid = slug(imp.id);
+      const fields = F.fields.map(f => '<label class="field" for="map-' + sid + '-' + f + '">' + esc(imp.format === 'stripe_recon' && f === 'type' ? 'Reporting category' : FIELD_LABEL[f]) +
+        (F.need.includes(f) ? ' (needed)' : '') + mapSelect('map-' + sid + '-' + f, imp.headers, imp.map[f] == null ? -1 : imp.map[f], 'data-f="map" data-id="' + esc(imp.id) + '" data-field="' + f + '"') + '</label>').join('');
+      const preview = r.rows.slice(0, 3).map(x => '<tr><td data-label="Created">' + esc(fmtDate(x.created)) + '</td><td data-label="Category">' + esc(CAT_NAME[x.cat]) + '</td><td data-label="Type">' + esc(x.type) + '</td>' +
+        numCell(x.gross, 'Gross') + numCell(x.fee, 'Fee') + numCell(x.net, 'Net') + '<td data-label="Payout id">' + esc(x.payout || '') + '</td></tr>').join('');
+      const missing = F.need.filter(n => !(imp.map[n] >= 0));
+      return '<div class="file" id="file-' + sid + '" data-format="' + imp.format + '">' +
+        '<div class="filehead"><h4>' + esc(imp.name) + '</h4><div class="toolbar">' +
+        '<label class="sr" for="fmt-' + sid + '">Format</label><select id="fmt-' + sid + '" data-f="format" data-id="' + esc(imp.id) + '" style="width:auto">' +
+        Object.keys(FORMATS).map(k => '<option value="' + k + '"' + (k === imp.format ? ' selected' : '') + '>' + esc(FORMATS[k].label) + '</option>').join('') + '</select>' +
+        '<button class="btn plain" type="button" id="rm-' + sid + '" data-act="imp-remove" data-id="' + esc(imp.id) + '">Remove</button></div></div>' +
+        '<div class="filemeta"><span id="rows-' + sid + '">' + plural(r.rows.length, 'row') + ' read</span>' +
+        (dates.length ? '<span>' + esc(fmtRange(dates[0], dates[dates.length - 1])) + '</span>' : '') +
+        (curs.length ? '<span>' + esc(curs.join(', ')) + '</span>' : '') +
+        '<span>' + (hasPid ? 'Has payout ids' : (imp.format === 'paypal' ? 'No payout ids: grouped by date' : 'No payout ids found')) + '</span>' +
+        (r.skipped.length ? '<span>' + plural(r.skipped.length, 'line') + ' skipped</span>' : '') + '</div>' +
+        (imp.guessed ? '<p class="msgline err" id="guess-' + sid + '">It couldn\u2019t tell the format from the headers. Pick the format and check each column below.</p>' : '') +
+        (missing.length ? '<p class="msgline err">Pick a column for: ' + esc(missing.map(f => FIELD_LABEL[f]).join(', ')) + '.</p>' : '') +
+        (r.warns.length ? '<p class="msgline">' + plural(r.warns.length, 'row') + ' where net isn\u2019t gross minus fee. The fee was taken as gross minus net.</p>' : '') +
+        '<details class="inset" id="cols-' + sid + '"' + openAttr('cols-' + sid, imp.guessed || missing.length > 0) + '><summary>Columns: check or fix the guess</summary><div class="inner">' +
+        '<div class="mapgrid">' + fields +
+        '<label class="field" for="dfmt-' + sid + '">Date order<select id="dfmt-' + sid + '" data-f="datefmt" data-id="' + esc(imp.id) + '">' +
+        [['auto', 'Work it out (' + (r.order === 'dmy' ? 'day first' : 'month first') + ')'], ['mdy', 'Month first: 11/04/2026'], ['dmy', 'Day first: 04/11/2026']].map(o => '<option value="' + o[0] + '"' + (imp.dateFmt === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></label>' +
+        '<label class="field" for="icur-' + sid + '">Currency if the file has none<input id="icur-' + sid + '" data-f="impcur" data-id="' + esc(imp.id) + '" value="' + esc(imp.cur || 'USD') + '" maxlength="6" autocomplete="off"></label>' +
+        '</div>' +
+        (preview ? '<p class="quiet small">First rows as read:</p><div class="tablewrap"><table class="stack three"><thead><tr><th>Created</th><th>Category</th><th>Type</th><th class="num">Gross</th><th class="num">Fee</th><th class="num">Net</th><th>Payout id</th></tr></thead><tbody>' + preview + '</tbody></table></div>' : '') +
+        (r.skipped.length ? '<p class="quiet small">Skipped: ' + r.skipped.slice(0, 5).map(x => 'line ' + x.line + ' (' + esc(x.why) + ')').join('; ') + (r.skipped.length > 5 ? '; and ' + (r.skipped.length - 5) + ' more' : '') + '.</p>' : '') +
+        '</div></details></div>';
+    }).join('');
+    box.innerHTML = '<div class="section"><div class="sechead"><h3>Files</h3><span class="quiet small">' + plural(state.imports.length, 'file') + '</span></div>' +
+      (M.dupes ? '<p class="msgline err" id="dupes">' + plural(M.dupes, 'row appears', 'rows appear') + ' twice (same transaction id). Remove the extra copy of the file.</p>' : '') +
+      '<div class="filelist">' + html + '</div></div>';
+  }
+  function renderCats() {
+    const box = $('imp-cats');
+    if (!M.rows.length) { box.innerHTML = ''; return; }
+    const curs = M.curs.length ? M.curs : ['USD'];
+    const excluded = M.rows.filter(r => r.excluded);
+    const html = curs.map(cur => {
+      const rows = M.live.filter(r => r.cur === cur);
+      const tr = CATS.map(c => {
+        const rs = rows.filter(r => r.cat === c);
+        const g = rs.reduce((t, r) => t + r.gross, 0), f = rs.reduce((t, r) => t + r.fee, 0), n = rs.reduce((t, r) => t + r.net, 0);
+        return '<tr data-cat="' + c + '" data-cur="' + esc(cur) + '" class="' + (rs.length ? '' : 'zero') + '"><td class="strong full" data-label="">' + esc(CAT_PLURAL[c]) + '</td>' +
+          '<td class="num" data-label="Rows" data-k="n" data-c="' + rs.length + '">' + rs.length + '</td>' + numCell(g, 'Gross', 'gross') + numCell(f, 'Fee', 'fee') + numCell(n, 'Net', 'net') + '</tr>';
+      }).join('');
+      return '<div class="section"><div class="sechead"><h3>Rows by category, ' + esc(cur) + '</h3><span class="quiet small">' + plural(rows.length, 'row') + '</span></div>' +
+        '<div class="tablewrap"><table class="stack two" id="cats-' + slug(cur) + '"><thead><tr><th>Category</th><th class="num">Rows</th><th class="num">Gross</th><th class="num">Fee</th><th class="num">Net</th></tr></thead><tbody>' + tr + '</tbody></table></div></div>';
+    }).join('');
+    box.innerHTML = html + (excluded.length ? '<p class="quiet small" id="excluded-note">' + plural(excluded.length, 'row') + ' left out: ' + esc(excluded[0].excluded) + '.</p>' : '');
+  }
+  function renderUnclassified() {
+    const box = $('imp-unclassified');
+    if (!M.rows.length) { box.innerHTML = ''; return; }
+    const un = M.rows.filter(r => r.unclassified && !r.excluded);
+    const mapped = [];
+    state.imports.forEach(imp => Object.keys(imp.typeMap || {}).forEach(t => mapped.push({ imp, t, cat: imp.typeMap[t] })));
+    let html = '<div class="section" id="unclassified"><div class="sechead"><h3>Rows it couldn\u2019t classify</h3><span class="quiet small" id="unclassified-count">' + (un.length ? plural(un.length, 'row') : 'None') + '</span></div>';
+    if (!un.length) html += '<p class="quiet">Every row has a category.</p>';
+    else {
+      const groups = {};
+      un.forEach(r => { const k = r.imp + '\u0000' + r.typeKey; (groups[k] || (groups[k] = [])).push(r); });
+      html += '<p class="quiet">These count as Other until you say what they are. Pick a category for each type: it applies to every row of that type in the file.</p>' +
+        '<div class="tablewrap"><table class="stack two"><thead><tr><th>File</th><th>Type</th><th>Example</th><th class="num">Rows</th><th class="num">Net</th><th>Treat as</th></tr></thead><tbody>' +
+        Object.values(groups).map(rs => {
+          const r = rs[0];
+          const id = 'tm-' + slug(r.imp + '-' + (r.typeKey || 'blank'));
+          return '<tr><td data-label="File">' + esc(r.impName) + '</td><td data-label="Type" class="strong">' + esc(r.type || '(blank)') + '</td><td data-label="Example">' + esc(r.desc || r.id) + ', line ' + r.line + '</td>' +
+            '<td class="num" data-label="Rows">' + rs.length + '</td>' + numCell(rs.reduce((t, x) => t + x.net, 0), 'Net') +
+            '<td class="full" data-label="Treat as"><label class="sr" for="' + id + '">Treat ' + esc(r.type) + ' as</label><select id="' + id + '" data-f="typemap" data-id="' + esc(r.imp) + '" data-type="' + esc(r.typeKey) + '"><option value="">Other (leave it)</option>' +
+            CATS.filter(c => c !== 'other').map(c => '<option value="' + c + '">' + esc(CAT_NAME[c]) + '</option>').join('') + '</select></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    if (mapped.length) {
+      html += '<p class="quiet small" id="typemaps">Your choices: ' + mapped.map(m => '\u201c' + esc(m.t || '(blank)') + '\u201d in ' + esc(m.imp.name) + ' as ' + esc(CAT_NAME[m.cat] || m.cat) +
+        ' <button class="linkbtn" type="button" id="tmx-' + slug(m.imp.id + '-' + m.t) + '" data-act="typemap-clear" data-id="' + esc(m.imp.id) + '" data-type="' + esc(m.t) + '">undo</button>').join('; ') + '</p>';
+    }
+    box.innerHTML = html + '</div>';
+  }
+
+  /* ----- Payouts view ----- */
+  function renderPeriodInputs() {
+    const pe = $('period-end'), ps = $('period-start');
+    if (document.activeElement !== pe) pe.value = M.PE;
+    if (document.activeElement !== ps) ps.value = M.PS;
+  }
+  function renderPayoutFigs() {
+    const box = $('po-figs');
+    const paid = M.groups.filter(g => !g.unpaid);
+    if (!paid.length && !M.transit.rows.length) { box.innerHTML = ''; return; }
+    const tc = tieCounts();
+    const diffs = {};
+    paid.forEach(g => { if (g.diff) diffs[g.cur] = (diffs[g.cur] || 0) + g.diff; });
+    const df = moneyFig(diffs, v => v);
+    const tf = moneyFig(M.transit.byCur, c => c.t.net);
+    box.innerHTML = figs([
+      { id: 'pf-count', n: String(paid.length), l: 'Payouts' },
+      { id: 'pf-tie', n: tc.tie + ' of ' + tc.paid.length, l: 'Tie to the cent' },
+      { id: 'pf-diff', n: Object.keys(diffs).length ? df.n : '0.00', l: 'Net of differences, rows minus payouts', more: df.more },
+      { id: 'pf-transit', n: tf.n, l: 'In transit at ' + esc(fmtDate(M.PE)), more: tf.more }
+    ]);
+  }
+  function isOpen(g) { return openRows.has(g.key) ? openRows.get(g.key) : !!g.diff; }
+  function rowsTable(rows, M, opts) {
+    return '<div class="tablewrap"><table class="stack three"><thead><tr><th>Created</th><th>Available</th><th>Category</th><th>Description</th><th class="num">Gross</th><th class="num">Fee</th><th class="num">Net</th><th>Id</th>' + (opts && opts.payout ? '<th>Payout</th>' : '') + '</tr></thead><tbody>' +
+      rows.map(r => '<tr class="' + (opts && opts.flag && opts.flag.includes(r.id) ? 'flag' : '') + '"><td data-label="Created">' + esc(fmtDate(r.created)) + '</td><td data-label="Available">' + esc(fmtDate(r.available)) + '</td>' +
+        '<td data-label="Category">' + esc(CAT_NAME[r.cat]) + (r.unclassified ? ' <span class="tag dashed">unclassified</span>' : '') + '</td><td class="full" data-label="Description">' + esc(r.desc || r.type) + '</td>' +
+        numCell(r.gross, 'Gross') + numCell(r.fee, 'Fee') + numCell(r.net, 'Net') + '<td class="full" data-label="Id">' + esc(r.id) + '</td>' +
+        (opts && opts.payout ? '<td class="full" data-label="Payout">' + esc(groupName(M, r.group)) + '</td>' : '') + '</tr>').join('') +
+      '</tbody></table></div>';
+  }
+  function renderPayouts() {
+    const box = $('po-body');
+    if (!M.groups.length) {
+      box.innerHTML = '<div class="empty" id="po-empty"><h3>No payouts yet</h3><p>Add a Stripe or PayPal export on the <a href="#import">Import</a> tab.</p></div>';
+      return;
+    }
+    const curs = [...new Set(M.groups.map(g => g.cur))];
+    box.innerHTML = curs.map(cur => {
+      const gs = M.groups.filter(g => g.cur === cur);
+      const body = gs.map(g => {
+        const sid = slug(g.key);
+        const open = isOpen(g);
+        const how = g.unpaid ? '<span class="tag dashed">No payout yet</span>'
+          : (g.inferred && !g.explicit ? '<span class="tag dashed">Inferred by date</span>' : '<span class="tag">By payout id</span>') +
+            (g.amountFromRows ? ' <span class="tag dashed">No payout line in the file</span>' : '') +
+            (g.date > M.PE ? ' <span class="tag hot">After period end</span>' : '');
+        const name = g.unpaid ? '<strong>Not in a payout yet</strong> <span class="pid">' + esc(g.src) + '</span>'
+          : '<strong>' + esc(fmtDate(g.date)) + '</strong> <span class="pid">' + esc(g.src) + ' \u00b7 ' + esc(g.pid) + '</span>';
+        const t = g.t;
+        const diffCell = g.unpaid ? '<td class="num zero" data-label="Difference" data-k="diff" data-c="0">\u2014</td>'
+          : g.diff ? '<td class="num diff" data-label="Difference" data-k="diff" data-c="' + g.diff + '">' + fmtSigned(g.diff) + '</td>'
+          : '<td class="num ties" data-label="Difference" data-k="diff" data-c="0">Ties</td>';
+        let row = '<tr class="prow" id="pr-' + sid + '" data-key="' + esc(g.key) + '"><td class="full" data-label=""><div class="pname">' + name + '</div><div class="ptags">' + how +
+          ' <button class="linkbtn" type="button" id="pt-' + sid + '" data-act="toggle" data-key="' + esc(g.key) + '" aria-expanded="' + open + '">' + (open ? 'Hide rows' : 'Show ' + plural(g.rows.length, 'row')) + '</button></div></td>' +
+          '<td class="num" data-label="Rows" data-k="n" data-c="' + g.rows.length + '">' + g.rows.length + '</td>' +
+          numCell(t.charges, 'Charges', 'charges') + numCell(t.refunds, 'Refunds', 'refunds') + numCell(t.disputes, 'Disputes', 'disputes') +
+          numCell(t.fees, 'Fees', 'fees') + numCell(t.adjustments, 'Adjustments', 'adjustments') + numCell(t.net, 'Computed net', 'net', 'strong') +
+          (g.unpaid ? '<td class="num zero" data-label="Payout amount" data-k="amount" data-c="0">\u2014</td>' : numCell(g.amount, 'Payout amount', 'amount', 'strong')) + diffCell + '</tr>';
+        if (open) {
+          const hints = hintsFor(g, M);
+          const note = state.notes[g.key];
+          row += '<tr class="pdetail" id="pd-' + sid + '"><td colspan="10" class="full"><div class="detail">' +
+            (g.unpaid ? '<p class="quiet">Rows with no payout yet in this file. They reach the bank in a later payout.</p>' : '') +
+            (g.amountFromRows ? '<p class="quiet">This file has no line for the payout itself, so its amount is the total of its rows. Check it against the bank.</p>' : '') +
+            (g.inferred ? '<p class="quiet">' + plural(g.inferred, 'row was', 'rows were') + ' put in this payout by date: the first payout on or after each row\u2019s available date.</p>' : '') +
+            (g.diff ? '<div class="section"><h4 class="strong">Why it might not tie</h4><ul class="hints" id="hints-' + sid + '">' + hints.map(h => '<li class="' + (h.strong ? 'strongh' : '') + '">' + esc(h.text) + '</li>').join('') + '</ul></div>' : '') +
+            (g.rows.length ? rowsTable(g.rows, M, { flag: (ai.draft[g.key] && ai.draft[g.key].rows) || (note && note.rows) || [] }) : '<p class="quiet">No rows.</p>') +
+            (g.diff ? explainBlock(g, 'po') : (note ? noteBlock(g, 'po') : '')) +
+            '</div></td></tr>';
+        }
+        return row;
+      }).join('');
+      return '<div class="section" id="cur-' + slug(cur) + '"><div class="sechead"><h3>' + esc(cur) + '</h3><span class="quiet small">Grouped by currency. Nothing is converted.</span></div>' +
+        '<div class="tablewrap"><table class="stack three ptable" id="ptable-' + slug(cur) + '"><thead><tr><th>Payout</th><th class="num">Rows</th><th class="num">Charges</th><th class="num">Refunds</th><th class="num">Disputes</th><th class="num">Fees</th><th class="num">Adjustments</th><th class="num">Computed net</th><th class="num">Payout amount</th><th class="num">Difference</th></tr></thead><tbody>' +
+        body + '</tbody></table></div></div>';
+    }).join('');
+  }
+  function renderTransit() {
+    const box = $('po-transit');
+    if (!M.rows.length) { box.innerHTML = ''; return; }
+    const T = M.transit;
+    const curs = Object.keys(T.byCur);
+    let html = '<div class="section" id="transit"><div class="sechead"><h3>In transit at period end, ' + esc(fmtDate(M.PE)) + '</h3><span class="quiet small">Created on or before ' + esc(fmtDate(M.PE)) + ', paid out after it or not yet</span></div>';
+    if (!curs.length) {
+      html += '<p class="quiet panel" id="transit-none">Nothing is in transit: every row created by ' + esc(fmtDate(M.PE)) + ' was paid out by then.</p></div>';
+      box.innerHTML = html;
+      return;
+    }
+    const parts = [['charges', 'Charges'], ['refunds', 'Refunds'], ['disputes', 'Disputes, net of reversals'], ['fees', 'Fees'], ['adjustments', 'Adjustments']];
+    html += curs.map(cur => {
+      const c = T.byCur[cur];
+      const srcs = Object.keys(c.bySrc).sort();
+      return '<div class="panel section" id="transit-' + slug(cur) + '"><div><div class="bignum" id="transit-net-' + slug(cur) + '" data-c="' + c.t.net + '">' + fmt(c.t.net) + ' <span class="quiet" style="font-size:18px;font-weight:600">' + esc(cur) + '</span></div>' +
+        '<p class="quiet">The processor clearing balance to carry at month end: money earned by ' + esc(fmtDate(M.PE)) + ' that reaches the bank after it. ' + plural(c.rows.length, 'row') + '.</p></div>' +
+        '<div class="tablewrap"><table class="stack ' + (srcs.length > 1 ? 'three' : 'two') + '"><thead><tr><th>Part</th>' + srcs.map(s => '<th class="num">' + esc(s) + '</th>').join('') + (srcs.length > 1 ? '<th class="num">Total</th>' : '') + '</tr></thead><tbody>' +
+        parts.map(([k, label]) => '<tr data-part="' + k + '"><td class="strong full" data-label="">' + label + '</td>' + srcs.map(s => numCell(c.srcT[s][k], s, k + '-' + slug(s))).join('') + (srcs.length > 1 ? numCell(c.t[k], 'Total', k + '-total') : '') + '</tr>').join('') +
+        '</tbody><tfoot><tr data-part="net"><td class="full" data-label="">Net in transit</td>' + srcs.map(s => numCell(c.srcT[s].net, s, 'net-' + slug(s))).join('') + (srcs.length > 1 ? numCell(c.t.net, 'Total', 'net-total') : '') + '</tr></tfoot></table></div>' +
+        '<details class="inset" id="transit-rows-' + slug(cur) + '"' + openAttr('transit-rows-' + slug(cur), false) + '><summary>Show the ' + plural(c.rows.length, 'row') + '</summary><div class="inner">' + rowsTable(c.rows.slice().sort(byTime), M, { payout: true }) + '</div></details></div>';
+    }).join('');
+    box.innerHTML = html + '</div>';
+  }
+
+  /* ----- Claude explanation block (Payouts and Entries) ----- */
+  function explainPrompt(g) {
+    const pick = r => {
+      const o = { id: r.id, category: r.cat, type: r.type, created: r.created, available: r.available, gross: plain(r.gross), fee: plain(r.fee), net: plain(r.net), description: String(r.desc || '').slice(0, 80) };
+      if (r.balance != null) o.balance_after = plain(r.balance);
+      return o;
+    };
+    const near = M.live.filter(r => r.src === g.src && r.cur === g.cur && r.group !== g.key && Math.abs(dayNum(r.created) - dayNum(g.date)) <= 10)
+      .sort(byTime).slice(0, 20).map(r => Object.assign(pick(r), { in: groupName(M, r.group) }));
+    const checks = hintsFor(g, M).map(h => h.text);
+    return [
+      'You help an accountant tie a payment processor payout to the transactions in it.',
+      'Processor: ' + g.src + '. Currency: ' + g.cur + '. Payout ' + g.pid + ', dated ' + g.date + ', amount ' + plain(g.amount) + '.',
+      'The rows grouped into this payout add up to ' + plain(g.t.net) + ' net. Rows minus payout: ' + plain(g.diff) + '.',
+      'How rows were grouped: ' + (g.inferred && !g.explicit ? 'by date, because the export has no payout id: each row goes to the first payout on or after its available date.' : 'by the payout id in the export.'),
+      'Checks this tool already ran: ' + checks.join(' '),
+      'Rows in this payout (JSON): ' + JSON.stringify(g.rows.map(pick)),
+      'Nearby rows from the same processor in other payouts or not paid out yet (JSON): ' + JSON.stringify(near),
+      'List the most likely causes of the difference, most likely first. Use only what the data shows, and say when a cause is a guess. Do not invent rows or amounts.',
+      'Reply with JSON only, no other text, in exactly this shape:',
+      '{"summary":"one or two plain sentences","causes":[{"cause":"short name","why":"what in the data points to it","check":"what to look at to confirm"}],"rows_to_check":["row id"]}'
+    ].join('\n');
+  }
+  function validExplain(o) {
+    if (typeof o === 'string') { try { o = JSON.parse(o.replace(/^\s*```(json)?|```\s*$/g, '')); } catch (e) { return null; } }
+    if (!o || typeof o !== 'object' || typeof o.summary !== 'string' || !o.summary.trim()) return null;
+    const causes = Array.isArray(o.causes) ? o.causes.filter(c => c && typeof c.cause === 'string' && c.cause.trim()).slice(0, 6)
+      .map(c => ({ cause: String(c.cause).slice(0, 200), why: String(c.why == null ? '' : c.why).slice(0, 600), check: String(c.check == null ? '' : c.check).slice(0, 600) })) : [];
+    const rows = Array.isArray(o.rows_to_check) ? o.rows_to_check.filter(x => typeof x === 'string').map(x => x.slice(0, 80)).slice(0, 20) : [];
+    return { summary: o.summary.trim().slice(0, 800), causes, rows };
+  }
+  function explainBody(x) {
+    return '<p>' + esc(x.summary) + '</p>' +
+      (x.causes.length ? '<ul>' + x.causes.map(c => '<li><strong>' + esc(c.cause) + '.</strong> ' + esc(c.why) + (c.check ? ' <span class="quiet">Check: ' + esc(c.check) + '</span>' : '') + '</li>').join('') + '</ul>' : '') +
+      (x.rows.length ? '<p class="quiet small">Rows to check: ' + esc(x.rows.join(', ')) + '</p>' : '');
+  }
+  function noteBlock(g, p) {
+    const n = state.notes[g.key];
+    if (!n) return '';
+    const sid = slug(g.key);
+    return '<div class="ai-box" id="' + p + '-note-' + sid + '"><p class="drafttag">Explanation you accepted on ' + esc(fmtDate(n.at)) + '. Draft by Claude: check it before you use it.</p>' + explainBody(n) +
+      '<div class="toolbar"><button class="btn plain" type="button" id="' + p + '-note-rm-' + sid + '" data-act="note-remove" data-key="' + esc(g.key) + '">Remove this note</button></div></div>';
+  }
+  function explainBlock(g, p) {
+    const sid = slug(g.key);
+    const note = state.notes[g.key];
+    const draft = ai.draft[g.key];
+    const busy = ai.busy[g.key];
+    const err = ai.err[g.key];
+    let html = '';
+    if (note) html += noteBlock(g, p);
+    if (draft) {
+      html += '<div class="ai-box" id="' + p + '-draft-' + sid + '"><p class="drafttag">Draft by Claude: check it before you use it.</p>' + explainBody(draft) +
+        '<div class="toolbar"><button class="btn primary" type="button" id="' + p + '-accept-' + sid + '" data-act="ai-accept" data-key="' + esc(g.key) + '">Accept as a note on this payout</button>' +
+        '<button class="btn" type="button" id="' + p + '-dismiss-' + sid + '" data-act="ai-dismiss" data-key="' + esc(g.key) + '">Dismiss</button></div></div>';
+    }
+    html += '<div class="ai-wrap ai-only" id="' + p + '-ai-' + sid + '"><div class="toolbar">' +
+      '<button class="btn" type="button" id="' + p + '-ask-' + sid + '" data-act="ai-explain" data-key="' + esc(g.key) + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Asking Claude\u2026' : (note || draft ? 'Ask Claude again' : 'Ask Claude to explain this difference')) + '</button>' +
+      (busy ? '<button class="btn plain" type="button" id="' + p + '-cancel-' + sid + '" data-act="ai-cancel" data-key="' + esc(g.key) + '">Cancel</button>' : '') + '</div>' +
+      (err ? '<p class="err" id="' + p + '-err-' + sid + '">' + esc(err) + '</p>' : '') +
+      '<details class="inset" id="' + p + '-sends-' + sid + '"' + openAttr(p + '-sends-' + sid, false) + '><summary>What this sends to Claude</summary><div class="inner"><pre class="msg">' + esc(explainPrompt(g)) + '</pre></div></details></div>';
+    return html;
+  }
+
+  /* ----- Bank view ----- */
+  function renderBankSources() {
+    const box = $('bank-sources');
+    const parts = state.bankImports.map(bi => {
+      const info = M.bankInfo[bi.id] || { read: 0, skipped: 0, order: 'mdy' };
+      const sid = slug(bi.id);
+      const fields = BANK_FIELDS.map(f => '<label class="field" for="bmap-' + sid + '-' + f + '">' + esc(BANK_LABEL[f]) + mapSelect('bmap-' + sid + '-' + f, bi.headers, bi.map[f] == null ? -1 : bi.map[f], 'data-f="bmap" data-id="' + esc(bi.id) + '" data-field="' + f + '"') + '</label>').join('');
+      const ok = bi.map.date >= 0 && (bi.map.amount >= 0 || bi.map.credit >= 0 || bi.map.debit >= 0);
+      return '<div class="file" id="bfile-' + sid + '"><div class="filehead"><h4>' + esc(bi.name) + '</h4><button class="btn plain" type="button" id="brm-' + sid + '" data-act="bank-remove" data-id="' + esc(bi.id) + '">Remove</button></div>' +
+        '<div class="filemeta"><span id="blines-' + sid + '">' + plural(info.read, 'line') + ' read</span>' + (info.skipped ? '<span>' + plural(info.skipped, 'line') + ' skipped (no date or amount)</span>' : '') + '</div>' +
+        (ok ? '' : '<p class="msgline err">Pick the date and amount columns below.</p>') +
+        '<details class="inset" id="bcols-' + sid + '"' + openAttr('bcols-' + sid, !ok) + '><summary>Columns: check or fix the guess</summary><div class="inner"><div class="mapgrid">' + fields +
+        '<label class="field" for="bdfmt-' + sid + '">Date order<select id="bdfmt-' + sid + '" data-f="bdatefmt" data-id="' + esc(bi.id) + '">' +
+        [['auto', 'Work it out (' + (info.order === 'dmy' ? 'day first' : 'month first') + ')'], ['mdy', 'Month first: 11/04/2026'], ['dmy', 'Day first: 04/11/2026']].map(o => '<option value="' + o[0] + '"' + (bi.dateFmt === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select></label>' +
+        '</div><p class="quiet small">With one amount column, money in is positive. With debit and credit columns, credits are money in.</p></div></details></div>';
+    });
+    box.innerHTML = parts.length ? '<div class="section"><div class="sechead"><h3>Bank files</h3><span class="quiet small">' + plural(M.lines.length, 'line') + ' in use</span></div><div class="filelist">' + parts.join('') + '</div></div>' : '';
+  }
+  function renderBankControls() {
+    const w = $('bank-window');
+    if (document.activeElement !== w) w.value = String(state.settings.windowDays);
+    const curs = [...new Set(M.curs.concat([M.bankCur]))];
+    $('bank-cur').innerHTML = curs.map(c => '<option value="' + esc(c) + '"' + (c === M.bankCur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  }
+  function renderBankFigs() {
+    const box = $('bank-figs');
+    const mt = M.match;
+    if (!mt.payable.length && !M.lines.length) { box.innerHTML = ''; return; }
+    const matchedAmt = mt.pairs.reduce((t, p) => t + p.g.amount, 0);
+    const unAmt = mt.unmatched.reduce((t, u) => t + u.g.amount, 0);
+    box.innerHTML = figs([
+      { id: 'bf-matched', n: mt.pairs.length + ' of ' + mt.payable.length, l: 'Payouts matched to the bank' },
+      { id: 'bf-amount', n: fmt(matchedAmt) + '<span class="cur">' + esc(M.bankCur) + '</span>', l: 'Matched' },
+      { id: 'bf-unmatched', n: String(mt.unmatched.length), l: 'Payouts with no deposit', more: mt.unmatched.length ? fmt(unAmt) + ' ' + esc(M.bankCur) : '' },
+      { id: 'bf-proc', n: String(mt.freeProc.length), l: 'Processor lines with no payout' }
+    ]);
+  }
+  function payoutLabel(g) { return '<strong>' + esc(fmtDate(g.date)) + '</strong><br><span class="quiet">' + esc(g.src) + ' \u00b7 ' + esc(g.pid) + '</span>'; }
+  function renderPairs() {
+    const box = $('bank-pairs');
+    const mt = M.match;
+    if (!mt.payable.length) { box.innerHTML = '<div class="empty"><p>No payouts in ' + esc(M.bankCur) + ' to match yet. Add an export on the <a href="#import">Import</a> tab.</p></div>'; return; }
+    let html = '<div class="section" id="pairs"><div class="sechead"><h3>Matched</h3><span class="quiet small" id="pairs-count">' + plural(mt.pairs.length, 'pair') + '</span></div>';
+    if (!mt.pairs.length) html += '<p class="quiet">No matches yet.' + (M.lines.length ? '' : ' Paste bank lines above.') + '</p>';
+    else {
+      html += '<div class="tablewrap"><table class="stack two"><thead><tr><th>Payout</th><th class="num">Payout amount</th><th>Bank line</th><th class="num">Bank amount</th><th class="num">Days apart</th><th>How</th><th><span class="sr">Action</span></th></tr></thead><tbody>' +
+        mt.pairs.map(p => {
+          const sid = slug(p.g.key);
+          const off = p.l.amount - p.g.amount;
+          return '<tr class="pair" id="pair-' + sid + '" data-key="' + esc(p.g.key) + '" data-line="' + esc(p.l.id) + '"><td data-label="Payout">' + payoutLabel(p.g) + '</td>' + numCell(p.g.amount, 'Payout amount') +
+            '<td data-label="Bank line"><strong>' + esc(fmtDate(p.l.date)) + '</strong><br><span class="quiet">' + esc(p.l.desc) + '</span></td>' + numCell(p.l.amount, 'Bank amount', '', off ? 'diff' : '') +
+            '<td class="num" data-label="Days apart">' + (p.d > 0 ? '+' : '') + p.d + '</td><td data-label="How">' + (p.by === 'hand' ? '<span class="tag">By hand</span>' : '<span class="tag dashed">Auto</span>') + (off ? ' <span class="diff small">Amounts differ by ' + fmt(Math.abs(off)) + '</span>' : '') + '</td>' +
+            '<td data-label=""><button class="btn plain" type="button" id="unmatch-' + sid + '" data-act="unmatch" data-key="' + esc(p.g.key) + '">Unmatch</button></td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    box.innerHTML = html + '</div>';
+  }
+  function renderUnmatched() {
+    const box = $('bank-unmatched');
+    const mt = M.match;
+    if (!mt.payable.length) { box.innerHTML = ''; return; }
+    let html = '<div class="section" id="unmatched"><div class="sechead"><h3>Payouts with no deposit</h3><span class="quiet small" id="unmatched-count">' + plural(mt.unmatched.length, 'payout') + '</span></div>';
+    if (!mt.unmatched.length) html += '<p class="quiet">Every payout has a bank line.</p>';
+    else {
+      const free = M.lines.filter(l => !mt.usedL.has(l.id));
+      html += '<div class="tablewrap"><table class="stack two"><thead><tr><th>Payout</th><th class="num">Amount</th><th>Status</th><th>Match by hand</th></tr></thead><tbody>' +
+        mt.unmatched.map(u => {
+          const g = u.g;
+          const sid = slug(g.key);
+          const opts = free.slice().sort((a, b) =>
+            ((a.amount === g.amount ? 0 : 1) - (b.amount === g.amount ? 0 : 1)) || ((isProc(a) ? 0 : 1) - (isProc(b) ? 0 : 1)) ||
+            (Math.abs(a.amount - g.amount) - Math.abs(b.amount - g.amount)) || (Math.abs(dayNum(a.date) - dayNum(g.date)) - Math.abs(dayNum(b.date) - dayNum(g.date)))).slice(0, 40);
+          return '<tr class="unm" id="unm-' + sid + '" data-key="' + esc(g.key) + '"><td data-label="Payout">' + payoutLabel(g) + '</td>' + numCell(g.amount, 'Amount') +
+            '<td class="full" data-label="Status"><span class="tag' + (u.status === 'In transit' ? ' hot' : '') + '" id="unm-status-' + sid + '">' + esc(u.status) + '</span><p class="small" style="margin-top:6px" id="unm-why-' + sid + '">' + esc(u.why) + '</p></td>' +
+            '<td class="full" data-label="Match by hand">' + (opts.length ? '<div class="toolbar"><label class="sr" for="mm-' + sid + '">Bank line for this payout</label><select id="mm-' + sid + '" style="flex:1 1 200px">' +
+              opts.map(l => '<option value="' + esc(l.id) + '">' + esc(fmtDate(l.date) + ' \u00b7 ' + (l.desc || 'No description') + ' \u00b7 ' + fmt(l.amount)) + '</option>').join('') + '</select>' +
+              '<button class="btn" type="button" id="mmb-' + sid + '" data-act="match" data-key="' + esc(g.key) + '">Match</button></div>' : '<span class="quiet">No free bank lines.</span>') + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    if (mt.otherCur.length) html += '<p class="quiet small">' + plural(mt.otherCur.length, 'payout') + ' in other currencies (' + esc([...new Set(mt.otherCur.map(g => g.cur))].join(', ')) + ') aren\u2019t matched to this ' + esc(M.bankCur) + ' account.</p>';
+    box.innerHTML = html + '</div>';
+  }
+  function renderProc() {
+    const box = $('bank-proc');
+    const mt = M.match;
+    if (!M.lines.length) { box.innerHTML = ''; return; }
+    let html = '<div class="section" id="proc"><div class="sechead"><h3>Processor lines with no payout</h3><span class="quiet small" id="proc-count">' + plural(mt.freeProc.length, 'line') + '</span></div>';
+    if (!mt.freeProc.length) html += '<p class="quiet">Every bank line that mentions Stripe or PayPal is matched.</p>';
+    else {
+      html += '<div class="tablewrap"><table class="stack two"><thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th><th>Note</th></tr></thead><tbody>' +
+        mt.freeProc.map(l => {
+          const g = mt.unmatched.find(u => u.g.amount === l.amount);
+          const note = g ? 'Same amount as ' + g.g.src + ' payout ' + g.g.pid + ' (' + fmtDate(g.g.date) + '), ' + plural(Math.abs(dayNum(l.date) - dayNum(g.g.date)), 'day') + ' apart.' : 'No payout of this amount in your exports. It may belong to an earlier or later period.';
+          return '<tr class="procline" id="proc-' + slug(l.id) + '"><td data-label="Date">' + esc(fmtDate(l.date)) + '</td><td data-label="Description" class="strong full">' + esc(l.desc) + '</td>' + numCell(l.amount, 'Amount') + '<td data-label="Note" class="full">' + esc(note) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    if (mt.otherDeposits) html += '<p class="quiet small">' + plural(mt.otherDeposits, 'other deposit') + (mt.otherDeposits === 1 ? ' doesn\u2019t mention Stripe or PayPal, so it is left out.' : ' don\u2019t mention Stripe or PayPal, so they are left out.') + '</p>';
+    box.innerHTML = html + '</div>';
+  }
+  function renderBankLines() {
+    const box = $('bank-lines-body');
+    const hiddenN = Object.keys(state.bankHidden).length;
+    const rows = M.lines.map(l => {
+      const k = M.match.matchedFor[l.id];
+      const g = k ? M.byKey.get(k) : null;
+      return '<tr class="bline" id="bl-' + slug(l.id) + '" data-id="' + esc(l.id) + '"><td data-label="Date">' + esc(fmtDate(l.date)) + '</td><td data-label="Description">' + esc(l.desc) + '</td>' + numCell(l.amount, 'Amount') +
+        '<td data-label="Matched to">' + (g ? esc(g.src + ' ' + g.pid) : '<span class="quiet">\u2014</span>') + '</td>' +
+        '<td data-label=""><button class="btn plain" type="button" id="bldel-' + slug(l.id) + '" data-act="bl-del" data-id="' + esc(l.id) + '">Remove</button></td></tr>';
+    }).join('');
+    box.innerHTML = (M.lines.length ? '<div class="tablewrap"><table class="stack two"><thead><tr><th>Date</th><th>Description</th><th class="num">Amount</th><th>Matched to</th><th><span class="sr">Action</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>' : '<p class="quiet">No bank lines yet.</p>') +
+      (hiddenN ? '<p class="small">' + plural(hiddenN, 'line') + ' removed. <button class="linkbtn" type="button" id="bl-restore" data-act="bl-restore">Bring them back</button></p>' : '');
+  }
+
+  /* ----- Entries view ----- */
+  function renderEntryControls() {
+    const mode = state.settings.entryMode;
+    $('mode-payout').setAttribute('aria-pressed', String(mode === 'payout'));
+    $('mode-period').setAttribute('aria-pressed', String(mode === 'period'));
+    $('inperiod-wrap').hidden = mode !== 'payout';
+    $('entries-inperiod').checked = !!state.settings.inPeriodOnly;
+    $('entries-period').textContent = 'Period: ' + fmtRange(M.PS, M.PE) + '. Change it on the Payouts tab.';
+    const grid = $('acct-grid');
+    if (!grid.dataset.ready) {
+      grid.innerHTML = ACCT_FIELDS.map(([k, label]) => '<label class="field" for="acct-' + k + '">' + esc(label) + '<input id="acct-' + k + '" data-f="acct" data-k="' + k + '" maxlength="80" autocomplete="off"></label>').join('');
+      grid.dataset.ready = '1';
+    }
+    ACCT_FIELDS.forEach(([k]) => { const el = $('acct-' + k); if (document.activeElement !== el) el.value = state.settings.accounts[k]; });
+  }
+  function renderEntries() {
+    const box = $('entries-list');
+    const E = M.entries;
+    $('entries-count').textContent = E.length ? plural(E.length, 'entry', 'entries') + ', ' + (E.every(e => e.balanced) ? 'all balanced' : 'some not balanced') : '';
+    if (!E.length) { box.innerHTML = '<div class="empty" id="entries-empty"><p>No entries for ' + esc(fmtRange(M.PS, M.PE)) + '. Add an export on the <a href="#import">Import</a> tab, or change the period on the <a href="#payouts">Payouts</a> tab.</p></div>'; return; }
+    box.innerHTML = '<div class="entries">' + E.map((e, i) => {
+      const g = e.key ? M.byKey.get(e.key) : null;
+      return '<div class="entry" id="entry-' + i + '" data-kind="' + e.kind + '"' + (e.key ? ' data-key="' + esc(e.key) + '"' : '') + '><div class="entryhead"><h4>' + esc(e.title) + '</h4><span class="quiet">' + esc(fmtDate(e.date)) + '</span></div>' +
+        (e.kind === 'accrual' ? '<p class="quiet small" style="padding:0 14px 8px">' + plural(e.n, 'row') + ' in transit. Reverse this entry on ' + esc(fmtDate(e.reverseOn)) + '.</p>' : '') +
+        (e.kind === 'period' ? '<p class="quiet small" style="padding:0 14px 8px">' + plural(e.n, 'row') + ' created in the period and ' + plural(e.pays, 'payout') + ' dated in it.</p>' : '') +
+        '<table class="stack two"><colgroup><col style="width:30%"><col style="width:14%"><col style="width:14%"><col></colgroup><thead><tr><th>Account</th><th class="num">Debit</th><th class="num">Credit</th><th>Memo</th></tr></thead><tbody>' +
+        e.lines.map(l => '<tr class="' + (/^Difference to explain/.test(l.memo) ? 'flag' : '') + '" data-account="' + esc(l.account) + '"><td class="acct full" data-label="">' + esc(l.account) + '</td>' +
+          '<td class="num" data-label="Debit" data-k="debit" data-c="' + l.debit + '">' + (l.debit ? fmt(l.debit) : '') + '</td><td class="num" data-label="Credit" data-k="credit" data-c="' + l.credit + '">' + (l.credit ? fmt(l.credit) : '') + '</td>' +
+          '<td class="full" data-label="Memo">' + esc(l.memo) + '</td></tr>').join('') +
+        '</tbody></table><div class="entrycheck" id="entry-check-' + i + '">' + (e.balanced ? '<span class="ok">Balanced</span>' : '<span class="bad">Not balanced: off by ' + fmt(Math.abs(e.D - e.C)) + '</span>') +
+        '<span>Debits ' + fmt(e.D) + '</span><span>Credits ' + fmt(e.C) + '</span></div>' +
+        (g && g.diff ? '<div style="padding:0 14px 14px">' + explainBlock(g, 'en') + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+
+  /* ------------------------------------------------------------------
+     Actions
+     ------------------------------------------------------------------ */
+  function setMsg(id, text, isErr) {
+    const el = $(id);
+    el.innerHTML = text ? '<p class="msgline' + (isErr ? ' err' : '') + '">' + text + '</p>' : '';
+  }
+  function addExport(name, text) {
+    const res = makeImport(name, text);
+    if (res.error) return { ok: false, msg: esc(res.error) };
+    if (!res.det.format && res.det.bank) return { ok: false, bank: true, text, name, msg: esc(name) + ' looks like bank lines, not a processor export.' };
+    snapshot();
+    const wasSample = state.sample;
+    if (state.sample) clearSampleData(true);
+    const firstOwn = !state.imports.length;
+    state.imports.push(res.imp);
+    const F = FORMATS[res.imp.format];
+    const r = normalizeImport(res.imp);
+    if (firstOwn) autoPeriod(r.rows);
+    if (wasSample) sampleCleared = true;
+    return { ok: true, msg: res.det.format ? 'Added ' + esc(name) + ': ' + esc(F.label) + ', ' + plural(r.rows.length, 'row') + '.' : 'Added ' + esc(name) + '. It couldn\u2019t tell the format from the headers: pick it below and check the columns.', guessed: !res.det.format };
+  }
+  // After the first file of your own, set the period to the month most of its rows fall in.
+  function autoPeriod(rows) {
+    const n = {};
+    rows.forEach(r => { const k = r.created.slice(0, 7); n[k] = (n[k] || 0) + 1; });
+    const best = Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? 1 : -1))[0];
+    if (!best) return;
+    const [y, m] = best.split('-').map(Number);
+    state.settings.periodEnd = ymd(y, m, new Date(Date.UTC(y, m, 0)).getUTCDate());
+    state.settings.periodStart = '';
+  }
+  function clearSampleData(keepSettings) {
+    state.imports = state.imports.filter(i => !i.sample);
+    state.bankImports = state.bankImports.filter(i => !i.sample);
+    state.manual = {};
+    state.blocked = [];
+    state.notes = {};
+    state.bankHidden = {};
+    state.sample = false;
+    if (!keepSettings || state.settings.periodEnd === '2026-11-30') { state.settings.periodEnd = lastMonthEnd(); state.settings.periodStart = ''; }
+  }
+  function handleImportResults(results) {
+    const msgs = results.map(r => r.msg + (r.bank ? ' <button class="linkbtn" type="button" id="imp-to-bank" data-act="imp-to-bank">Add it on the Bank tab</button>' : ''));
+    if (results.some(r => r.bank)) pendingBankText = results.filter(r => r.bank).map(r => ({ name: r.name, text: r.text }));
+    if (results.some(r => r.ok)) { $('imp-text').value = ''; changed(); render(); }
+    setMsg('imp-msg', msgs.join('<br>'), results.some(r => !r.ok || r.guessed));
+    if (sampleCleared) { sampleCleared = false; toast('Your file replaced the sample data.', true); }
+  }
+  function addBank(name, text) {
+    const res = makeBankImport(name, text);
+    if (res.error) return { ok: false, msg: esc(res.error) };
+    const det = detectFormat(res.imp.headers);
+    if (det.format) return { ok: false, msg: esc(name) + ' looks like a ' + esc(FORMATS[det.format].label) + ' export. Add it on the Import tab.' };
+    snapshot();
+    if (state.sample) { clearSampleData(true); sampleCleared = true; }
+    state.bankImports.push(res.imp);
+    return { ok: true, msg: 'Added ' + esc(name) + ': ' + plural(res.imp.rows.length, 'line') + '.' + (res.ok ? '' : ' Pick the date and amount columns below.') };
+  }
+  async function readFiles(files) {
+    const out = [];
+    for (const f of files) {
+      try { out.push({ name: f.name || 'file.csv', text: await f.text() }); } catch (e) { out.push({ name: f.name || 'file', text: '' }); }
+    }
+    return out;
+  }
+  async function importFiles(files) {
+    const list = await readFiles(files);
+    handleImportResults(list.map(f => addExport(f.name, f.text)));
+  }
+  async function bankFiles(files) {
+    const list = await readFiles(files);
+    const res = list.map(f => addBank(f.name, f.text));
+    if (res.some(r => r.ok)) { changed(); render(); }
+    setMsg('bank-msg', res.map(r => r.msg).join('<br>'), res.some(r => !r.ok));
+    if (sampleCleared) { sampleCleared = false; toast('Your bank lines replaced the sample data.', true); }
+  }
+  function findImp(id) { return state.imports.find(i => i.id === id); }
+  function findBank(id) { return state.bankImports.find(i => i.id === id); }
+
+  async function aiExplain(key) {
+    const g = M.byKey.get(key);
+    if (!g || !sample) return;
+    const token = uid('t');
+    ai.busy[key] = token;
+    delete ai.err[key];
+    render();
+    try {
+      let res;
+      const prompt = explainPrompt(g);
+      if (typeof sample.json === 'function') res = await sample.json(prompt, { modelTier: 'default' });
+      else { const r = await sample(prompt, { modelTier: 'default' }); res = String((r && r.text) || ''); }
+      if (ai.busy[key] !== token) return;
+      const v = validExplain(res);
+      if (!v) throw new Error('bad shape');
+      ai.draft[key] = v;
+    } catch (e) {
+      if (ai.busy[key] !== token) return;
+      if (e && e.code === 'not_granted') { sample = null; showAiButtons(false); }
+      ai.err[key] = e && e.code === 'rate_limited' ? 'Claude is busy: try again in a minute.' : 'Claude couldn\u2019t answer: try again in a minute.';
+    }
+    delete ai.busy[key];
+    render();
+  }
+  function showAiButtons(on) { document.body.classList.toggle('ai-on', !!on); }
+  function initAI() {
+    (async () => {
+      try { sample = self.claude && self.claude.use ? await self.claude.use('sample') : null; } catch (e) { sample = null; }
+      showAiButtons(!!sample);
+    })();
+  }
+
+  const ACTIONS = {
+    'copy-data': () => copyText(JSON.stringify({ app: SLUG, v: 1, state }, null, 2), 'Data'),
+    'paste-open': () => { $('paste-text').value = ''; $('paste-err').textContent = ''; openDialog('paste-dialog'); },
+    'paste-apply': () => {
+      let d;
+      try { d = JSON.parse($('paste-text').value); } catch (e) { $('paste-err').textContent = 'That isn\u2019t data from Copy data. Paste the whole text, starting with {.'; return; }
+      const s = d && isState(d.state) ? d.state : isState(d) ? d : null;
+      if (!s) { $('paste-err').textContent = 'That text doesn\u2019t hold Payout Tie-Out data.'; return; }
+      closeDialog('paste-dialog');
+      ask('Replace everything here with the pasted data? You can undo this straight after.', () => {
+        snapshot();
+        state = migrate(clone(s));
+        openRows.clear();
+        changed();
+        render();
+        toast('Your pasted data is in.', true);
+      }, 'Replace my data');
+    },
+    'dialog-close': el => closeDialog(el.dataset.dialog),
+    'confirm-yes': () => { closeDialog('confirm-dialog'); const f = confirmFn; confirmFn = null; if (f) f(); },
+    'confirm-no': () => { closeDialog('confirm-dialog'); confirmFn = null; },
+    'undo': () => { hideToast(); doUndo(); },
+    'toast-close': () => hideToast(),
+    'clear-sample': () => { snapshot(); clearSampleData(false); openRows.clear(); changed(); render(); toast('Sample cleared.', true); },
+    'load-sample': () => { snapshot(); const s = sampleState(); s.settings.accounts = state.settings.accounts; state = s; openRows.clear(); changed(); render(); toast('Sample loaded.', true); },
+    'imp-add': () => {
+      const text = $('imp-text').value;
+      if (!text.trim()) { setMsg('imp-msg', 'Paste a CSV export first, header row included.', true); return; }
+      handleImportResults([addExport('Pasted export ' + (state.imports.length + 1), text)]);
+    },
+    'imp-to-bank': () => {
+      const list = pendingBankText || [];
+      pendingBankText = null;
+      const res = list.map(f => addBank(f.name, f.text));
+      if (res.some(r => r.ok)) { $('imp-text').value = ''; changed(); setMsg('imp-msg', ''); view = 'bank'; location.hash = 'bank'; render(); setMsg('bank-msg', res.map(r => r.msg).join('<br>'), res.some(r => !r.ok)); }
+      if (sampleCleared) { sampleCleared = false; toast('Your bank lines replaced the sample data.', true); }
+    },
+    'imp-remove': el => {
+      const imp = findImp(el.dataset.id);
+      if (!imp) return;
+      snapshot();
+      state.imports = state.imports.filter(i => i !== imp);
+      if (!state.imports.some(i => i.sample) && !state.bankImports.some(i => i.sample)) state.sample = false;
+      changed(); render();
+      toast('Removed ' + imp.name + '.', true);
+    },
+    'typemap-clear': el => { const imp = findImp(el.dataset.id); if (!imp) return; delete imp.typeMap[el.dataset.type]; changed(); render(); },
+    'toggle': el => { const k = el.dataset.key; const g = M.byKey.get(k); openRows.set(k, !(g && isOpen(g))); render(); },
+    'ai-explain': el => aiExplain(el.dataset.key),
+    'ai-cancel': el => { delete ai.busy[el.dataset.key]; render(); },
+    'ai-accept': el => {
+      const k = el.dataset.key, d = ai.draft[k];
+      if (!d) return;
+      state.notes[k] = Object.assign({}, d, { at: todayStr() });
+      delete ai.draft[k];
+      changed(); render();
+      toast('Saved as a note on this payout.');
+    },
+    'ai-dismiss': el => { delete ai.draft[el.dataset.key]; render(); },
+    'note-remove': el => { snapshot(); delete state.notes[el.dataset.key]; changed(); render(); toast('Note removed.', true); },
+    'bank-add': () => {
+      const text = $('bank-text').value;
+      if (!text.trim()) { setMsg('bank-msg', 'Paste bank lines first.', true); return; }
+      const r = addBank('Pasted bank lines ' + (state.bankImports.length + 1), text);
+      if (r.ok) { $('bank-text').value = ''; changed(); render(); }
+      setMsg('bank-msg', r.msg, !r.ok);
+      if (sampleCleared) { sampleCleared = false; toast('Your bank lines replaced the sample data.', true); }
+    },
+    'bank-remove': el => {
+      const bi = findBank(el.dataset.id);
+      if (!bi) return;
+      snapshot();
+      state.bankImports = state.bankImports.filter(i => i !== bi);
+      if (!state.imports.some(i => i.sample) && !state.bankImports.some(i => i.sample)) state.sample = false;
+      changed(); render();
+      toast('Removed ' + bi.name + '.', true);
+    },
+    'bank-reset': () => { snapshot(); state.manual = {}; state.blocked = []; changed(); render(); toast('Matches reset to automatic.', true); },
+    'match': el => {
+      const k = el.dataset.key;
+      const sel = $('mm-' + slug(k));
+      if (!sel || !sel.value) return;
+      Object.keys(state.manual).forEach(pk => { if (state.manual[pk] === sel.value) delete state.manual[pk]; });
+      state.manual[k] = sel.value;
+      state.blocked = state.blocked.filter(b => b !== k + '>' + sel.value);
+      changed(); render();
+    },
+    'unmatch': el => {
+      const k = el.dataset.key;
+      const p = M.match.pairs.find(x => x.g.key === k);
+      if (!p) return;
+      snapshot();
+      if (state.manual[k]) delete state.manual[k];
+      else state.blocked.push(k + '>' + p.l.id);
+      changed(); render();
+      toast('Unmatched. It won\u2019t be matched to that line again until you reset.', true);
+    },
+    'bl-del': el => { snapshot(); state.bankHidden[el.dataset.id] = true; changed(); render(); toast('Bank line removed.', true); },
+    'bl-restore': () => { snapshot(); state.bankHidden = {}; changed(); render(); },
+    'entry-mode': el => { state.settings.entryMode = el.dataset.mode === 'period' ? 'period' : 'payout'; changed(); render(); },
+    'copy-csv': () => copyText(entriesCSV(M.entries), 'Entries as CSV'),
+    'copy-text': () => copyText(entriesText(M.entries), 'Entries as text')
+  };
+
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const fn = ACTIONS[el.dataset.act];
+    if (!fn) return;
+    if (el.tagName === 'A') e.preventDefault();
+    try { fn(el, e); } catch (err) { toast('That didn\u2019t work. Your data is unchanged.'); }
+  });
+  document.addEventListener('submit', e => {
+    e.preventDefault();
+    if (e.target.id !== 'bl-form') return;
+    const date = $('bl-date').value, desc = $('bl-desc').value.trim(), amt = parseMoney($('bl-amount').value);
+    if (!isDate(date)) { $('bl-err').textContent = 'Pick a date.'; return; }
+    if (amt == null) { $('bl-err').textContent = 'Type an amount, like 412.74 or -12.00.'; return; }
+    state.bankExtra.push({ id: uid('h'), date, desc, amount: amt });
+    $('bl-err').textContent = '';
+    $('bl-desc').value = '';
+    $('bl-amount').value = '';
+    changed(); render();
+    toast('Bank line added.');
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    const f = el.dataset && el.dataset.f;
+    try {
+      if (el.id === 'imp-file') { if (el.files && el.files.length) importFiles([...el.files]).finally(() => { el.value = ''; }); return; }
+      if (el.id === 'bank-file') { if (el.files && el.files.length) bankFiles([...el.files]).finally(() => { el.value = ''; }); return; }
+      if (el.id === 'period-end' || el.id === 'period-start') {
+        const pe = $('period-end').value, ps = $('period-start').value;
+        if (el.id === 'period-end' && isDate(pe)) {
+          state.settings.periodEnd = pe;
+          if (state.settings.periodStart && state.settings.periodStart > pe) state.settings.periodStart = '';
+        }
+        if (el.id === 'period-start' && isDate(ps)) state.settings.periodStart = ps === state.settings.periodEnd.slice(0, 8) + '01' ? '' : ps;
+        changed(); render();
+        return;
+      }
+      if (el.id === 'bank-cur') { state.settings.bankCur = el.value; changed(); render(); return; }
+      if (el.id === 'entries-inperiod') { state.settings.inPeriodOnly = el.checked; changed(); render(); return; }
+      if (f === 'map') { const imp = findImp(el.dataset.id); if (!imp) return; imp.map[el.dataset.field] = parseInt(el.value, 10); imp.guessed = false; changed(); render(); return; }
+      if (f === 'format') { const imp = findImp(el.dataset.id); if (!imp || !FORMATS[el.value]) return; imp.format = el.value; imp.map = guessMap(el.value, imp.headers); imp.typeMap = {}; imp.guessed = false; changed(); render(); return; }
+      if (f === 'datefmt') { const imp = findImp(el.dataset.id); if (!imp) return; imp.dateFmt = el.value; changed(); render(); return; }
+      if (f === 'impcur') { const imp = findImp(el.dataset.id); if (!imp) return; imp.cur = (el.value.trim() || 'USD').toUpperCase().slice(0, 6); changed(); render(); return; }
+      if (f === 'typemap') { const imp = findImp(el.dataset.id); if (!imp) return; if (el.value) imp.typeMap[el.dataset.type] = el.value; else delete imp.typeMap[el.dataset.type]; changed(); render(); return; }
+      if (f === 'bmap') { const bi = findBank(el.dataset.id); if (!bi) return; bi.map[el.dataset.field] = parseInt(el.value, 10); changed(); render(); return; }
+      if (f === 'bdatefmt') { const bi = findBank(el.dataset.id); if (!bi) return; bi.dateFmt = el.value; changed(); render(); return; }
+    } catch (err) { toast('That didn\u2019t work. Your data is unchanged.'); }
+  });
+  document.addEventListener('input', e => {
+    const el = e.target;
+    try {
+      if (el.id === 'bank-window') {
+        const n = parseInt(el.value, 10);
+        if (!isFinite(n) || n < 0 || n > 30) return;
+        state.settings.windowDays = n;
+        changed(); render();
+        return;
+      }
+      if (el.dataset && el.dataset.f === 'acct') {
+        state.settings.accounts[el.dataset.k] = el.value.slice(0, 80) || defaultAccounts()[el.dataset.k];
+        changed();
+        M.entries = buildEntries(M, state);
+        safe('entries-list', renderEntries);
+      }
+    } catch (err) { /* keep typing */ }
+  });
+  ['imp-drop', 'bank-drop'].forEach(id => {
+    const zone = $(id);
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('over');
+      const files = e.dataTransfer && e.dataTransfer.files ? [...e.dataTransfer.files] : [];
+      if (!files.length) return;
+      if (id === 'imp-drop') importFiles(files); else bankFiles(files);
+    });
+  });
+  window.addEventListener('hashchange', () => {
+    const h = location.hash.replace(/^#/, '');
+    const next = VIEWS.includes(h) ? h : 'import';
+    if (next === view) return;
+    view = next;
+    if (state) render();
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+  });
+  window.addEventListener('pagehide', () => { if (saveTimer) saveNow(); });
+  document.addEventListener('toggle', e => { const d = e.target; if (d && d.tagName === 'DETAILS' && d.id) detailsOpen.set(d.id, d.open); }, true);
+
+  /* ------------------------------------------------------------------
+     Boot
+     ------------------------------------------------------------------ */
+  function start(data) {
+    try {
+      localOK = testLocal();
+      let s = null;
+      if (isState(data)) s = data;
+      else if (data && isState(data.state)) s = data.state;
+      else s = loadLocal();
+      state = s ? migrate(clone(s)) : sampleState();
+    } catch (e) {
+      state = sampleState();
+    }
+    const h = location.hash.replace(/^#/, '');
+    view = VIEWS.includes(h) ? h : 'import';
+    render();
+    if (!started) {
+      started = true;
+      setTimeout(connectCloud, 0);
+      initAI();
+    }
+  }
+  try { if (self.claude && self.claude.hot && self.claude.hot.snapshot) self.claude.hot.snapshot(() => state); } catch (e) { /* ignore */ }
+  try {
+    const hot = self.claude && self.claude.hot;
+    if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+  } catch (e) {
+    start({});
+  }
+}
+</script>
+</body>
+</html>

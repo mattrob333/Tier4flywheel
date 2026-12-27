@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Problem Radar</title>
+<meta name="description" content="Problem Radar is a free tool for finding problems people will pay to solve before you build: daily forum searches, saved posts, repeat complaints grouped, and outreach tracked until someone says yes.">
+<link rel="canonical" href="https://www.tier4intelligence.com/tools/problem-radar/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Problem Radar is a daily tool for finding business problems people will pay to solve before you build anything. You pick a few niches, open ready-made Google and Reddit searches for phrases like is there a tool that, save the posts where people describe a problem, group repeated complaints into problems, and track who you asked and what they would pay. It is a plain stone and white page with ruled tables and a brick red accent. Also known as a demand finder, idea validation tracker or customer discovery log.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #e7e4df;
+  --panel: #ffffff;
+  --ink: #111111;
+  --quiet: #5b5752;
+  --rule: #cfcac2;
+  --field-rule: #8d877f;
+  --hover: #f3f1ed;
+  --done: #f0ede8;
+  --accent: #c8371e;
+  --on-accent: #ffffff;
+  --mix0: #111111;
+  --mix1: #5b5752;
+  --mix2: #9c968e;
+  --mix3: #c9c3ba;
+  --shadow: 0 10px 40px rgba(17, 17, 17, 0.18);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #171513;
+    --panel: #211e1b;
+    --ink: #f2efea;
+    --quiet: #a49d94;
+    --rule: #3a3530;
+    --field-rule: #6f675e;
+    --hover: #2a2622;
+    --done: #2a2622;
+    --accent: #ff6a4d;
+    --on-accent: #171513;
+    --mix0: #f2efea;
+    --mix1: #b3aca3;
+    --mix2: #7a736a;
+    --mix3: #4a443e;
+    --shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  }
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #171513;
+  --panel: #211e1b;
+  --ink: #f2efea;
+  --quiet: #a49d94;
+  --rule: #3a3530;
+  --field-rule: #6f675e;
+  --hover: #2a2622;
+  --done: #2a2622;
+  --accent: #ff6a4d;
+  --on-accent: #171513;
+  --mix0: #f2efea;
+  --mix1: #b3aca3;
+  --mix2: #7a736a;
+  --mix3: #4a443e;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 16px/1.5 "Schibsted Grotesk", system-ui, sans-serif;
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 600px) { .wrap { padding: 0 16px; } }
+
+/* Top bar */
+.top { background: var(--panel); border-bottom: 1px solid var(--rule); }
+.brand { padding: 20px 0 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
+.brand h1 { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.05; }
+.purpose { margin: 0; color: var(--quiet); }
+.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin: 0 -8px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 10px;
+  color: var(--quiet); text-decoration: none; font-weight: 600; white-space: nowrap;
+  border-bottom: 3px solid transparent;
+}
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+.tabs .n { font-weight: 400; font-size: 14px; color: var(--quiet); }
+
+main.wrap { padding-top: 24px; padding-bottom: 8px; display: block; }
+.view-head h2 { font-size: 36px; font-weight: 800; line-height: 1.05; margin: 0 0 8px; }
+.lede { margin: 0 0 20px; color: var(--quiet); max-width: 70ch; }
+h3 { font-size: 20px; font-weight: 800; line-height: 1.2; margin: 0 0 8px; }
+p { margin: 0 0 12px; }
+.quiet { color: var(--quiet); }
+.hint { color: var(--quiet); font-size: 14px; margin: 6px 0 0; }
+.empty { color: var(--quiet); margin: 8px 0; }
+.error { color: var(--accent); font-weight: 600; margin: 8px 0 0; min-height: 0; }
+.error:empty { display: none; }
+
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+@media (max-width: 600px) { .panel { padding: 16px; } }
+.panel-head { margin-bottom: 12px; }
+.panel-head p { margin: 0; }
+
+/* Sample note and data bar */
+.sample-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  border: 1px dashed var(--field-rule); border-radius: 8px; padding: 8px 8px 8px 16px; margin-bottom: 20px;
+}
+.sample-note p { margin: 0; font-weight: 600; }
+.databar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  border-top: 1px solid var(--rule); padding: 16px 0; margin-top: 8px;
+}
+.databar p { margin: 0; color: var(--quiet); }
+.databar .actions { margin: 0; }
+
+/* Controls */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 6px;
+  background: var(--panel); color: var(--ink); font: inherit; font-weight: 600; line-height: 1.2;
+  cursor: pointer; text-decoration: none; text-align: center;
+}
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { filter: brightness(0.94); }
+.btn.quiet { border-color: transparent; background: transparent; text-decoration: underline; padding: 0 8px; }
+.btn.quiet:hover { background: var(--hover); }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.btn.icon { width: 44px; padding: 0; flex: none; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+label { font-weight: 600; display: block; margin-bottom: 6px; }
+label .quiet, label .req { font-weight: 400; }
+input, select, textarea {
+  font: inherit; font-size: 16px; color: var(--ink); background: var(--panel);
+  border: 1px solid var(--field-rule); border-radius: 6px; min-height: 44px; padding: 8px 12px; width: 100%;
+}
+select { padding-right: 32px; }
+textarea { resize: vertical; line-height: 1.45; }
+input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; padding: 0; margin: 0; accent-color: var(--accent); flex: none; }
+.field { margin-bottom: 14px; }
+.field-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
+@container (max-width: 380px) { .field-2 { grid-template-columns: minmax(0, 1fr); } }
+.inline { display: flex; gap: 8px; }
+.inline input { flex: 1; }
+details.how { margin-top: 12px; border-top: 1px solid var(--rule); padding-top: 8px; }
+details.how summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+details.how p { color: var(--quiet); margin: 4px 0 8px; max-width: 75ch; }
+.figure-num { font-size: 44px; font-weight: 800; line-height: 1.05; }
+
+/* Sweep */
+.sweep-top { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+@media (max-width: 900px) { .sweep-top { grid-template-columns: minmax(0, 1fr); } }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip { display: inline-flex; align-items: stretch; border: 1px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--panel); }
+.chip-name { border: 0; background: transparent; color: var(--ink); font: inherit; font-weight: 600; min-height: 44px; padding: 0 6px 0 16px; cursor: text; }
+.chip-x { border: 0; background: transparent; color: var(--quiet); min-height: 44px; width: 40px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.chip-x:hover, .chip-name:hover { background: var(--hover); color: var(--ink); }
+.chip.editing { border-color: var(--accent); }
+.chip-input { border: 0; border-radius: 999px; min-width: 180px; }
+.grid-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 24px; margin-bottom: 12px; }
+.grid-head > div:first-child { flex: 1 1 360px; }
+.grid-head p { margin: 0; }
+.grid-head .field { margin: 0; width: 200px; max-width: 100%; }
+.figs-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.fig p { margin: 0; }
+.fig .big { font-size: 44px; font-weight: 800; line-height: 1.05; }
+.fig .accent { color: var(--accent); }
+.fig-line { font-weight: 600; }
+.bar { height: 10px; background: var(--done); border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+.bar span { display: block; height: 100%; background: var(--accent); }
+.sweep-wrap { container-type: inline-size; }
+.sweep-table { width: 100%; border-collapse: collapse; }
+.sweep-table th, .sweep-table td { border-top: 1px solid var(--rule); padding: 10px; text-align: left; vertical-align: top; }
+.sweep-table thead th { border-top: 0; color: var(--quiet); font-weight: 600; padding-top: 0; }
+.sweep-table th.phrase { font-weight: 600; width: 22%; }
+.sweep-table td.done { background: var(--done); }
+.cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+.go {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--ink); border-radius: 6px; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--panel);
+}
+.go:hover { background: var(--hover); }
+.go-alt { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--quiet); font-size: 14px; }
+.tick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; font-weight: 400; font-size: 14px; color: var(--quiet); cursor: pointer; }
+td.done .tick { color: var(--ink); font-weight: 600; }
+@container (max-width: 640px) {
+  .sweep-table thead { display: none; }
+  .sweep-table, .sweep-table tbody, .sweep-table tr, .sweep-table th, .sweep-table td { display: block; width: 100%; }
+  .sweep-table tr { border-top: 1px solid var(--ink); padding: 10px 0 6px; }
+  .sweep-table tr:first-child { border-top: 0; padding-top: 0; }
+  .sweep-table th.phrase { width: 100%; border-top: 0; padding: 0 0 4px; font-size: 18px; }
+  .sweep-table td { border-top: 1px solid var(--rule); padding: 8px; }
+  .sweep-table td::before { content: attr(data-label); display: block; font-weight: 600; font-size: 14px; color: var(--quiet); }
+}
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 16px; }
+@media (max-width: 900px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.steps { margin: 0 0 12px; padding-left: 20px; }
+.steps li { margin-bottom: 8px; }
+.phrase-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.phrase-list li { display: flex; gap: 8px; padding: 6px 0; border-top: 1px solid var(--rule); }
+.phrase-list li:first-child { border-top: 0; }
+
+/* Finds */
+.finds-layout { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+@media (max-width: 960px) { .finds-layout { grid-template-columns: minmax(0, 1fr); } }
+#find-form-panel { container-type: inline-size; }
+@media (min-width: 961px) { #find-form-panel { position: sticky; top: 12px; } }
+.finds-list-panel { container-type: inline-size; }
+.tools-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0 12px; }
+.tools-row .field { margin-bottom: 12px; }
+.tools-row .grow { grid-column: 1 / -1; }
+.list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid var(--ink); padding-bottom: 12px; }
+.list-head p { margin: 0; }
+.find-list { list-style: none; margin: 0; padding: 0; }
+.find-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 270px); gap: 8px 20px; padding: 16px 0; border-top: 1px solid var(--rule); }
+.find-row:first-child { border-top: 0; }
+.find-row.editing { background: var(--done); margin: 0 -12px; padding: 16px 12px; border-radius: 6px; }
+@container (max-width: 620px) { .find-row { grid-template-columns: minmax(0, 1fr); } }
+.quote { margin: 0 0 6px; font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
+.meta { color: var(--quiet); font-size: 14px; margin: 0; overflow-wrap: anywhere; }
+.notes { font-size: 14px; margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--rule); color: var(--quiet); overflow-wrap: anywhere; }
+.find-side label { font-size: 14px; margin-bottom: 4px; }
+.row-actions { display: flex; gap: 8px; margin-top: 8px; }
+.row-actions .btn { flex: 1; padding: 0 10px; }
+
+/* Patterns */
+.patterns-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 0 16px; }
+@media (max-width: 900px) { .patterns-top { grid-template-columns: minmax(0, 1fr); } }
+.patterns-main { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 0 16px; align-items: start; }
+@media (max-width: 960px) { .patterns-main { grid-template-columns: minmax(0, 1fr); } }
+.tray-list { list-style: none; margin: 0; padding: 0; }
+.tray-item { border-top: 1px solid var(--rule); padding: 12px 0; cursor: grab; }
+.tray-item blockquote, .q blockquote { margin: 0 0 4px; overflow-wrap: anywhere; }
+.tray-item select { margin-top: 8px; }
+[data-drop].over { outline: 3px dashed var(--accent); outline-offset: -3px; }
+.dragging { opacity: 0.45; }
+.proposals { border-color: var(--ink); }
+.proposal { border-top: 1px solid var(--rule); padding: 14px 0; }
+.proposal:first-of-type { border-top: 0; }
+.prop-title { font-weight: 600; margin-bottom: 8px; }
+.prop-quotes { margin: 0; padding-left: 18px; }
+.prop-quotes li { margin-bottom: 4px; overflow-wrap: anywhere; }
+.draft-label { font-weight: 600; margin: 0; }
+.problem { container-type: inline-size; }
+.problem-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 20px; align-items: start; }
+.count { margin: 0; display: flex; flex-direction: column; align-items: flex-start; min-width: 72px; }
+.count .num { font-size: 44px; font-weight: 800; line-height: 1; }
+.count .unit { color: var(--quiet); font-size: 14px; }
+.problem.hot .count .num { color: var(--accent); }
+.ptitle h3 { margin: 4px 0 4px; }
+.ptitle p { margin: 0; color: var(--quiet); }
+.marker { display: inline-block; margin: 12px 0 0; padding: 4px 12px; border: 2px solid var(--accent); border-radius: 999px; color: var(--accent); font-weight: 800; font-size: 14px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 20px; margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid var(--rule); }
+.facts dt { font-size: 14px; color: var(--quiet); }
+.facts dd { margin: 0; font-weight: 600; }
+.facts dd.ready { color: var(--accent); }
+.mix-wrap { margin-top: 14px; }
+.mix-title { font-size: 14px; color: var(--quiet); margin: 0 0 6px; }
+.mix { display: flex; height: 14px; border-radius: 3px; overflow: hidden; border: 1px solid var(--rule); gap: 2px; background: var(--panel); }
+.seg { display: block; height: 100%; }
+.s0 { background: var(--mix0); }
+.s1 { background: var(--mix1); }
+.s2 { background: var(--mix2); }
+.s3 { background: var(--mix3); }
+.mix-legend { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.mix-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.key { width: 12px; height: 12px; border-radius: 2px; border: 1px solid var(--rule); display: inline-block; flex: none; }
+.quotes { list-style: none; margin: 14px 0 0; padding: 0; }
+.q { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 210px); gap: 6px 16px; border-top: 1px solid var(--rule); padding: 12px 0; cursor: grab; }
+@container (max-width: 560px) { .q { grid-template-columns: minmax(0, 1fr); } }
+.drop-hint { color: var(--quiet); border: 1px dashed var(--field-rule); border-radius: 6px; padding: 14px; margin: 14px 0 0; }
+.card-actions { border-top: 1px solid var(--rule); padding-top: 12px; }
+
+/* Outreach */
+.out-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 0 16px; align-items: start; }
+@media (max-width: 900px) { .out-top { grid-template-columns: minmax(0, 1fr); } }
+.gate { border: 1px solid var(--rule); border-radius: 6px; padding: 14px 16px; }
+.gate.ready { border: 2px solid var(--accent); }
+.gate-title { font-size: 26px; font-weight: 800; line-height: 1.1; margin: 0 0 8px; }
+.gate.ready .gate-title { color: var(--accent); font-size: 40px; line-height: 1.05; }
+.gate p:last-child { margin-bottom: 0; }
+.prices { list-style: none; margin: 8px 0 0; padding: 0; }
+.prices li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; border-top: 1px solid var(--rule); padding: 6px 0; }
+.prices .price { font-size: 22px; font-weight: 800; }
+.figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 16px 0 0; }
+@media (max-width: 480px) { .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.figs dt { font-size: 14px; color: var(--quiet); }
+.figs dd { margin: 0; font-size: 32px; font-weight: 800; line-height: 1.1; }
+.figs dd span { font-size: 14px; font-weight: 400; color: var(--quiet); }
+.people-wrap { container-type: inline-size; }
+.people { width: 100%; border-collapse: collapse; }
+.people th, .people td { text-align: left; vertical-align: top; padding: 8px 6px; border-top: 1px solid var(--rule); }
+.people thead th { border-top: 0; font-size: 14px; color: var(--quiet); font-weight: 600; padding-top: 0; }
+.people tr.current td { background: var(--done); }
+.people .acts { white-space: nowrap; }
+.people select { min-width: 150px; }
+.people .acts .btn { padding: 0 12px; }
+.link-extra a { display: inline-flex; min-height: 32px; align-items: center; font-size: 14px; }
+.warn { color: var(--accent); }
+@container (max-width: 760px) {
+  .people thead { display: none; }
+  .people, .people tbody, .people tr, .people td { display: block; width: 100%; }
+  .people tr { border-top: 1px solid var(--ink); padding: 8px 0; }
+  .people tr:first-child { border-top: 0; }
+  .people td { border-top: 0; padding: 4px 0; }
+  .people td::before { content: attr(data-label); display: block; font-size: 14px; font-weight: 600; color: var(--quiet); margin-bottom: 2px; }
+  .people .acts::before { display: none; }
+  .people .acts { white-space: normal; display: flex; gap: 8px; padding-top: 8px; }
+}
+.notice { border: 1px solid var(--ink); border-radius: 6px; padding: 10px 14px; font-weight: 600; }
+.msg-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 20px; }
+@media (max-width: 900px) { .msg-grid { grid-template-columns: minmax(0, 1fr); } }
+.claude-draft { border: 1px dashed var(--ink); border-radius: 6px; padding: 14px; margin-top: 14px; }
+
+/* Footer, toast, dialog */
+.foot { padding: 8px 24px 40px; color: var(--quiet); font-size: 14px; }
+.foot p { margin: 0 0 6px; }
+.foot a { color: var(--ink); font-weight: 600; }
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30;
+  width: min(560px, calc(100vw - 32px)); display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap;
+  background: var(--ink); color: var(--page); border-radius: 8px; padding: 10px 10px 10px 16px; box-shadow: var(--shadow);
+}
+.toast p { margin: 0; flex: 1 1 200px; font-weight: 600; }
+.toast .btn { background: transparent; color: var(--page); border-color: var(--page); }
+.toast .btn:hover { background: rgba(127, 127, 127, 0.25); }
+.overlay { position: fixed; inset: 0; z-index: 40; background: rgba(17, 17, 17, 0.5); display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px 16px; overflow-y: auto; }
+.dialog { background: var(--panel); color: var(--ink); border-radius: 10px; padding: 22px; width: min(640px, 100%); box-shadow: var(--shadow); }
+.dialog h2 { font-size: 28px; font-weight: 800; line-height: 1.1; margin: 0 0 12px; }
+.dialog textarea { font-size: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Problem Radar</h1>
+      <p class="purpose">Find problems people will pay to solve, before you build.</p>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views"></nav>
+  </div>
+</header>
+<main class="wrap" id="main">
+  <div id="sample-note"></div>
+  <div id="view"><p class="quiet">Loading…</p></div>
+  <section class="databar" aria-label="Your data">
+    <p id="save-status" role="status">Saved in this browser</p>
+    <div class="actions">
+      <button type="button" class="btn" id="copy-data" data-act="copy-data">Copy data</button>
+      <button type="button" class="btn" id="paste-data" data-act="paste-data">Paste data</button>
+    </div>
+  </section>
+</main>
+<footer class="wrap foot">
+  <p><a href="https://tier4intelligence.com" target="_blank" rel="noopener">Made by Tier 4 Intelligence</a></p>
+  <p>Your data stays in this browser. Nothing you enter is sent anywhere. Search links open Google or Reddit in a new tab with only the phrase and niche.</p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div id="dialog-root" hidden></div>
+
+<script>
+{
+'use strict';
+
+/* ---------- Constants ---------- */
+
+let uidN = 0;
+const LS_KEY = 't4-problem-radar-v1';
+const DB_SLUG = 'problem-radar';
+const MAX_NICHES = 5;
+const MAX_PHRASES = 12;
+const MAX_PEOPLE = 10;
+const VIEWS = ['sweep', 'finds', 'patterns', 'outreach'];
+const SIGNALS = [
+  { id: 'ask', label: 'Asking for a tool' },
+  { id: 'manual', label: 'Doing it by hand or in a spreadsheet' },
+  { id: 'hate', label: 'Pays for a tool but hates it' },
+  { id: 'agent', label: 'An AI agent could fix this quickly' },
+];
+const STATUSES = [
+  { id: 'none', label: 'Not contacted' },
+  { id: 'sent', label: 'Message sent' },
+  { id: 'replied', label: 'Replied' },
+  { id: 'yes', label: 'Said yes' },
+  { id: 'no', label: 'Said no' },
+];
+const WINDOWS = [
+  { id: 'd', label: 'Past day', reddit: 'day' },
+  { id: 'w', label: 'Past week', reddit: 'week' },
+  { id: 'm', label: 'Past month', reddit: 'month' },
+];
+const CLOSENESS = [
+  { id: 'loose', label: 'Loose (10% shared words)', t: 0.1 },
+  { id: 'normal', label: 'Normal (15% shared words)', t: 0.15 },
+  { id: 'strict', label: 'Strict (25% shared words)', t: 0.25 },
+];
+const DEFAULT_PHRASES = [
+  'is there a tool that',
+  'i wish there was an app',
+  "i'd pay for something that",
+  'is there an app that',
+  'anyone know software for',
+  'sick of doing this in excel',
+];
+const DEFAULT_TEMPLATE = "Hi {username}, I saw your post about {problem}. I'm looking at building something for it. What do you use today, and what would it be worth to you each month if it worked?";
+
+const ICON_X = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const ICON_EXT = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6.5 3H3v10h10V9.5M9.5 3H13v3.5M13 3L7.5 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const STOP = new Set((
+  'a about above after again against all almost also always am among an and another any anybody anyone anything anyway are around as at away back ' +
+  'be because been before being below best better between both but by can cannot cant come could couldnt did didnt do does doesnt doing done dont down during ' +
+  'each easy either else enough even ever every everyone everything few find for from get gets getting go goes going gone got gotta had has hasnt have having ' +
+  'he her here hers him his how however i id if ill im in instead into is isnt it its itself ive just keep kind know last least less let like lot lots ' +
+  'make makes many may maybe me might mine more most much must my myself need needs never new no nobody none nor not nothing now of off often oh ok okay on once ' +
+  'one ones only or other others our ours out over own per please pretty probably put quite rather really right said same say says see seem seems she should ' +
+  'since so some somebody someone something sometimes still such sure take takes than thank thanks that thats the their theirs them themselves then there theres ' +
+  'these they theyre thing things think this those though through thus to too tool tools try trying under until up upon us use used uses using very via want wants ' +
+  'was wasnt way we well were what whatever whats when where whether which while who whole whom whose why will wish with within without wont would wouldnt ' +
+  'yeah yes yet you youd youll your youre yours app apps software program platform system stuff pay paid paying ' +
+  'two three four five six seven eight nine ten hundred day week month year hour minute time today morning night evening weekend ' +
+  'monday tuesday wednesday thursday friday saturday sunday half whole start end'
+).split(/\s+/));
+
+/* ---------- Small helpers ---------- */
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function uid(prefix) {
+  uidN += 1;
+  return prefix + Math.random().toString(36).slice(2, 8) + uidN.toString(36);
+}
+function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+function str(value, max) { return typeof value === 'string' ? value.slice(0, max) : ''; }
+function plural(n, one, many) { return n === 1 ? one : (many || one + 's'); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function today() { return ymd(new Date()); }
+function isYmd(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s)); }
+function parseYmd(s) {
+  const [y, m, d] = String(s).split('-').map(Number);
+  return new Date(y, (m || 1) - 1, d || 1);
+}
+function addDays(s, n) { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
+function fmtDate(s) {
+  if (!isYmd(s)) return '';
+  try { return parseYmd(s).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+  catch { return s; }
+}
+function isHttps(url) {
+  const s = String(url || '').trim();
+  if (!/^https:\/\//i.test(s)) return false;
+  try { new URL(s); return true; } catch { return false; }
+}
+function sameText(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+function signalLabel(id) { return (SIGNALS.find(s => s.id === id) || SIGNALS[0]).label; }
+function statusLabel(id) { return (STATUSES.find(s => s.id === id) || STATUSES[0]).label; }
+
+/* ---------- State ---------- */
+
+let state = null;
+const ui = {
+  view: 'sweep',
+  editNiche: null,
+  nicheDraft: '',
+  phraseDraft: '',
+  editFind: null,
+  findDraft: null,
+  filters: { q: '', niche: '', signal: '', problem: '' },
+  newProblem: { name: '', desc: '' },
+  editProblem: null,
+  expanded: new Set(),
+  proposals: [],
+  proposalSource: '',
+  proposalNote: '',
+  closeness: 'normal',
+  groupBusy: false,
+  groupToken: 0,
+  groupError: '',
+  outPerson: '',
+  claudeDraft: null,
+  draftBusy: false,
+  draftToken: 0,
+  draftError: '',
+};
+
+function blankState() {
+  return {
+    v: 1,
+    niches: [],
+    phrases: DEFAULT_PHRASES.map(text => ({ id: uid('p'), text })),
+    window: 'w',
+    searched: { date: '', cells: [] },
+    days: [],
+    sampleDays: [],
+    finds: [],
+    problems: [],
+    outreach: {},
+    template: DEFAULT_TEMPLATE,
+    outProblem: '',
+    hasSample: false,
+  };
+}
+
+function migrate(raw) {
+  const s = blankState();
+  if (!raw || typeof raw !== 'object') return s;
+  if (Array.isArray(raw.niches)) {
+    const seen = new Set();
+    s.niches = raw.niches
+      .map(n => (typeof n === 'string' ? { name: n } : n))
+      .filter(n => n && typeof n.name === 'string' && n.name.trim())
+      .map(n => ({ id: typeof n.id === 'string' && /^[a-z0-9]+$/i.test(n.id) ? n.id : uid('n'), name: n.name.trim().slice(0, 60), sample: !!n.sample }))
+      .filter(n => { const k = n.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+      .slice(0, MAX_NICHES);
+  }
+  if (Array.isArray(raw.phrases)) {
+    s.phrases = raw.phrases
+      .map(p => (typeof p === 'string' ? { text: p } : p))
+      .filter(p => p && typeof p.text === 'string' && p.text.trim())
+      .map(p => ({ id: typeof p.id === 'string' && /^[a-z0-9]+$/i.test(p.id) ? p.id : uid('p'), text: p.text.trim().slice(0, 80) }))
+      .slice(0, MAX_PHRASES);
+  }
+  if (WINDOWS.some(w => w.id === raw.window)) s.window = raw.window;
+  if (raw.searched && isYmd(raw.searched.date) && Array.isArray(raw.searched.cells)) {
+    s.searched = { date: raw.searched.date, cells: raw.searched.cells.filter(c => typeof c === 'string').slice(0, 200) };
+  }
+  if (Array.isArray(raw.days)) s.days = [...new Set(raw.days.filter(isYmd))].sort().slice(-400);
+  if (Array.isArray(raw.sampleDays)) s.sampleDays = raw.sampleDays.filter(isYmd).slice(0, 10);
+  if (Array.isArray(raw.problems)) {
+    s.problems = raw.problems
+      .filter(p => p && typeof p.name === 'string' && p.name.trim())
+      .map(p => ({ id: typeof p.id === 'string' && /^[a-z0-9]+$/i.test(p.id) ? p.id : uid('pr'), name: p.name.trim().slice(0, 120), desc: str(p.desc, 240), sample: !!p.sample }));
+  }
+  const pids = new Set(s.problems.map(p => p.id));
+  if (Array.isArray(raw.finds)) {
+    s.finds = raw.finds
+      .filter(f => f && typeof f.quote === 'string' && f.quote.trim())
+      .map(f => ({
+        id: typeof f.id === 'string' && /^[a-z0-9]+$/i.test(f.id) ? f.id : uid('f'),
+        link: isHttps(f.link) ? String(f.link).trim().slice(0, 600) : '',
+        quote: f.quote.trim().slice(0, 2000),
+        niche: str(f.niche, 60).trim(),
+        signal: SIGNALS.some(x => x.id === f.signal) ? f.signal : 'ask',
+        username: str(f.username, 60).trim(),
+        date: isYmd(f.date) ? f.date : today(),
+        notes: str(f.notes, 1000),
+        problemId: pids.has(f.problemId) ? f.problemId : '',
+        sample: !!f.sample,
+      }));
+  }
+  if (raw.outreach && typeof raw.outreach === 'object' && !Array.isArray(raw.outreach)) {
+    for (const [pid, list] of Object.entries(raw.outreach)) {
+      if (!pids.has(pid) || !Array.isArray(list)) continue;
+      s.outreach[pid] = list
+        .filter(x => x && typeof x === 'object')
+        .slice(0, MAX_PEOPLE)
+        .map(x => ({
+          id: typeof x.id === 'string' && /^[a-z0-9]+$/i.test(x.id) ? x.id : uid('o'),
+          username: str(x.username, 60),
+          link: str(x.link, 600),
+          status: STATUSES.some(st => st.id === x.status) ? x.status : 'none',
+          price: str(x.price, 60),
+          notes: str(x.notes, 1000),
+          draft: str(x.draft, 3000),
+          sample: !!x.sample,
+        }));
+    }
+  }
+  if (typeof raw.template === 'string' && raw.template.trim()) s.template = raw.template.slice(0, 2000);
+  if (typeof raw.outProblem === 'string' && pids.has(raw.outProblem)) s.outProblem = raw.outProblem;
+  s.hasSample = !!raw.hasSample;
+  return s;
+}
+
+const SAMPLE_FINDS = [
+  ['sp1', 'dentists', 'ask', 'u/sample_billing_lead', 2,
+    'Is there a tool that tracks insurance claim denials and tells you which ones are worth appealing? We do it in a spreadsheet and claims slip through every month.', ''],
+  ['sp1', 'dentists', 'manual', 'u/sample_dental_ops', 4,
+    'Our office manager spends Friday afternoons updating a spreadsheet of denied claims and calling insurers. I would pay for something that watched the denials and drafted the appeal.',
+    'Two locations. Says the appeals are where the money is.'],
+  ['sp1', 'dentists', 'hate', 'u/sample_practice_owner', 6,
+    'We pay for practice software and it still cannot show me denied claims by insurer. I export to Excel every week and sort them by hand.', ''],
+  ['sp1', 'dentists', 'agent', 'u/sample_ortho_admin', 9,
+    'I wish there was an app that read the denial codes on our insurance claims and told the front desk what to fix before we resubmit.',
+    'The same few denial codes come up again and again.'],
+  ['sp1', 'dentists', 'ask', 'u/sample_frontdesk_lead', 11,
+    'Anyone know software for tracking claim denials across three offices? Our spreadsheet has 400 rows and nobody trusts it.', ''],
+  ['sp2', 'property managers', 'ask', 'u/sample_pm_duplex', 3,
+    'Is there an app that gets tenants to send photos of a maintenance problem before I send someone out? I chase them by text for days.', ''],
+  ['sp2', 'property managers', 'manual', 'u/sample_landlord_44', 7,
+    'Half my morning goes on texting tenants for photos of leaks so I know which vendor to send. Then I copy it all into a spreadsheet.', ''],
+  ['sp3', 'HVAC contractors', 'ask', 'u/sample_hvac_owner', 5,
+    'Every quote gets rebuilt from scratch in Word. Is there a tool that remembers our equipment prices and labor so a quote takes five minutes, not an hour?', ''],
+  ['sp3', 'HVAC contractors', 'hate', 'u/sample_hvac_tech', 8,
+    'We pay for field service software but its quote builder is so slow that my techs write quotes on paper and I retype them at night.', ''],
+  ['', 'HVAC contractors', 'agent', 'u/sample_comfort_co', 1,
+    "I'd pay for something that rebuilds a replacement quote from photos of the old unit using our equipment prices and labor rates. Retyping quotes by hand kills my evenings.", ''],
+  ['', 'property managers', 'ask', 'u/sample_rentals_mgr', 0,
+    'Anyone know software for getting move-out photos from tenants? I chase tenants by text for days and deposit disputes turn into arguments.', ''],
+];
+
+function makeSample() {
+  const s = blankState();
+  const t = today();
+  s.hasSample = true;
+  s.niches = [
+    { id: 'sn1', name: 'dentists', sample: true },
+    { id: 'sn2', name: 'property managers', sample: true },
+    { id: 'sn3', name: 'HVAC contractors', sample: true },
+  ];
+  s.phrases = DEFAULT_PHRASES.map((text, i) => ({ id: 'ph' + (i + 1), text }));
+  s.searched = { date: t, cells: ['sn1|ph1', 'sn1|ph2', 'sn1|ph3', 'sn2|ph1'] };
+  s.sampleDays = [addDays(t, -3), addDays(t, -2), addDays(t, -1), t];
+  s.days = s.sampleDays.slice();
+  s.problems = [
+    { id: 'sp1', name: 'Insurance claim denials tracked by hand', desc: 'Dental offices follow denied claims and appeals in spreadsheets, and some slip through.', sample: true },
+    { id: 'sp2', name: 'Chasing tenants for maintenance photos', desc: 'Property managers text tenants for days to get photos before sending a vendor.', sample: true },
+    { id: 'sp3', name: 'Rebuilding HVAC quotes from scratch', desc: 'Owners retype equipment and labor prices into every quote.', sample: true },
+  ];
+  s.finds = SAMPLE_FINDS.map((row, i) => ({
+    id: 'sf' + (i + 1), link: '', quote: row[5], niche: row[1], signal: row[2], username: row[3],
+    date: addDays(t, -row[4]), notes: row[6], problemId: row[0], sample: true,
+  }));
+  s.outreach = {
+    sp1: [
+      { id: 'so1', username: 'u/sample_billing_lead', link: '', status: 'yes', price: '$40/mo', notes: 'Wants it to read denials from the practice software they already use.', draft: '', sample: true },
+      { id: 'so2', username: 'u/sample_dental_ops', link: '', status: 'sent', price: '', notes: '', draft: '', sample: true },
+    ],
+  };
+  s.outProblem = 'sp1';
+  return s;
+}
+
+function sampleCount() {
+  if (!state.hasSample) return 0;
+  const people = Object.values(state.outreach).flat();
+  return [...state.niches, ...state.finds, ...state.problems, ...people].filter(x => x.sample).length;
+}
+
+/* ---------- Derived values ---------- */
+
+function problemById(id) { return state.problems.find(p => p.id === id) || null; }
+function findById(id) { return state.finds.find(f => f.id === id) || null; }
+function findsOf(pid) { return state.finds.filter(f => f.problemId === pid); }
+function threadKey(link) {
+  const s = String(link).trim().toLowerCase();
+  const m = s.match(/reddit\.com\/r\/[^/]+\/comments\/([a-z0-9]+)/);
+  if (m) return 'reddit:' + m[1];
+  return s.replace(/[?#].*$/, '').replace(/\/+$/, '');
+}
+function threadCount(pid) {
+  const keys = new Set();
+  let n = 0;
+  for (const f of findsOf(pid)) {
+    if (f.link) {
+      const k = threadKey(f.link);
+      if (!keys.has(k)) { keys.add(k); n += 1; }
+    } else {
+      n += 1;
+    }
+  }
+  return n;
+}
+function rankedProblems() {
+  return state.problems
+    .map((p, i) => ({ p, i, c: threadCount(p.id), f: findsOf(p.id).length }))
+    .sort((a, b) => (b.c - a.c) || (b.f - a.f) || (a.i - b.i))
+    .map(x => x.p);
+}
+function gateInfo(pid) {
+  const people = state.outreach[pid] || [];
+  const yes = people.filter(x => x.status === 'yes');
+  const priced = yes.filter(x => x.price.trim());
+  return { people, yes, priced, ready: priced.length > 0 };
+}
+function todayCells() { return state.searched.date === today() ? state.searched.cells : []; }
+function cellKey(n, p) { return n.id + '|' + p.id; }
+function sweepProgress() {
+  const done = new Set(todayCells());
+  let n = 0;
+  for (const ni of state.niches) for (const p of state.phrases) if (done.has(cellKey(ni, p))) n += 1;
+  return { done: n, total: state.niches.length * state.phrases.length };
+}
+function streak() {
+  const days = new Set(state.days);
+  let d = today();
+  if (!days.has(d)) d = addDays(d, -1);
+  let n = 0;
+  while (days.has(d)) { n += 1; d = addDays(d, -1); }
+  return n;
+}
+function nicheNames() {
+  const names = [];
+  const seen = new Set();
+  const add = name => {
+    const k = String(name || '').trim().toLowerCase();
+    if (k && !seen.has(k)) { seen.add(k); names.push(String(name).trim()); }
+  };
+  state.niches.forEach(n => add(n.name));
+  state.finds.forEach(f => add(f.niche));
+  return names;
+}
+function problemPhrase(p) {
+  const name = (p && p.name) || 'this';
+  if (/^[A-Z][a-z]/.test(name)) return name.charAt(0).toLowerCase() + name.slice(1);
+  return name;
+}
+function fillTemplate(tpl, person, p) {
+  return String(tpl)
+    .replace(/\{username\}/g, (person.username || '').trim() || 'there')
+    .replace(/\{problem\}/g, problemPhrase(p));
+}
+function messageFor(person, p) { return person.draft || fillTemplate(state.template, person, p); }
+
+/* ---------- Similarity (Suggest groups) ---------- */
+
+function tokens(text) {
+  return String(text || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+}
+function stem(w) {
+  if (w.length > 4 && w.endsWith('ies')) w = w.slice(0, -3) + 'y';
+  else if (w.length > 4 && w.endsWith('ied')) w = w.slice(0, -3) + 'y';
+  else if (w.endsWith('sses')) w = w.slice(0, -2);
+  else if (w.length > 3 && w.endsWith('s') && !/(ss|us|is)$/.test(w)) w = w.slice(0, -1);
+  if (w.length > 5 && w.endsWith('ing')) w = w.slice(0, -3);
+  else if (w.length > 4 && w.endsWith('ed')) w = w.slice(0, -2);
+  if (w.length > 4 && w.endsWith('e')) w = w.slice(0, -1);
+  return w;
+}
+function stopExtras() {
+  const extra = new Set();
+  const add = text => tokens(text).forEach(w => { extra.add(w); extra.add(stem(w)); });
+  state.phrases.forEach(p => add(p.text));
+  nicheNames().forEach(add);
+  return extra;
+}
+function isStop(w, extra) {
+  if (STOP.has(w) || extra.has(w)) return true;
+  if (w.endsWith('s')) { const s = w.slice(0, -1); if (STOP.has(s) || extra.has(s)) return true; }
+  return false;
+}
+function keywords(text, extra) {
+  const out = new Map();
+  for (const w of tokens(text)) {
+    if (w.length < 3 || /^\d+$/.test(w) || isStop(w, extra)) continue;
+    const st = stem(w);
+    if (st.length < 3 || STOP.has(st) || extra.has(st)) continue;
+    if (!out.has(st)) out.set(st, w);
+  }
+  return out;
+}
+function jaccard(a, b) {
+  if (!a.size || !b.size) return 0;
+  let inter = 0;
+  for (const k of a.keys()) if (b.has(k)) inter += 1;
+  const union = a.size + b.size - inter;
+  return union ? inter / union : 0;
+}
+function nameFor(sets) {
+  const df = new Map();
+  const surface = new Map();
+  const order = [];
+  for (const s of sets) {
+    for (const [k, w] of s) {
+      if (!df.has(k)) { order.push(k); surface.set(k, w); }
+      df.set(k, (df.get(k) || 0) + 1);
+    }
+  }
+  let top = order.filter(k => df.get(k) >= 2).sort((a, b) => df.get(b) - df.get(a) || order.indexOf(a) - order.indexOf(b)).slice(0, 3);
+  if (!top.length) top = order.slice(0, 3);
+  const name = top.map(k => surface.get(k)).join(' ');
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : 'New problem';
+}
+function suggestGroups(threshold) {
+  const extra = stopExtras();
+  const cands = state.finds.filter(f => !f.problemId);
+  const kw = new Map(cands.map(f => [f.id, keywords(f.quote, extra)]));
+  const proposals = [];
+  const probSets = state.problems.map(p => ({
+    p,
+    sets: [keywords(p.name + ' ' + p.desc, extra), ...findsOf(p.id).map(f => keywords(f.quote, extra))],
+  }));
+  const matched = new Map();
+  const rest = [];
+  for (const f of cands) {
+    let best = null;
+    let bestScore = 0;
+    for (const ps of probSets) {
+      for (const s of ps.sets) {
+        const j = jaccard(kw.get(f.id), s);
+        if (j > bestScore) { bestScore = j; best = ps.p; }
+      }
+    }
+    if (best && bestScore >= threshold) {
+      if (!matched.has(best.id)) matched.set(best.id, []);
+      matched.get(best.id).push(f.id);
+    } else {
+      rest.push(f);
+    }
+  }
+  for (const [pid, ids] of matched) {
+    proposals.push({ id: uid('g'), kind: 'existing', problemId: pid, name: '', desc: '', findIds: ids });
+  }
+  const sim = (a, b) => jaccard(kw.get(a.id), kw.get(b.id));
+  const nb = new Map(rest.map(f => [f.id, rest.filter(g => g !== f && sim(f, g) >= threshold).length]));
+  const order = rest.slice().sort((a, b) => nb.get(b.id) - nb.get(a.id));
+  const used = new Set();
+  for (const seed of order) {
+    if (used.has(seed.id) || nb.get(seed.id) === 0) continue;
+    const group = [seed];
+    used.add(seed.id);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const g of order) {
+        if (used.has(g.id)) continue;
+        if (group.some(m => sim(m, g) >= threshold)) { group.push(g); used.add(g.id); grew = true; }
+      }
+    }
+    if (group.length >= 2) {
+      proposals.push({ id: uid('g'), kind: 'new', problemId: '', name: nameFor(group.map(f => kw.get(f.id))), desc: '', findIds: group.map(f => f.id) });
+    }
+  }
+  return proposals;
+}
+
+/* ---------- Saving ---------- */
+
+let saveTimer = null;
+let dirty = false;
+let localOk = false;
+let cloudRef = null;
+let cloudOk = false;
+let cloudBusy = false;
+let cloudAgain = false;
+
+function testLocal() {
+  try {
+    const k = LS_KEY + '-check';
+    localStorage.setItem(k, '1');
+    localStorage.removeItem(k);
+    return true;
+  } catch { return false; }
+}
+function readLocal() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || typeof d !== 'object') return null;
+    return d.state && typeof d.state === 'object' ? d.state : d;
+  } catch { return null; }
+}
+function writeLocal() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); return true; } catch { return false; }
+}
+function commit() {
+  dirty = true;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 600);
+  renderShell();
+}
+function flush() {
+  saveTimer = null;
+  localOk = writeLocal();
+  renderStatus();
+  if (cloudRef) cloudWrite();
+}
+async function cloudWrite() {
+  if (cloudBusy) { cloudAgain = true; return; }
+  cloudBusy = true;
+  try {
+    await cloudRef.set({ v: 1, at: Date.now(), state: clone(state) });
+    cloudOk = true;
+  } catch {
+    cloudOk = false;
+  }
+  cloudBusy = false;
+  renderStatus();
+  if (cloudAgain) { cloudAgain = false; cloudWrite(); }
+}
+async function connectCloud() {
+  try {
+    const use = self.claude?.use;
+    if (!use) return;
+    const [db, user] = await Promise.all([use('db'), use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const ref = db.doc(`data/users/${id}/${DB_SLUG}`);
+    const snap = await ref.get();
+    cloudRef = ref;
+    cloudOk = true;
+    const saved = snap && snap.exists ? snap.data() : null;
+    if (saved && saved.state && typeof saved.state === 'object' && !dirty) {
+      state = migrate(structuredClone(saved.state));
+      ui.proposals = [];
+      ui.editFind = null;
+      ui.findDraft = freshFindDraft();
+      writeLocal();
+      render();
+    } else if (dirty) {
+      cloudWrite();
+    }
+    renderStatus();
+  } catch {
+    renderStatus();
+  }
+}
+function renderStatus() {
+  const el = $('#save-status');
+  if (!el) return;
+  if (cloudRef && cloudOk) el.textContent = 'Saved to your Claude account';
+  else if (localOk) el.textContent = 'Saved in this browser';
+  else el.textContent = 'Not saved: copy your data before closing';
+}
+
+/* ---------- Claude ---------- */
+
+let claude = null;
+let aiReady = false;
+
+function setAi(on) {
+  aiReady = !!on;
+  $$('[data-ai]').forEach(el => { el.hidden = !aiReady; });
+}
+async function detectAi() {
+  try { claude = await self.claude?.use?.('sample'); } catch { claude = null; }
+  setAi(!!claude);
+}
+async function ask(prompt) {
+  try {
+    if (typeof claude.json === 'function') return await claude.json(prompt, { modelTier: 'default' });
+    const r = await claude(prompt, { modelTier: 'default' });
+    return JSON.parse(String(r.text).trim().replace(/^```(json)?|```$/g, ''));
+  } catch (e) {
+    if (e?.code === 'not_granted') { claude = null; setAi(false); }
+    throw e;
+  }
+}
+function aiErrorText(e) {
+  if (e?.code === 'rate_limited') return 'Claude is busy: try again in a minute.';
+  return "Claude couldn't answer: try again in a minute.";
+}
+
+function groupPrompt(cands) {
+  const problems = state.problems.map(p => ({ problemId: p.id, name: p.name, description: p.desc }));
+  const quotes = cands.slice(0, 60).map(f => ({ id: f.id, niche: f.niche, words: f.quote.slice(0, 500) }));
+  return [
+    'You help a founder do customer discovery. Below are short quotes from forum posts where people described a problem in their own words.',
+    'Group quotes that describe the same underlying problem: the same job and the same pain, even if worded differently. Do not group by niche alone.',
+    'Each quote goes in at most one group. Leave out quotes that fit no group. A new group needs at least 2 quotes.',
+    'If quotes match one of the existing problems, return a group with that problemId and leave name and description empty. Otherwise set problemId to null and write a name and description.',
+    'Names: 3 to 7 plain words that describe the problem, such as "Chasing tenants for repair photos". Description: one plain sentence under 20 words saying who has the problem and what it costs them. No hype, no invented numbers.',
+    '',
+    'Existing problems (JSON):',
+    JSON.stringify(problems),
+    '',
+    'Quotes (JSON):',
+    JSON.stringify(quotes),
+    '',
+    'Reply with JSON only, in exactly this shape:',
+    '{"groups":[{"problemId":null,"name":"...","description":"...","findIds":["..."]}]}',
+  ].join('\n');
+}
+function validateGroups(res, cands) {
+  const ok = new Set(cands.map(f => f.id));
+  const taken = new Set();
+  const out = [];
+  const groups = res && Array.isArray(res.groups) ? res.groups : [];
+  for (const g of groups.slice(0, 30)) {
+    if (!g || typeof g !== 'object' || !Array.isArray(g.findIds)) continue;
+    const ids = g.findIds.map(String).filter(id => ok.has(id) && !taken.has(id));
+    if (!ids.length) continue;
+    const existing = typeof g.problemId === 'string' && problemById(g.problemId) ? g.problemId : '';
+    if (!existing && ids.length < 1) continue;
+    ids.forEach(id => taken.add(id));
+    out.push({
+      id: uid('g'),
+      kind: existing ? 'existing' : 'new',
+      problemId: existing,
+      name: existing ? '' : (str(g.name, 120).trim() || 'New problem'),
+      desc: existing ? '' : str(g.description, 240).trim(),
+      findIds: ids,
+    });
+  }
+  return out;
+}
+function personalisePrompt(person, p) {
+  const quotes = findsOf(p.id).filter(f => f.username && sameText(f.username, person.username)).map(f => f.quote.slice(0, 600));
+  return [
+    'Write a short first message from a founder to someone who posted on a forum about a problem.',
+    'Rules: honest, plain and friendly. Not salesy. Do not claim a product exists or is ready. Do not flatter. Refer to one specific detail from their post.',
+    'Say the founder is looking at building something for this problem. Ask what they use today and what it would be worth to them each month if it worked.',
+    'Under 80 words. No subject line, no links, no sign-off name. Start with "Hi" and their username.',
+    '',
+    'Their username: ' + JSON.stringify(person.username || 'there'),
+    'The problem: ' + JSON.stringify(p.name + (p.desc ? ': ' + p.desc : '')),
+    quotes.length ? 'Their words (JSON): ' + JSON.stringify(quotes) : 'No saved quote from this person. Refer to the problem in general.',
+    'The founder\'s own template, for tone: ' + JSON.stringify(state.template),
+    '',
+    'Reply with JSON only, in exactly this shape:',
+    '{"message":"..."}',
+  ].join('\n');
+}
+
+/* ---------- Rendering: shell ---------- */
+
+function renderShell() {
+  const tabs = $('#tabs');
+  if (tabs) {
+    const counts = { finds: state.finds.length, patterns: state.problems.length };
+    tabs.innerHTML = VIEWS.map(v => {
+      const label = v.charAt(0).toUpperCase() + v.slice(1);
+      const n = counts[v];
+      return `<a href="#${v}" id="tab-${v}" ${ui.view === v ? 'aria-current="page"' : ''}>${label}${n !== undefined ? `<span class="n">${n}</span>` : ''}</a>`;
+    }).join('');
+  }
+  const note = $('#sample-note');
+  if (note) {
+    note.innerHTML = sampleCount()
+      ? `<div class="sample-note"><p>Sample data: replace it with your own.</p><button type="button" class="btn" id="clear-sample" data-act="clear-sample">Clear sample</button></div>`
+      : '';
+  }
+  renderStatus();
+}
+
+function render() {
+  const view = $('#view');
+  const activeId = document.activeElement && document.activeElement.id;
+  try {
+    renderShell();
+    const draw = { sweep: renderSweep, finds: renderFinds, patterns: renderPatterns, outreach: renderOutreach }[ui.view];
+    view.innerHTML = draw();
+    view.dataset.view = ui.view;
+  } catch (err) {
+    view.innerHTML = '<section class="panel"><p>Something went wrong drawing this view. Your data is still here: use Copy data below to keep a copy, then reload the page.</p></section>';
+  }
+  restoreFocus(activeId);
+}
+function restoreFocus(id) {
+  if (!id) return;
+  const el = document.getElementById(id);
+  if (el && el !== document.activeElement) {
+    try { el.focus({ preventScroll: true }); } catch {}
+  }
+}
+function swap(id, html) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const activeId = document.activeElement && document.activeElement.id;
+  el.innerHTML = html;
+  restoreFocus(activeId);
+}
+
+/* ---------- Rendering: Sweep ---------- */
+
+function renderSweep() {
+  const w = WINDOWS.find(x => x.id === state.window) || WINDOWS[1];
+  return `
+  <div class="view-head">
+    <h2>Today's sweep</h2>
+    <p class="lede">Search a few niches you understand for people asking for a fix in their own words. Do it every morning, then save what you find.</p>
+  </div>
+  <div class="sweep-top">
+    <section class="panel" aria-labelledby="h-niches">
+      <h3 id="h-niches">Niches</h3>
+      <div id="niche-chips">${renderChips()}</div>
+    </section>
+    <section class="panel" aria-labelledby="h-progress">
+      <h3 id="h-progress">Today</h3>
+      <div id="sweep-figures">${renderSweepFigures()}</div>
+      <details class="how"><summary>How this is worked out</summary>
+        <p>Searched today counts the ticked cells in the grid below. Ticks clear at midnight on this device. The streak counts days in a row, ending today or yesterday, on which you ticked at least one search.</p>
+      </details>
+    </section>
+  </div>
+  <section class="panel" aria-labelledby="h-grid">
+    <div class="grid-head">
+      <div>
+        <h3 id="h-grid">Searches</h3>
+        <p class="quiet" id="grid-note">${gridNote(w)}</p>
+      </div>
+      <div class="field">
+        <label for="window">Time window</label>
+        <select id="window">${WINDOWS.map(x => `<option value="${x.id}" ${x.id === w.id ? 'selected' : ''}>${x.label}</option>`).join('')}</select>
+      </div>
+    </div>
+    <div class="sweep-wrap" id="sweep-grid">${renderSweepGrid()}</div>
+  </section>
+  <div class="two">
+    <section class="panel" aria-labelledby="h-how">
+      <h3 id="h-how">How to run a sweep</h3>
+      <p>This is a well-known founder habit: people describe their problems online long before anyone builds the fix. The routine is simple. Keeping it up is the hard part.</p>
+      <ul class="steps">
+        <li>Open each search and read the posts and the replies, not just the titles.</li>
+        <li>Capture every post where someone describes a problem in their own words. Paste their exact words into Finds, with the link.</li>
+        <li>Watch for repeats: the same complaint in several threads, work still done by hand in spreadsheets, tools people pay for but hate.</li>
+        <li>Group the repeats on Patterns, then ask up to 10 of those people what they'd pay.</li>
+        <li>Build only after someone says yes and names a price.</li>
+      </ul>
+      <a class="btn primary" href="#finds" id="go-capture">Capture a find</a>
+    </section>
+    <section class="panel" aria-labelledby="h-phrases" id="phrase-panel">${renderPhrases()}</section>
+  </div>`;
+}
+function gridNote(w) {
+  return `Each Google link searches only Reddit for that phrase and niche, from the ${w.label.toLowerCase()}. Opening a search ticks it, or tick it yourself.`;
+}
+function renderChips() {
+  const full = state.niches.length >= MAX_NICHES;
+  const chips = state.niches.map(n => (ui.editNiche === n.id
+    ? `<span class="chip editing"><label class="sr" for="niche-edit-${n.id}">Rename ${esc(n.name)}</label><input id="niche-edit-${n.id}" class="chip-input" data-niche-edit="${n.id}" value="${esc(n.name)}" maxlength="60" autocomplete="off"></span>`
+    : `<span class="chip"><button type="button" class="chip-name" id="niche-${n.id}" data-act="edit-niche" data-id="${n.id}" aria-label="Rename ${esc(n.name)}">${esc(n.name)}</button><button type="button" class="chip-x" id="niche-x-${n.id}" data-act="remove-niche" data-id="${n.id}" aria-label="Remove ${esc(n.name)}">${ICON_X}</button></span>`
+  )).join('');
+  return `<div class="chips" id="chip-list">${chips || '<p class="empty">No niches yet. Add one you know well.</p>'}</div>
+  <form id="niche-form" autocomplete="off">
+    <label for="niche-new">Add a niche</label>
+    <div class="inline">
+      <input id="niche-new" maxlength="60" placeholder="For example, dog groomers" value="${esc(ui.nicheDraft)}" ${full ? 'disabled' : ''}>
+      <button type="submit" class="btn" id="niche-add" ${full ? 'disabled' : ''}>Add</button>
+    </div>
+    <p class="hint" id="niche-hint">${full ? 'Five niches at most, so the sweep stays short enough to finish every morning.' : 'Up to five you understand. Click a niche to rename it.'}</p>
+  </form>`;
+}
+function renderSweepFigures() {
+  const { done, total } = sweepProgress();
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const st = streak();
+  const searchedToday = state.days.includes(today());
+  const hint = searchedToday
+    ? 'Searched today. Come back tomorrow to keep it going.'
+    : (st ? 'Run one search today to keep it going.' : 'Run one search today to start a streak.');
+  return `<div class="figs-row">
+    <div class="fig">
+      <p class="fig-line" id="progress-text"><span class="big accent">${done}</span> of ${total} searched today</p>
+      <div class="bar" aria-hidden="true"><span style="width:${pct}%"></span></div>
+    </div>
+    <div class="fig">
+      <p class="fig-line" id="streak-text"><span class="big">${st}</span> ${plural(st, 'day')} in a row</p>
+      <p class="hint" id="streak-hint">${hint}</p>
+    </div>
+  </div>`;
+}
+function googleUrl(phrase, niche, w) {
+  return 'https://www.google.com/search?q=' + encodeURIComponent(`site:reddit.com "${phrase}" "${niche}"`) + '&tbs=qdr:' + w.id;
+}
+function redditUrl(phrase, niche, w) {
+  return 'https://www.reddit.com/search/?q=' + encodeURIComponent(`"${phrase}" ${niche}`) + '&t=' + w.reddit;
+}
+function renderSweepGrid() {
+  if (!state.niches.length) return '<p class="empty">Add a niche above to build today\'s searches.</p>';
+  if (!state.phrases.length) return '<p class="empty">Add a phrase to the phrase library below.</p>';
+  const w = WINDOWS.find(x => x.id === state.window) || WINDOWS[1];
+  const done = new Set(todayCells());
+  const head = state.niches.map(n => `<th scope="col">${esc(n.name)}</th>`).join('');
+  const rows = state.phrases.map(p => `<tr><th scope="row" class="phrase">“${esc(p.text)}”</th>${state.niches.map(n => {
+    const key = cellKey(n, p);
+    const cid = n.id + '-' + p.id;
+    const on = done.has(key);
+    return `<td data-label="${esc(n.name)}" class="${on ? 'done' : ''}" id="cell-${cid}">
+      <div class="cell">
+        <a class="go" id="g-${cid}" href="${esc(googleUrl(p.text, n.name, w))}" target="_blank" rel="noopener" data-search="${esc(key)}" aria-label="Google: ${esc(p.text)}, ${esc(n.name)}">Google ${ICON_EXT}</a>
+        <a class="go-alt" id="r-${cid}" href="${esc(redditUrl(p.text, n.name, w))}" target="_blank" rel="noopener" data-search="${esc(key)}" aria-label="Reddit search: ${esc(p.text)}, ${esc(n.name)}">Reddit search</a>
+        <label class="tick" for="t-${cid}"><input type="checkbox" id="t-${cid}" data-tick="${esc(key)}" ${on ? 'checked' : ''}> Searched today</label>
+      </div>
+    </td>`;
+  }).join('')}</tr>`).join('');
+  return `<table class="sweep-table"><thead><tr><th scope="col">Phrase</th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+function renderPhrases() {
+  const full = state.phrases.length >= MAX_PHRASES;
+  const isDefault = state.phrases.length === DEFAULT_PHRASES.length && state.phrases.every((p, i) => p.text === DEFAULT_PHRASES[i]);
+  return `<h3 id="h-phrases">Phrase library</h3>
+  <p class="quiet">The words people use when they want something that doesn't exist yet. Edit them to match how your niches talk.</p>
+  <ul class="phrase-list">${state.phrases.map(p => `<li>
+    <label class="sr" for="phrase-${p.id}">Phrase</label>
+    <input id="phrase-${p.id}" data-phrase="${p.id}" value="${esc(p.text)}" maxlength="80" autocomplete="off">
+    <button type="button" class="btn icon" id="phrase-x-${p.id}" data-act="remove-phrase" data-id="${p.id}" aria-label="Remove phrase ${esc(p.text)}">${ICON_X}</button>
+  </li>`).join('')}</ul>
+  <form id="phrase-form" autocomplete="off">
+    <label for="phrase-new">Add a phrase</label>
+    <div class="inline">
+      <input id="phrase-new" maxlength="80" placeholder="For example, how do you all keep track of" value="${esc(ui.phraseDraft)}" ${full ? 'disabled' : ''}>
+      <button type="submit" class="btn" id="phrase-add" ${full ? 'disabled' : ''}>Add</button>
+    </div>
+    ${full ? '<p class="hint">Twelve phrases at most.</p>' : ''}
+  </form>
+  ${isDefault ? '' : '<div class="actions"><button type="button" class="btn quiet" id="phrase-reset" data-act="reset-phrases">Reset to the six defaults</button></div>'}`;
+}
+function refreshSweep() {
+  if (ui.view !== 'sweep') return;
+  swap('niche-chips', renderChips());
+  swap('sweep-grid', renderSweepGrid());
+  swap('sweep-figures', renderSweepFigures());
+  const w = WINDOWS.find(x => x.id === state.window) || WINDOWS[1];
+  const note = $('#grid-note');
+  if (note) note.textContent = gridNote(w);
+}
+
+/* ---------- Rendering: Finds ---------- */
+
+function freshFindDraft(keep) {
+  const names = nicheNames();
+  return {
+    quote: '', link: '', notes: '', username: '', problemId: '', nicheNew: '',
+    niche: keep && keep.niche ? keep.niche : (names[0] || '__new'),
+    signal: keep && keep.signal ? keep.signal : 'ask',
+    date: today(),
+  };
+}
+function renderFinds() {
+  return `
+  <div class="view-head">
+    <h2>Finds</h2>
+    <p class="lede">Every post where someone describes a problem in their own words. Their exact words are worth more than your summary.</p>
+  </div>
+  <div class="finds-layout">
+    <section class="panel" id="find-form-panel" aria-labelledby="find-form-title">${renderFindForm()}</section>
+    <section class="panel finds-list-panel" aria-labelledby="h-finds">
+      <h3 id="h-finds" class="sr">Saved finds</h3>
+      <div id="finds-tools">${renderFindTools()}</div>
+      <div id="finds-list">${renderFindsList()}</div>
+    </section>
+  </div>`;
+}
+function problemOptions(selected, exclude) {
+  return rankedProblems()
+    .filter(p => p.id !== exclude)
+    .map(p => `<option value="${p.id}" ${p.id === selected ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+}
+function renderFindForm() {
+  if (!ui.findDraft) ui.findDraft = freshFindDraft();
+  const d = ui.findDraft;
+  const editing = !!ui.editFind;
+  const names = nicheNames();
+  if (d.niche !== '__new' && !names.some(n => n === d.niche)) d.niche = names[0] || '__new';
+  const isNew = d.niche === '__new';
+  return `<form id="find-form" novalidate autocomplete="off">
+    <h3 id="find-form-title">${editing ? 'Edit find' : 'Capture a find'}</h3>
+    <div class="field">
+      <label for="find-quote">Their words <span class="req">(required)</span></label>
+      <textarea id="find-quote" rows="4" maxlength="2000" placeholder="Paste what they wrote, word for word">${esc(d.quote)}</textarea>
+    </div>
+    <div class="field">
+      <label for="find-link">Thread link <span class="quiet">(optional)</span></label>
+      <input id="find-link" type="url" inputmode="url" placeholder="https://…" value="${esc(d.link)}">
+    </div>
+    <div class="field-2">
+      <div class="field">
+        <label for="find-niche">Niche</label>
+        <select id="find-niche">${names.map(n => `<option value="${esc(n)}" ${n === d.niche ? 'selected' : ''}>${esc(n)}</option>`).join('')}<option value="__new" ${isNew ? 'selected' : ''}>New niche…</option></select>
+      </div>
+      <div class="field" id="find-niche-new-wrap" ${isNew ? '' : 'hidden'}>
+        <label for="find-niche-new">New niche</label>
+        <input id="find-niche-new" maxlength="60" value="${esc(d.nicheNew)}">
+      </div>
+    </div>
+    <div class="field">
+      <label for="find-signal">Signal</label>
+      <select id="find-signal">${SIGNALS.map(s => `<option value="${s.id}" ${s.id === d.signal ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select>
+    </div>
+    <div class="field-2">
+      <div class="field">
+        <label for="find-user">Their username <span class="quiet">(optional)</span></label>
+        <input id="find-user" maxlength="60" placeholder="u/…" value="${esc(d.username)}">
+      </div>
+      <div class="field">
+        <label for="find-date">Date found</label>
+        <input id="find-date" type="date" value="${esc(d.date)}">
+      </div>
+    </div>
+    <div class="field">
+      <label for="find-problem">Problem</label>
+      <select id="find-problem"><option value="">Not in a problem yet</option>${problemOptions(d.problemId)}</select>
+    </div>
+    <div class="field">
+      <label for="find-notes">Notes <span class="quiet">(optional)</span></label>
+      <textarea id="find-notes" rows="2" maxlength="1000">${esc(d.notes)}</textarea>
+    </div>
+    <p class="error" id="find-error" role="alert"></p>
+    <div class="actions">
+      <button type="submit" class="btn primary" id="find-save">${editing ? 'Save changes' : 'Save find'}</button>
+      ${editing ? '<button type="button" class="btn" id="find-cancel" data-act="cancel-edit-find">Cancel</button>' : ''}
+    </div>
+  </form>`;
+}
+function renderFindTools() {
+  const f = ui.filters;
+  const names = nicheNames();
+  return `<div class="tools-row">
+    <div class="field grow"><label for="f-q">Search finds</label><input id="f-q" type="search" placeholder="Words, usernames or notes" value="${esc(f.q)}"></div>
+    <div class="field"><label for="f-niche">Niche</label><select id="f-niche"><option value="">All niches</option>${names.map(n => `<option value="${esc(n)}" ${n === f.niche ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+    <div class="field"><label for="f-signal">Signal</label><select id="f-signal"><option value="">All signals</option>${SIGNALS.map(s => `<option value="${s.id}" ${s.id === f.signal ? 'selected' : ''}>${esc(s.label)}</option>`).join('')}</select></div>
+    <div class="field"><label for="f-problem">Problem</label><select id="f-problem"><option value="">All finds</option><option value="__none" ${f.problem === '__none' ? 'selected' : ''}>Not in a problem</option>${problemOptions(f.problem)}</select></div>
+  </div>`;
+}
+function filteredFinds() {
+  const { q, niche, signal, problem } = ui.filters;
+  const qq = q.trim().toLowerCase();
+  return state.finds
+    .map((f, i) => ({ f, i }))
+    .filter(({ f }) => (!niche || sameText(f.niche, niche))
+      && (!signal || f.signal === signal)
+      && (!problem || (problem === '__none' ? !f.problemId : f.problemId === problem))
+      && (!qq || [f.quote, f.notes, f.username, f.niche].join(' ').toLowerCase().includes(qq)))
+    .sort((a, b) => b.f.date.localeCompare(a.f.date) || a.i - b.i)
+    .map(x => x.f);
+}
+function renderFindsList() {
+  const total = state.finds.length;
+  const list = filteredFinds();
+  const head = `<div class="list-head">
+    <p id="finds-count" class="quiet">${list.length === total ? `${total} ${plural(total, 'find')}` : `${list.length} of ${total} finds`}</p>
+    <button type="button" class="btn" id="copy-csv" data-act="copy-csv" ${total ? '' : 'disabled'}>Copy all finds as CSV</button>
+  </div>`;
+  if (!total) return head + '<p class="empty">No finds yet. Run a sweep, then paste the first post where someone describes a problem in their own words.</p>';
+  if (!list.length) return head + '<p class="empty">No finds match these filters. <button type="button" class="btn quiet" id="clear-filters" data-act="clear-filters">Clear filters</button></p>';
+  return head + `<ul class="find-list">${list.map(findRow).join('')}</ul>`;
+}
+function findRow(f) {
+  const meta = [f.username, f.niche, signalLabel(f.signal), fmtDate(f.date)].filter(Boolean).map(esc).join(' · ');
+  return `<li class="find-row ${ui.editFind === f.id ? 'editing' : ''}" id="find-${f.id}">
+    <div class="find-main">
+      <blockquote class="quote">“${esc(f.quote)}”</blockquote>
+      <p class="meta">${meta}${isHttps(f.link) ? ` · <a href="${esc(f.link)}" target="_blank" rel="noopener">Open thread</a>` : ''}</p>
+      ${f.notes ? `<p class="notes">${esc(f.notes)}</p>` : ''}
+    </div>
+    <div class="find-side">
+      <label for="fp-${f.id}">Problem</label>
+      <select id="fp-${f.id}" data-assign="${f.id}"><option value="">Not in a problem yet</option>${problemOptions(f.problemId)}</select>
+      <div class="row-actions">
+        <button type="button" class="btn" id="fe-${f.id}" data-act="edit-find" data-id="${f.id}">Edit</button>
+        <button type="button" class="btn" id="fd-${f.id}" data-act="delete-find" data-id="${f.id}">Delete</button>
+      </div>
+    </div>
+  </li>`;
+}
+function refreshFindsList() {
+  if (ui.view !== 'finds') return;
+  swap('finds-list', renderFindsList());
+}
+
+/* ---------- Rendering: Patterns ---------- */
+
+function renderPatterns() {
+  const ranked = rankedProblems();
+  return `
+  <div class="view-head">
+    <h2>Patterns</h2>
+    <p class="lede">A problem is a group of finds. The more separate threads describe the same problem, the more likely it is real and worth asking about.</p>
+  </div>
+  <div class="patterns-top">
+    <section class="panel" aria-labelledby="h-np">${renderNewProblem()}</section>
+    <section class="panel" aria-labelledby="h-group" id="group-controls">${renderGroupControls()}</section>
+  </div>
+  <div id="proposals">${renderProposals()}</div>
+  <div class="patterns-main">
+    <section class="panel" aria-labelledby="h-tray" data-drop="none" id="tray">${renderTray()}</section>
+    <div id="problem-list">
+      ${ranked.length ? ranked.map(problemCard).join('') : '<section class="panel"><p class="empty">No problems yet. Add one above, or capture a few finds and press Suggest groups.</p></section>'}
+      ${ranked.length ? `<details class="how panel"><summary>How this is worked out</summary><p>Threads counts the finds in a problem, with finds that link to the same thread counted once. Problems are ranked by threads, then by finds. The signal mix shows how many finds in the problem have each signal type.</p></details>` : ''}
+    </div>
+  </div>`;
+}
+function renderNewProblem() {
+  return `<form id="np-form" autocomplete="off">
+    <h3 id="h-np">New problem</h3>
+    <div class="field"><label for="np-name">Short name</label><input id="np-name" maxlength="120" placeholder="For example, chasing unpaid invoices" value="${esc(ui.newProblem.name)}"></div>
+    <div class="field"><label for="np-desc">One-line description</label><input id="np-desc" maxlength="240" placeholder="Who has it and what it costs them" value="${esc(ui.newProblem.desc)}"></div>
+    <p class="error" id="np-error" role="alert"></p>
+    <button type="submit" class="btn" id="np-add">Add problem</button>
+  </form>`;
+}
+function renderGroupControls() {
+  const n = state.finds.filter(f => !f.problemId).length;
+  return `<h3 id="h-group">Group unassigned finds</h3>
+  <p class="quiet" id="unassigned-count">${n ? `${n} ${plural(n, 'find')} not in a problem yet.` : 'Every find is in a problem.'}</p>
+  <div class="field">
+    <label for="closeness">How many words must match</label>
+    <select id="closeness">${CLOSENESS.map(c => `<option value="${c.id}" ${c.id === ui.closeness ? 'selected' : ''}>${c.label}</option>`).join('')}</select>
+  </div>
+  <div class="actions">
+    <button type="button" class="btn primary" id="suggest" data-act="suggest">Suggest groups</button>
+    <button type="button" class="btn" id="ask-claude-group" data-act="ask-claude-group" data-ai ${aiReady ? '' : 'hidden'} ${ui.groupBusy ? 'disabled' : ''}>${ui.groupBusy ? 'Asking Claude…' : 'Ask Claude to group'}</button>
+    ${ui.groupBusy ? '<button type="button" class="btn quiet" id="cancel-group" data-act="cancel-group">Cancel</button>' : ''}
+  </div>
+  <p class="error" id="group-error" role="alert">${esc(ui.groupError)}</p>
+  <details class="how"><summary>How Suggest groups works</summary>
+    <p>It runs in this page and sends nothing. For each quote it lowercases the words, drops common words, your search phrases and your niche names, and trims word endings (claims becomes claim). Two quotes match when their shared words make up at least the chosen share of all their distinct words (Jaccard overlap). A find that matches a quote already in a problem, or the problem's name and description, is suggested for that problem. The rest are grouped greedily, starting with the find that has the most matches. Nothing changes until you accept.</p>
+  </details>`;
+}
+function renderProposals() {
+  if (!ui.proposals.length && !ui.proposalNote) return '';
+  const byClaude = ui.proposalSource === 'claude';
+  return `<section class="panel proposals" aria-labelledby="h-props">
+    <div class="panel-head">
+      <h3 id="h-props">${byClaude ? 'Groups suggested by Claude' : 'Suggested groups'}</h3>
+      ${byClaude ? '<p class="draft-label" id="claude-label">Draft by Claude: check it before you use it.</p>' : '<p class="quiet">Worked out from the words their quotes share. Check each one before you accept it.</p>'}
+    </div>
+    ${ui.proposalNote ? `<p id="proposal-note">${esc(ui.proposalNote)}</p>` : ''}
+    ${ui.proposals.map(proposalHtml).join('')}
+    <div class="actions">
+      ${ui.proposals.length > 1 ? '<button type="button" class="btn" id="accept-all" data-act="accept-all">Accept all</button>' : ''}
+      <button type="button" class="btn quiet" id="dismiss-all" data-act="dismiss-all">${ui.proposals.length ? 'Dismiss all' : 'Close'}</button>
+    </div>
+  </section>`;
+}
+function proposalHtml(g) {
+  const finds = g.findIds.map(findById).filter(Boolean);
+  const target = g.kind === 'existing' ? problemById(g.problemId) : null;
+  const head = target
+    ? `<p class="prop-title">Add ${finds.length} ${plural(finds.length, 'find')} to “${esc(target.name)}”</p>`
+    : `<div class="field"><label for="prop-name-${g.id}">Name for a new problem</label><input id="prop-name-${g.id}" data-prop-name="${g.id}" value="${esc(g.name)}" maxlength="120"></div>
+       ${g.desc ? `<p class="quiet">${esc(g.desc)}</p>` : ''}`;
+  return `<div class="proposal" id="prop-${g.id}">
+    ${head}
+    <ul class="prop-quotes">${finds.map(f => `<li>“${esc(f.quote)}” <span class="quiet">${esc(f.niche)}</span></li>`).join('')}</ul>
+    <div class="actions">
+      <button type="button" class="btn primary" id="prop-accept-${g.id}" data-act="accept-proposal" data-id="${g.id}">Accept</button>
+      <button type="button" class="btn" id="prop-dismiss-${g.id}" data-act="dismiss-proposal" data-id="${g.id}">Dismiss</button>
+    </div>
+  </div>`;
+}
+function renderTray() {
+  const fs = state.finds.filter(f => !f.problemId);
+  return `<h3 id="h-tray">Not in a problem <span class="quiet">${fs.length}</span></h3>
+  <p class="quiet">Drag a find onto a problem, or choose one from its list.</p>
+  ${fs.length ? `<ul class="tray-list">${fs.map(f => `<li class="tray-item" draggable="true" data-drag-find="${f.id}" id="tray-${f.id}">
+      <blockquote>“${esc(f.quote)}”</blockquote>
+      <p class="meta">${[f.username, f.niche, signalLabel(f.signal)].filter(Boolean).map(esc).join(' · ')}</p>
+      <label class="sr" for="tm-${f.id}">Move to a problem</label>
+      <select id="tm-${f.id}" data-move="${f.id}"><option value="">Move to a problem…</option>${problemOptions('')}</select>
+    </li>`).join('')}</ul>` : '<p class="empty">Nothing waiting. New finds land here until you group them.</p>'}`;
+}
+function problemCard(p) {
+  const fs = findsOf(p.id);
+  const count = threadCount(p.id);
+  const hot = count >= 5;
+  const niches = [...new Set(fs.map(f => f.niche).filter(Boolean))];
+  const g = gateInfo(p.id);
+  const expanded = ui.expanded.has(p.id);
+  const shown = expanded ? fs : fs.slice(0, 3);
+  const mix = SIGNALS.map((s, i) => ({ s, i, n: fs.filter(f => f.signal === s.id).length })).filter(m => m.n);
+  const title = ui.editProblem === p.id
+    ? `<form class="ep-form" id="ep-form-${p.id}" data-problem="${p.id}" autocomplete="off">
+        <div class="field"><label for="ep-name-${p.id}">Short name</label><input id="ep-name-${p.id}" value="${esc(p.name)}" maxlength="120"></div>
+        <div class="field"><label for="ep-desc-${p.id}">One-line description</label><input id="ep-desc-${p.id}" value="${esc(p.desc)}" maxlength="240"></div>
+        <p class="error" id="ep-error-${p.id}" role="alert"></p>
+        <div class="actions"><button type="submit" class="btn primary" id="ep-save-${p.id}">Save</button><button type="button" class="btn" id="ep-cancel-${p.id}" data-act="cancel-edit-problem">Cancel</button></div>
+      </form>`
+    : `<h3 id="pt-${p.id}">${esc(p.name)}</h3>${p.desc ? `<p>${esc(p.desc)}</p>` : ''}`;
+  const gateText = g.ready
+    ? 'Ready to build'
+    : (g.people.length ? `Not yet: ${g.people.length} ${plural(g.people.length, 'person', 'people')} on the list, no priced yes` : 'Not yet: no one asked');
+  return `<article class="panel problem ${hot ? 'hot' : ''}" id="problem-${p.id}" data-drop="${p.id}" aria-label="${esc(p.name)}">
+    <div class="problem-head">
+      <p class="count"><span class="num" id="count-${p.id}">${count}</span><span class="unit">${plural(count, 'thread')}</span></p>
+      <div class="ptitle">${title}</div>
+    </div>
+    ${hot ? '<p class="marker">Seen in 5+ threads</p>' : ''}
+    <dl class="facts">
+      <div><dt>Niches</dt><dd>${niches.length ? niches.map(esc).join(', ') : 'None yet'}</dd></div>
+      <div><dt>Build gate</dt><dd class="${g.ready ? 'ready' : ''}" id="gate-mini-${p.id}">${esc(gateText)}</dd></div>
+    </dl>
+    ${mix.length ? `<div class="mix-wrap">
+      <p class="mix-title">Signal mix</p>
+      <div class="mix" aria-hidden="true">${mix.map(m => `<span class="seg s${m.i}" style="width:${((m.n / fs.length) * 100).toFixed(2)}%"></span>`).join('')}</div>
+      <ul class="mix-legend">${mix.map(m => `<li><span class="key s${m.i}" aria-hidden="true"></span>${esc(m.s.label)} <span class="quiet">${m.n}</span></li>`).join('')}</ul>
+    </div>` : ''}
+    ${fs.length ? `<ul class="quotes">${shown.map(f => quoteItem(f, p)).join('')}</ul>` : '<p class="drop-hint">Drag finds here, or use Move to a problem on a find.</p>'}
+    ${fs.length > 3 ? `<button type="button" class="btn quiet" id="tq-${p.id}" data-act="toggle-quotes" data-id="${p.id}" aria-expanded="${expanded}">${expanded ? 'Show fewer quotes' : `Show all ${fs.length} quotes`}</button>` : ''}
+    <div class="actions card-actions">
+      <button type="button" class="btn" id="po-${p.id}" data-act="outreach-for" data-id="${p.id}">Ask what they'd pay</button>
+      <button type="button" class="btn" id="pe-${p.id}" data-act="edit-problem" data-id="${p.id}">Edit</button>
+      <button type="button" class="btn" id="pd-${p.id}" data-act="delete-problem" data-id="${p.id}">Delete</button>
+    </div>
+  </article>`;
+}
+function quoteItem(f, p) {
+  return `<li class="q" draggable="true" data-drag-find="${f.id}" id="q-${f.id}">
+    <div>
+      <blockquote>“${esc(f.quote)}”</blockquote>
+      <p class="meta">${[f.username, f.niche, signalLabel(f.signal)].filter(Boolean).map(esc).join(' · ')}${isHttps(f.link) ? ` · <a href="${esc(f.link)}" target="_blank" rel="noopener">Open thread</a>` : ''}</p>
+    </div>
+    <div>
+      <label class="sr" for="mv-${f.id}">Move this find</label>
+      <select id="mv-${f.id}" data-move="${f.id}"><option value="${p.id}" selected>Move to…</option>${problemOptions('', p.id)}<option value="">Not in a problem</option></select>
+    </div>
+  </li>`;
+}
+
+/* ---------- Rendering: Outreach ---------- */
+
+function outreachHead() {
+  return `<div class="view-head">
+    <h2>Outreach</h2>
+    <p class="lede">Ask the people who posted what they'd pay. Build only after someone says yes.</p>
+  </div>`;
+}
+function currentOutProblem() {
+  const ranked = rankedProblems();
+  return problemById(state.outProblem) || ranked[0] || null;
+}
+function renderOutreach() {
+  const ranked = rankedProblems();
+  const p = currentOutProblem();
+  if (!p) {
+    return outreachHead() + '<section class="panel"><p class="empty">Group your finds into problems on <a href="#patterns">Patterns</a> first. Then come back here to ask the people who posted what they would pay.</p></section>';
+  }
+  state.outProblem = p.id;
+  return `${outreachHead()}
+  <div class="out-top">
+    <section class="panel" aria-labelledby="h-pick">
+      <h3 id="h-pick">Problem</h3>
+      <div class="field">
+        <label for="out-problem" class="sr">Problem</label>
+        <select id="out-problem">${ranked.map(x => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)} (${threadCount(x.id)} ${plural(threadCount(x.id), 'thread')})</option>`).join('')}</select>
+      </div>
+      ${p.desc ? `<p class="quiet">${esc(p.desc)}</p>` : ''}
+      <p class="quiet">${findsOf(p.id).length} ${plural(findsOf(p.id).length, 'find')} in this problem.</p>
+    </section>
+    <section class="panel" aria-labelledby="h-gate">
+      <h3 id="h-gate">Build gate</h3>
+      <div id="out-gate">${renderGate(p)}</div>
+      <details class="how"><summary>How this is worked out</summary>
+        <p>Ready to build when at least one person on the list is marked Said yes and has something written under What they'd pay. Messaged counts everyone not marked Not contacted. Replied counts Replied, Said yes and Said no. Prices are what people told you, not a forecast.</p>
+      </details>
+    </section>
+  </div>
+  <section class="panel" aria-labelledby="h-people">
+    <div class="panel-head">
+      <h3 id="h-people">People to ask</h3>
+      <p class="quiet">Up to 10 people who posted about this problem. Ask what they use today and what it would be worth to them.</p>
+    </div>
+    <div id="out-people">${renderPeople(p)}</div>
+  </section>
+  <section class="panel" aria-labelledby="h-msg" id="out-message-panel">${renderMessagePanel(p)}</section>`;
+}
+function renderGate(p) {
+  const g = gateInfo(p.id);
+  const sent = g.people.filter(x => x.status !== 'none').length;
+  const replied = g.people.filter(x => ['replied', 'yes', 'no'].includes(x.status)).length;
+  const unpriced = g.yes.filter(x => !x.price.trim()).map(x => x.username || 'Someone');
+  const body = g.ready
+    ? `<p class="gate-title" id="gate-title">Ready to build</p>
+       <p>${g.priced.length === 1 ? 'One person' : `${g.priced.length} people`} said yes and named a price. Build the smallest version that does what they asked for, and show it to them first.</p>
+       <ul class="prices" id="gate-prices">${g.priced.map(x => `<li><span class="price">${esc(x.price)}</span><span class="quiet">${esc(x.username || 'Unnamed person')}</span></li>`).join('')}</ul>`
+    : `<p class="gate-title" id="gate-title">Not yet: build only after someone says yes</p>
+       <p>${unpriced.length ? `${esc(unpriced.join(', '))} said yes. Write down what they'd pay to open the gate.` : 'Ask up to 10 people who posted about it. The gate opens when someone says yes and names a price.'}</p>`;
+  return `<div class="gate ${g.ready ? 'ready' : ''}">${body}</div>
+  <dl class="figs">
+    <div><dt>People</dt><dd id="fig-people">${g.people.length} <span>of ${MAX_PEOPLE}</span></dd></div>
+    <div><dt>Messaged</dt><dd id="fig-sent">${sent}</dd></div>
+    <div><dt>Replied</dt><dd id="fig-replied">${replied}</dd></div>
+    <div><dt>Said yes</dt><dd id="fig-yes">${g.yes.length}</dd></div>
+  </dl>`;
+}
+function suggestedPeople(pid) {
+  const list = state.outreach[pid] || [];
+  const have = new Set(list.map(x => x.username.trim().toLowerCase()).filter(Boolean));
+  const out = [];
+  for (const f of findsOf(pid)) {
+    const u = f.username.trim();
+    if (!u || have.has(u.toLowerCase())) continue;
+    have.add(u.toLowerCase());
+    out.push({ username: u, link: f.link });
+  }
+  return out;
+}
+function linkExtra(link) {
+  const s = String(link || '').trim();
+  if (!s) return '';
+  if (isHttps(s)) return `<a href="${esc(s)}" target="_blank" rel="noopener">Open thread</a>`;
+  return '<span class="hint warn">Links must start with https://</span>';
+}
+function renderPeople(p) {
+  const people = state.outreach[p.id] || [];
+  const sugg = suggestedPeople(p.id);
+  const room = MAX_PEOPLE - people.length;
+  const rows = people.map(x => `<tr id="person-${x.id}" class="${x.id === ui.outPerson ? 'current' : ''}">
+    <td data-label="Username"><label class="sr" for="op-user-${x.id}">Username</label><input id="op-user-${x.id}" data-pf="username" data-id="${x.id}" value="${esc(x.username)}" placeholder="u/…" maxlength="60"></td>
+    <td data-label="Thread link"><label class="sr" for="op-link-${x.id}">Thread link</label><input id="op-link-${x.id}" data-pf="link" data-id="${x.id}" type="url" inputmode="url" value="${esc(x.link)}" placeholder="https://…" maxlength="600"><span class="link-extra" id="op-link-extra-${x.id}">${linkExtra(x.link)}</span></td>
+    <td data-label="Status"><label class="sr" for="op-status-${x.id}">Status</label><select id="op-status-${x.id}" data-pf="status" data-id="${x.id}">${STATUSES.map(st => `<option value="${st.id}" ${st.id === x.status ? 'selected' : ''}>${st.label}</option>`).join('')}</select></td>
+    <td data-label="What they'd pay"><label class="sr" for="op-price-${x.id}">What they'd pay</label><input id="op-price-${x.id}" data-pf="price" data-id="${x.id}" value="${esc(x.price)}" placeholder="For example, $30/mo" maxlength="60"></td>
+    <td data-label="Notes"><label class="sr" for="op-notes-${x.id}">Notes</label><input id="op-notes-${x.id}" data-pf="notes" data-id="${x.id}" value="${esc(x.notes)}" maxlength="1000"></td>
+    <td class="acts"><button type="button" class="btn" id="op-msg-${x.id}" data-act="select-person" data-id="${x.id}">Message</button><button type="button" class="btn icon" id="op-x-${x.id}" data-act="remove-person" data-id="${x.id}" aria-label="Remove ${esc(x.username || 'this person')}">${ICON_X}</button></td>
+  </tr>`).join('');
+  return `<div class="people-wrap">
+    ${people.length ? `<table class="people"><thead><tr><th scope="col">Username</th><th scope="col">Thread link</th><th scope="col">Status</th><th scope="col">What they'd pay</th><th scope="col">Notes</th><th scope="col"><span class="sr">Actions</span></th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="empty">No one on the list yet.</p>'}
+  </div>
+  <div class="actions">
+    ${sugg.length && room > 0 ? `<button type="button" class="btn" id="add-from-finds" data-act="add-from-finds">Add ${Math.min(sugg.length, room)} ${plural(Math.min(sugg.length, room), 'person', 'people')} from this problem's finds</button>` : ''}
+    <button type="button" class="btn" id="add-person" data-act="add-person" ${room > 0 ? '' : 'disabled'}>Add person</button>
+  </div>
+  ${room > 0 ? '' : '<p class="hint">Ten people is enough to learn whether anyone will pay.</p>'}`;
+}
+function renderMessagePanel(p) {
+  const people = state.outreach[p.id] || [];
+  const tplField = `<div class="field">
+      <label for="out-template">Message template</label>
+      <textarea id="out-template" rows="5" maxlength="2000">${esc(state.template)}</textarea>
+      <p class="hint">{username} and {problem} are filled in for each person. Keep it short and honest: you're asking, not selling.</p>
+    </div>`;
+  if (!people.length) {
+    return `<h3 id="h-msg">Message</h3>
+    <p class="notice">This page doesn't send anything. You copy each message and send it yourself, on the site where they posted.</p>
+    <p class="empty">Add a person above to write their message.</p>${tplField}`;
+  }
+  let person = people.find(x => x.id === ui.outPerson);
+  if (!person) { person = people[0]; ui.outPerson = person.id; }
+  const cd = ui.claudeDraft && ui.claudeDraft.personId === person.id ? ui.claudeDraft : null;
+  return `<h3 id="h-msg">Message</h3>
+  <p class="notice">This page doesn't send anything. Copy the message and send it yourself, on the site where they posted.</p>
+  <div class="msg-grid">
+    <div>
+      <div class="field">
+        <label for="out-person">Message for</label>
+        <select id="out-person">${people.map(x => `<option value="${x.id}" ${x.id === person.id ? 'selected' : ''}>${esc(x.username || 'Unnamed person')} (${esc(statusLabel(x.status))})</option>`).join('')}</select>
+      </div>
+      <div class="field">
+        <label for="out-message">Message</label>
+        <textarea id="out-message" rows="7" maxlength="3000">${esc(messageFor(person, p))}</textarea>
+        <p class="hint" id="out-message-hint">${person.draft ? 'Edited for this person.' : 'Filled in from the template.'}</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="copy-message" data-act="copy-message">Copy message</button>
+        <button type="button" class="btn" id="reset-message" data-act="reset-message" ${person.draft ? '' : 'hidden'}>Use the template again</button>
+        <button type="button" class="btn" id="personalise" data-act="personalise" data-ai ${aiReady ? '' : 'hidden'} ${ui.draftBusy ? 'disabled' : ''}>${ui.draftBusy ? 'Asking Claude…' : 'Personalise with Claude'}</button>
+        ${ui.draftBusy ? '<button type="button" class="btn quiet" id="cancel-personalise" data-act="cancel-personalise">Cancel</button>' : ''}
+      </div>
+      <p class="error" id="draft-error" role="alert">${esc(ui.draftError)}</p>
+      ${cd ? `<div class="claude-draft" id="claude-draft">
+        <p class="draft-label">Draft by Claude: check it before you use it.</p>
+        <label for="claude-draft-text" class="sr">Claude's draft</label>
+        <textarea id="claude-draft-text" rows="6" maxlength="3000">${esc(cd.text)}</textarea>
+        <div class="actions">
+          <button type="button" class="btn primary" id="use-draft" data-act="use-draft">Use this draft</button>
+          <button type="button" class="btn" id="discard-draft" data-act="discard-draft">Discard</button>
+        </div>
+      </div>` : ''}
+    </div>
+    <div>${tplField}</div>
+  </div>`;
+}
+function refreshOutreachParts(opts = {}) {
+  if (ui.view !== 'outreach') return;
+  const p = currentOutProblem();
+  if (!p) return;
+  swap('out-gate', renderGate(p));
+  if (opts.people) swap('out-people', renderPeople(p));
+  if (opts.message) swap('out-message-panel', renderMessagePanel(p));
+}
+
+/* ---------- Toast and dialogs ---------- */
+
+let toastTimer = null;
+let toastOpts = {};
+function toast(msg, opts = {}) {
+  const el = $('#toast');
+  toastOpts = opts;
+  el.innerHTML = `<p id="toast-msg">${esc(msg)}</p>
+    ${opts.undo ? '<button type="button" class="btn" id="toast-undo">Undo</button>' : ''}
+    ${opts.action ? `<button type="button" class="btn" id="toast-action">${esc(opts.action.label)}</button>` : ''}
+    <button type="button" class="btn icon" id="toast-close" aria-label="Close message">${ICON_X}</button>`;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, opts.undo || opts.action ? 9000 : 4000);
+}
+function hideToast() {
+  clearTimeout(toastTimer);
+  const el = $('#toast');
+  el.hidden = true;
+  el.innerHTML = '';
+  toastOpts = {};
+}
+
+let dialogReturn = null;
+let dialogButtons = [];
+function openDialog(title, bodyHtml, buttons) {
+  const root = $('#dialog-root');
+  if (root.hidden) dialogReturn = document.activeElement;
+  dialogButtons = buttons;
+  root.innerHTML = `<div class="overlay" id="overlay"><div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <h2 id="dialog-title">${esc(title)}</h2>
+    <div class="dialog-body">${bodyHtml}</div>
+    <div class="actions">${buttons.map(b => `<button type="button" class="btn ${b.primary ? 'primary' : ''}" id="${b.id}">${esc(b.label)}</button>`).join('')}</div>
+  </div></div>`;
+  root.hidden = false;
+  const first = root.querySelector('textarea, input, select') || root.querySelector('.dialog .btn');
+  if (first) first.focus();
+}
+function closeDialog() {
+  const root = $('#dialog-root');
+  if (root.hidden) return;
+  root.innerHTML = '';
+  root.hidden = true;
+  dialogButtons = [];
+  if (dialogReturn && document.contains(dialogReturn)) { try { dialogReturn.focus(); } catch {} }
+  dialogReturn = null;
+}
+function openCopyFallback(text, what) {
+  openDialog(`Copy ${what.toLowerCase()}`, `<p>Your browser blocked the Copy button. The text is selected below: copy it with your keyboard or the right-click menu.</p>
+    <label for="copy-fallback" class="sr">Text to copy</label>
+    <textarea id="copy-fallback" rows="10" readonly spellcheck="false">${esc(text)}</textarea>`,
+  [{ id: 'copy-fallback-close', label: 'Done', primary: true, fn: closeDialog }]);
+  const ta = $('#copy-fallback');
+  if (ta) { ta.focus(); ta.select(); }
+}
+async function copyText(text, what, opts = {}) {
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('No clipboard');
+    await navigator.clipboard.writeText(text);
+    toast(`${what} copied.`, opts);
+  } catch {
+    openCopyFallback(text, what);
+  }
+}
+function openPaste() {
+  openDialog('Paste data', `<p>Paste data you copied from Problem Radar with Copy data. It replaces everything on this page, so copy your current data first if you might want it back.</p>
+    <div class="field"><label for="paste-text">Data</label><textarea id="paste-text" rows="10" spellcheck="false"></textarea></div>
+    <p class="error" id="paste-error" role="alert"></p>`,
+  [
+    { id: 'paste-check', label: 'Check data', primary: true, fn: checkPaste },
+    { id: 'paste-cancel', label: 'Cancel', fn: closeDialog },
+  ]);
+}
+function checkPaste() {
+  const err = $('#paste-error');
+  const text = ($('#paste-text').value || '').trim();
+  let data;
+  try { data = JSON.parse(text); } catch {
+    err.textContent = "That isn't data from Copy data. Copy it again and paste all of it.";
+    return;
+  }
+  if (data && typeof data === 'object' && data.state && typeof data.state === 'object') data = data.state;
+  if (!data || typeof data !== 'object' || Array.isArray(data) || !(Array.isArray(data.finds) || Array.isArray(data.niches) || Array.isArray(data.problems))) {
+    err.textContent = "That doesn't look like Problem Radar data. It needs niches, finds or problems.";
+    return;
+  }
+  const next = migrate(data);
+  openDialog('Replace your data?', `<p>This replaces everything on this page with the pasted data: ${next.niches.length} ${plural(next.niches.length, 'niche')}, ${next.finds.length} ${plural(next.finds.length, 'find')} and ${next.problems.length} ${plural(next.problems.length, 'problem')}. You can't undo this.</p>`,
+  [
+    { id: 'paste-confirm', label: 'Replace my data', primary: true, fn: () => {
+      state = next;
+      resetUi();
+      commit();
+      closeDialog();
+      render();
+      toast('Data replaced.');
+    } },
+    { id: 'paste-back', label: 'Cancel', fn: closeDialog },
+  ]);
+}
+function resetUi() {
+  ui.editNiche = null;
+  ui.editFind = null;
+  ui.findDraft = freshFindDraft();
+  ui.filters = { q: '', niche: '', signal: '', problem: '' };
+  ui.editProblem = null;
+  ui.proposals = [];
+  ui.proposalNote = '';
+  ui.groupError = '';
+  ui.outPerson = '';
+  ui.claudeDraft = null;
+  ui.draftError = '';
+}
+
+/* ---------- Actions: Sweep ---------- */
+
+function addNiche() {
+  const input = $('#niche-new');
+  const name = (input ? input.value : '').trim().replace(/\s+/g, ' ');
+  if (!name) { input && input.focus(); return; }
+  if (state.niches.length >= MAX_NICHES) { toast('Five niches at most.'); return; }
+  if (state.niches.some(n => sameText(n.name, name))) { toast('That niche is already on the list.'); return; }
+  state.niches.push({ id: uid('n'), name: name.slice(0, 60), sample: false });
+  ui.nicheDraft = '';
+  commit();
+  refreshSweep();
+  const next = $('#niche-new');
+  if (next && !next.disabled) next.focus();
+}
+function commitNiche(input, keepFocus) {
+  const id = input.dataset.nicheEdit;
+  if (ui.editNiche !== id) return;
+  ui.editNiche = null;
+  const niche = state.niches.find(n => n.id === id);
+  const name = input.value.trim().replace(/\s+/g, ' ').slice(0, 60);
+  if (niche && name && name !== niche.name) {
+    if (state.niches.some(n => n.id !== id && sameText(n.name, name))) {
+      toast('That niche is already on the list.');
+    } else {
+      const old = niche.name;
+      niche.name = name;
+      state.finds.forEach(f => { if (sameText(f.niche, old)) f.niche = name; });
+      if (ui.findDraft && sameText(ui.findDraft.niche, old)) ui.findDraft.niche = name;
+      commit();
+    }
+  }
+  refreshSweep();
+  if (keepFocus) { const b = document.getElementById('niche-' + id); if (b) b.focus(); }
+}
+function removeNiche(id) {
+  const i = state.niches.findIndex(n => n.id === id);
+  if (i < 0) return;
+  const [removed] = state.niches.splice(i, 1);
+  commit();
+  refreshSweep();
+  toast(`Removed ${removed.name}.`, { undo: () => {
+    if (state.niches.length >= MAX_NICHES) return;
+    state.niches.splice(Math.min(i, state.niches.length), 0, removed);
+    commit();
+    refreshSweep();
+  } });
+}
+function setSearched(key, on) {
+  const t = today();
+  if (state.searched.date !== t) state.searched = { date: t, cells: [] };
+  const set = new Set(state.searched.cells);
+  if (on) set.add(key); else set.delete(key);
+  state.searched.cells = [...set];
+  const days = new Set(state.days);
+  if (state.searched.cells.length) days.add(t); else days.delete(t);
+  state.days = [...days].sort().slice(-400);
+  commit();
+}
+function paintCell(key) {
+  const on = todayCells().includes(key);
+  const [nid, pid] = key.split('|');
+  const td = document.getElementById(`cell-${nid}-${pid}`);
+  if (td) td.classList.toggle('done', on);
+  const box = document.getElementById(`t-${nid}-${pid}`);
+  if (box) box.checked = on;
+  swap('sweep-figures', renderSweepFigures());
+}
+function addPhrase() {
+  const input = $('#phrase-new');
+  const text = (input ? input.value : '').trim().replace(/\s+/g, ' ').slice(0, 80);
+  if (!text) { input && input.focus(); return; }
+  if (state.phrases.length >= MAX_PHRASES) return;
+  if (state.phrases.some(p => sameText(p.text, text))) { toast('That phrase is already in the library.'); return; }
+  state.phrases.push({ id: uid('p'), text });
+  ui.phraseDraft = '';
+  commit();
+  swap('phrase-panel', renderPhrases());
+  swap('sweep-grid', renderSweepGrid());
+  swap('sweep-figures', renderSweepFigures());
+  const next = $('#phrase-new');
+  if (next && !next.disabled) next.focus();
+}
+function removePhrase(id) {
+  const i = state.phrases.findIndex(p => p.id === id);
+  if (i < 0) return;
+  const [removed] = state.phrases.splice(i, 1);
+  commit();
+  refreshPhrases();
+  toast(`Removed “${removed.text}”.`, { undo: () => {
+    state.phrases.splice(Math.min(i, state.phrases.length), 0, removed);
+    commit();
+    refreshPhrases();
+  } });
+}
+function refreshPhrases() {
+  if (ui.view !== 'sweep') return;
+  swap('phrase-panel', renderPhrases());
+  swap('sweep-grid', renderSweepGrid());
+  swap('sweep-figures', renderSweepFigures());
+}
+function resetPhrases() {
+  const before = state.phrases.slice();
+  state.phrases = DEFAULT_PHRASES.map(text => before.find(p => p.text === text) || { id: uid('p'), text });
+  commit();
+  refreshPhrases();
+  toast('Phrases reset to the defaults.', { undo: () => { state.phrases = before; commit(); refreshPhrases(); } });
+}
+
+/* ---------- Actions: Finds ---------- */
+
+function readFindForm() {
+  const v = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  return {
+    quote: v('find-quote'), link: v('find-link'), niche: v('find-niche'), nicheNew: v('find-niche-new'),
+    signal: v('find-signal'), username: v('find-user'), date: v('find-date'), notes: v('find-notes'), problemId: v('find-problem'),
+  };
+}
+function saveFind() {
+  const d = readFindForm();
+  ui.findDraft = Object.assign(ui.findDraft || {}, d);
+  const err = $('#find-error');
+  const fail = (msg, id) => { err.textContent = msg; const el = document.getElementById(id); if (el) el.focus(); };
+  const quote = d.quote.trim();
+  if (!quote) return fail('Add their words: paste what they wrote.', 'find-quote');
+  const link = d.link.trim();
+  if (link && !isHttps(link)) return fail('Thread links must start with https://', 'find-link');
+  const niche = (d.niche === '__new' ? d.nicheNew : d.niche).trim().replace(/\s+/g, ' ').slice(0, 60);
+  if (!niche) return fail('Pick a niche, or type a new one.', d.niche === '__new' ? 'find-niche-new' : 'find-niche');
+  let addedChip = false;
+  if (d.niche === '__new' && !state.niches.some(n => sameText(n.name, niche)) && state.niches.length < MAX_NICHES) {
+    state.niches.push({ id: uid('n'), name: niche, sample: false });
+    addedChip = true;
+  }
+  const record = {
+    link, quote: quote.slice(0, 2000), niche,
+    signal: SIGNALS.some(s => s.id === d.signal) ? d.signal : 'ask',
+    username: d.username.trim().slice(0, 60),
+    date: isYmd(d.date) ? d.date : today(),
+    notes: d.notes.trim().slice(0, 1000),
+    problemId: problemById(d.problemId) ? d.problemId : '',
+  };
+  const editing = ui.editFind && findById(ui.editFind);
+  if (editing) {
+    Object.assign(editing, record);
+  } else {
+    state.finds.unshift(Object.assign({ id: uid('f'), sample: false }, record));
+  }
+  ui.editFind = null;
+  ui.findDraft = freshFindDraft({ niche, signal: record.signal });
+  commit();
+  render();
+  const q = $('#find-quote');
+  if (q) q.focus();
+  toast(editing ? 'Changes saved.' : (addedChip ? `Find saved. ${niche} was added to your niches.` : 'Find saved.'));
+}
+function editFind(id) {
+  const f = findById(id);
+  if (!f) return;
+  ui.editFind = id;
+  ui.findDraft = { quote: f.quote, link: f.link, niche: f.niche || '__new', nicheNew: '', signal: f.signal, username: f.username, date: f.date, notes: f.notes, problemId: f.problemId };
+  if (!nicheNames().some(n => n === f.niche)) { ui.findDraft.niche = '__new'; ui.findDraft.nicheNew = f.niche; }
+  render();
+  const panel = $('#find-form-panel');
+  if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const q = $('#find-quote');
+  if (q) q.focus({ preventScroll: true });
+}
+function cancelEditFind() {
+  ui.editFind = null;
+  ui.findDraft = freshFindDraft(ui.findDraft);
+  render();
+}
+function deleteFind(id) {
+  const i = state.finds.findIndex(f => f.id === id);
+  if (i < 0) return;
+  const [removed] = state.finds.splice(i, 1);
+  if (ui.editFind === id) { ui.editFind = null; ui.findDraft = freshFindDraft(); }
+  commit();
+  render();
+  toast('Find deleted.', { undo: () => {
+    if (removed.problemId && !problemById(removed.problemId)) removed.problemId = '';
+    state.finds.splice(Math.min(i, state.finds.length), 0, removed);
+    commit();
+    render();
+  } });
+}
+function assignFind(id, pid) {
+  const f = findById(id);
+  if (!f) return;
+  f.problemId = pid && problemById(pid) ? pid : '';
+  ui.proposals = ui.proposals.map(g => Object.assign({}, g, { findIds: g.findIds.filter(x => x !== id) })).filter(g => g.findIds.length);
+  commit();
+}
+function csvCell(value) {
+  let s = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function findsCsv() {
+  const head = ['date_found', 'niche', 'signal', 'username', 'their_words', 'thread_link', 'problem', 'notes'];
+  const rows = state.finds.map(f => [f.date, f.niche, signalLabel(f.signal), f.username, f.quote, f.link, (problemById(f.problemId) || {}).name || '', f.notes]);
+  return [head, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
+}
+
+/* ---------- Actions: Patterns ---------- */
+
+function addProblem() {
+  const name = ($('#np-name').value || '').trim().replace(/\s+/g, ' ').slice(0, 120);
+  const desc = ($('#np-desc').value || '').trim().slice(0, 240);
+  if (!name) { $('#np-error').textContent = 'Give the problem a short name.'; $('#np-name').focus(); return; }
+  if (state.problems.some(p => sameText(p.name, name))) { $('#np-error').textContent = 'There is already a problem with that name.'; $('#np-name').focus(); return; }
+  state.problems.push({ id: uid('pr'), name, desc, sample: false });
+  ui.newProblem = { name: '', desc: '' };
+  commit();
+  render();
+  toast(`Added “${name}”. Drag finds onto it, or choose it from a find's list.`);
+}
+function saveProblemEdit(pid) {
+  const p = problemById(pid);
+  if (!p) return;
+  const name = (document.getElementById('ep-name-' + pid).value || '').trim().replace(/\s+/g, ' ').slice(0, 120);
+  const desc = (document.getElementById('ep-desc-' + pid).value || '').trim().slice(0, 240);
+  const err = document.getElementById('ep-error-' + pid);
+  if (!name) { err.textContent = 'Give the problem a short name.'; return; }
+  if (state.problems.some(x => x.id !== pid && sameText(x.name, name))) { err.textContent = 'There is already a problem with that name.'; return; }
+  p.name = name;
+  p.desc = desc;
+  ui.editProblem = null;
+  commit();
+  render();
+  const b = document.getElementById('pe-' + pid);
+  if (b) b.focus();
+}
+function deleteProblem(pid) {
+  const i = state.problems.findIndex(p => p.id === pid);
+  if (i < 0) return;
+  const [removed] = state.problems.splice(i, 1);
+  const assigned = state.finds.filter(f => f.problemId === pid).map(f => f.id);
+  assigned.forEach(id => { findById(id).problemId = ''; });
+  const people = state.outreach[pid];
+  delete state.outreach[pid];
+  const wasOut = state.outProblem === pid;
+  if (wasOut) state.outProblem = '';
+  ui.proposals = ui.proposals.filter(g => g.problemId !== pid);
+  commit();
+  render();
+  toast(`Deleted “${removed.name}”. Its finds are back in Not in a problem.`, { undo: () => {
+    state.problems.splice(Math.min(i, state.problems.length), 0, removed);
+    assigned.forEach(id => { const f = findById(id); if (f && !f.problemId) f.problemId = pid; });
+    if (people) state.outreach[pid] = people;
+    if (wasOut) state.outProblem = pid;
+    commit();
+    render();
+  } });
+}
+function runSuggest() {
+  const c = CLOSENESS.find(x => x.id === ui.closeness) || CLOSENESS[1];
+  const cands = state.finds.filter(f => !f.problemId);
+  ui.groupError = '';
+  ui.proposalSource = 'rule';
+  if (!cands.length) {
+    ui.proposals = [];
+    ui.proposalNote = 'Every find is already in a problem. New finds you capture will show up in Not in a problem.';
+  } else {
+    ui.proposals = suggestGroups(c.t);
+    ui.proposalNote = ui.proposals.length ? '' : `No groups found among ${cands.length} unassigned ${plural(cands.length, 'find')}. Try Loose, capture more finds, or group them by hand.`;
+  }
+  render();
+  const panel = $('#proposals');
+  if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'nearest' });
+}
+async function runClaudeGroup() {
+  if (!claude || ui.groupBusy) return;
+  const cands = state.finds.filter(f => !f.problemId);
+  if (!cands.length) {
+    ui.proposals = [];
+    ui.proposalSource = 'claude';
+    ui.proposalNote = 'Every find is already in a problem. New finds you capture will show up in Not in a problem.';
+    render();
+    return;
+  }
+  const token = ++ui.groupToken;
+  ui.groupBusy = true;
+  ui.groupError = '';
+  if (ui.view === 'patterns') swap('group-controls', renderGroupControls());
+  let props = null;
+  let error = '';
+  try {
+    const res = await ask(groupPrompt(cands));
+    props = validateGroups(res, cands);
+  } catch (e) {
+    error = aiErrorText(e);
+  }
+  if (token !== ui.groupToken) return;
+  ui.groupBusy = false;
+  if (error) {
+    ui.groupError = error;
+  } else {
+    ui.proposals = props;
+    ui.proposalSource = 'claude';
+    ui.proposalNote = props.length ? '' : "Claude didn't find any groups in these finds.";
+  }
+  if (ui.view === 'patterns') render();
+}
+function acceptProposal(gid, quiet) {
+  const g = ui.proposals.find(x => x.id === gid);
+  if (!g) return 0;
+  const input = document.getElementById('prop-name-' + gid);
+  const finds = g.findIds.map(findById).filter(f => f && !f.problemId);
+  let pid = g.problemId;
+  if (g.kind === 'new') {
+    let name = ((input ? input.value : g.name) || '').trim().replace(/\s+/g, ' ').slice(0, 120) || 'New problem';
+    let base = name;
+    let k = 2;
+    while (state.problems.some(p => sameText(p.name, name))) { name = `${base} (${k})`; k += 1; }
+    pid = uid('pr');
+    state.problems.push({ id: pid, name, desc: g.desc || '', sample: false });
+  } else if (!problemById(pid)) {
+    pid = '';
+  }
+  if (pid) finds.forEach(f => { f.problemId = pid; });
+  ui.proposals = ui.proposals.filter(x => x.id !== gid);
+  if (!ui.proposals.length) ui.proposalNote = '';
+  commit();
+  if (!quiet) {
+    render();
+    const p = problemById(pid);
+    if (p) toast(`${finds.length} ${plural(finds.length, 'find')} added to “${p.name}”.`);
+  }
+  return finds.length;
+}
+
+/* ---------- Actions: Outreach ---------- */
+
+function peopleOf(pid) {
+  if (!state.outreach[pid]) state.outreach[pid] = [];
+  return state.outreach[pid];
+}
+function personById(id) {
+  const p = currentOutProblem();
+  return p ? (state.outreach[p.id] || []).find(x => x.id === id) || null : null;
+}
+function addFromFinds(pid) {
+  const list = peopleOf(pid);
+  const sugg = suggestedPeople(pid);
+  let n = 0;
+  for (const s of sugg) {
+    if (list.length >= MAX_PEOPLE) break;
+    list.push({ id: uid('o'), username: s.username, link: s.link, status: 'none', price: '', notes: '', draft: '', sample: false });
+    n += 1;
+  }
+  return n;
+}
+function pickOutProblem(pid) {
+  if (!problemById(pid)) return;
+  state.outProblem = pid;
+  ui.outPerson = '';
+  ui.claudeDraft = null;
+  ui.draftError = '';
+  if (!state.outreach[pid]) addFromFinds(pid);
+  commit();
+}
+function removePerson(id) {
+  const p = currentOutProblem();
+  if (!p) return;
+  const list = peopleOf(p.id);
+  const i = list.findIndex(x => x.id === id);
+  if (i < 0) return;
+  const [removed] = list.splice(i, 1);
+  if (ui.outPerson === id) ui.outPerson = '';
+  commit();
+  refreshOutreachParts({ people: true, message: true });
+  toast(`Removed ${removed.username || 'this person'}.`, { undo: () => {
+    const l = state.outreach[p.id];
+    if (!l || l.length >= MAX_PEOPLE) return;
+    l.splice(Math.min(i, l.length), 0, removed);
+    commit();
+    refreshOutreachParts({ people: true, message: true });
+  } });
+}
+async function runPersonalise() {
+  if (!claude || ui.draftBusy) return;
+  const p = currentOutProblem();
+  const person = p && personById(ui.outPerson);
+  if (!person) return;
+  const token = ++ui.draftToken;
+  ui.draftBusy = true;
+  ui.draftError = '';
+  ui.claudeDraft = null;
+  refreshOutreachParts({ message: true });
+  let text = '';
+  let error = '';
+  try {
+    const res = await ask(personalisePrompt(person, p));
+    text = res && typeof res.message === 'string' ? res.message.trim().slice(0, 3000) : '';
+    if (!text) error = "Claude couldn't answer: try again in a minute.";
+  } catch (e) {
+    error = aiErrorText(e);
+  }
+  if (token !== ui.draftToken) return;
+  ui.draftBusy = false;
+  if (error) ui.draftError = error;
+  else ui.claudeDraft = { personId: person.id, text };
+  refreshOutreachParts({ message: true });
+}
+
+/* ---------- Clear sample ---------- */
+
+function clearSample() {
+  const before = clone(state);
+  const keepNiches = state.niches.filter(n => !n.sample);
+  const sampleNicheIds = new Set(state.niches.filter(n => n.sample).map(n => n.id));
+  state.niches = keepNiches;
+  state.finds = state.finds.filter(f => !f.sample);
+  const goneProblems = new Set(state.problems.filter(p => p.sample).map(p => p.id));
+  state.problems = state.problems.filter(p => !p.sample);
+  state.finds.forEach(f => { if (goneProblems.has(f.problemId)) f.problemId = ''; });
+  for (const pid of Object.keys(state.outreach)) {
+    if (goneProblems.has(pid)) { delete state.outreach[pid]; continue; }
+    state.outreach[pid] = state.outreach[pid].filter(x => !x.sample);
+  }
+  if (goneProblems.has(state.outProblem)) state.outProblem = '';
+  state.searched.cells = state.searched.cells.filter(k => !sampleNicheIds.has(k.split('|')[0]));
+  const sampleDays = new Set(state.sampleDays);
+  state.days = state.days.filter(d => !sampleDays.has(d));
+  if (todayCells().length) state.days = [...new Set([...state.days, today()])].sort();
+  state.sampleDays = [];
+  state.hasSample = false;
+  resetUi();
+  commit();
+  render();
+  toast('Sample data cleared.', { undo: () => { state = migrate(before); resetUi(); commit(); render(); } });
+}
+
+/* ---------- Events ---------- */
+
+function guard(fn) {
+  return function (e) {
+    try { fn(e); } catch (err) { toast('Something went wrong. Your data is safe: try that again.'); }
+  };
+}
+
+function onClick(e) {
+  const t = e.target;
+
+  if (t.closest('#toast-undo')) { const fn = toastOpts.undo; hideToast(); if (fn) fn(); return; }
+  if (t.closest('#toast-action')) { const a = toastOpts.action; hideToast(); if (a) a.fn(); return; }
+  if (t.closest('#toast-close')) { hideToast(); return; }
+
+  const dlgBtn = t.closest('#dialog-root .btn');
+  if (dlgBtn) {
+    const b = dialogButtons.find(x => x.id === dlgBtn.id);
+    if (b) b.fn();
+    return;
+  }
+  if (t.id === 'overlay') { closeDialog(); return; }
+
+  const search = t.closest('[data-search]');
+  if (search) {
+    const key = search.dataset.search;
+    setTimeout(() => {
+      if (!todayCells().includes(key)) { setSearched(key, true); paintCell(key); }
+    }, 0);
+    return;
+  }
+
+  const el = t.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const id = el.dataset.id;
+  switch (el.dataset.act) {
+    case 'copy-data': copyText(JSON.stringify(state, null, 2), 'Data'); break;
+    case 'paste-data': openPaste(); break;
+    case 'clear-sample': clearSample(); break;
+
+    case 'edit-niche': {
+      ui.editNiche = id;
+      swap('niche-chips', renderChips());
+      const input = document.getElementById('niche-edit-' + id);
+      if (input) { input.focus(); input.select(); }
+      break;
+    }
+    case 'remove-niche': removeNiche(id); break;
+    case 'remove-phrase': removePhrase(id); break;
+    case 'reset-phrases': resetPhrases(); break;
+
+    case 'edit-find': editFind(id); break;
+    case 'cancel-edit-find': cancelEditFind(); break;
+    case 'delete-find': deleteFind(id); break;
+    case 'clear-filters':
+      ui.filters = { q: '', niche: '', signal: '', problem: '' };
+      swap('finds-tools', renderFindTools());
+      refreshFindsList();
+      break;
+    case 'copy-csv': copyText(findsCsv(), 'Finds CSV'); break;
+
+    case 'suggest': runSuggest(); break;
+    case 'ask-claude-group': runClaudeGroup(); break;
+    case 'cancel-group':
+      ui.groupToken += 1;
+      ui.groupBusy = false;
+      swap('group-controls', renderGroupControls());
+      break;
+    case 'accept-proposal': acceptProposal(id); break;
+    case 'dismiss-proposal':
+      ui.proposals = ui.proposals.filter(g => g.id !== id);
+      if (!ui.proposals.length) ui.proposalNote = '';
+      swap('proposals', renderProposals());
+      break;
+    case 'accept-all': {
+      let n = 0;
+      ui.proposals.slice().forEach(g => { n += acceptProposal(g.id, true); });
+      render();
+      toast(`${n} ${plural(n, 'find')} grouped.`);
+      break;
+    }
+    case 'dismiss-all':
+      ui.proposals = [];
+      ui.proposalNote = '';
+      swap('proposals', '');
+      break;
+    case 'toggle-quotes':
+      if (ui.expanded.has(id)) ui.expanded.delete(id); else ui.expanded.add(id);
+      render();
+      break;
+    case 'edit-problem': {
+      ui.editProblem = id;
+      render();
+      const input = document.getElementById('ep-name-' + id);
+      if (input) input.focus();
+      break;
+    }
+    case 'cancel-edit-problem': ui.editProblem = null; render(); break;
+    case 'delete-problem': deleteProblem(id); break;
+    case 'outreach-for':
+      pickOutProblem(id);
+      if (location.hash === '#outreach') render(); else location.hash = 'outreach';
+      break;
+
+    case 'add-from-finds': {
+      const p = currentOutProblem();
+      if (!p) break;
+      const n = addFromFinds(p.id);
+      commit();
+      refreshOutreachParts({ people: true, message: true });
+      toast(`Added ${n} ${plural(n, 'person', 'people')} from this problem's finds.`);
+      break;
+    }
+    case 'add-person': {
+      const p = currentOutProblem();
+      if (!p) break;
+      const list = peopleOf(p.id);
+      if (list.length >= MAX_PEOPLE) break;
+      const person = { id: uid('o'), username: '', link: '', status: 'none', price: '', notes: '', draft: '', sample: false };
+      list.push(person);
+      ui.outPerson = person.id;
+      commit();
+      refreshOutreachParts({ people: true, message: true });
+      const input = document.getElementById('op-user-' + person.id);
+      if (input) input.focus();
+      break;
+    }
+    case 'remove-person': removePerson(id); break;
+    case 'select-person': {
+      ui.outPerson = id;
+      ui.claudeDraft = null;
+      ui.draftError = '';
+      refreshOutreachParts({ people: true, message: true });
+      const panel = $('#out-message-panel');
+      if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'start' });
+      const msg = $('#out-message');
+      if (msg) msg.focus({ preventScroll: true });
+      break;
+    }
+    case 'copy-message': {
+      const p = currentOutProblem();
+      const person = personById(ui.outPerson);
+      const text = ($('#out-message') || {}).value || '';
+      const opts = person && person.status === 'none' ? { action: { label: 'Mark as message sent', fn: () => {
+        person.status = 'sent';
+        commit();
+        refreshOutreachParts({ people: true, message: true });
+      } } } : {};
+      if (p) copyText(text, 'Message', opts);
+      break;
+    }
+    case 'reset-message': {
+      const person = personById(ui.outPerson);
+      if (person) { person.draft = ''; commit(); refreshOutreachParts({ message: true }); }
+      break;
+    }
+    case 'personalise': runPersonalise(); break;
+    case 'cancel-personalise':
+      ui.draftToken += 1;
+      ui.draftBusy = false;
+      refreshOutreachParts({ message: true });
+      break;
+    case 'use-draft': {
+      const person = personById(ui.outPerson);
+      const ta = $('#claude-draft-text');
+      if (person && ta) {
+        person.draft = ta.value.trim();
+        ui.claudeDraft = null;
+        commit();
+        refreshOutreachParts({ message: true });
+        toast('Draft moved into the message. Read it once more before you send it.');
+      }
+      break;
+    }
+    case 'discard-draft':
+      ui.claudeDraft = null;
+      refreshOutreachParts({ message: true });
+      break;
+    default: break;
+  }
+}
+
+function onChange(e) {
+  const t = e.target;
+  if (t.id === 'window') {
+    if (WINDOWS.some(w => w.id === t.value)) { state.window = t.value; commit(); refreshSweep(); }
+    return;
+  }
+  if (t.dataset.tick) {
+    setSearched(t.dataset.tick, t.checked);
+    paintCell(t.dataset.tick);
+    return;
+  }
+  if (t.dataset.phrase) {
+    const p = state.phrases.find(x => x.id === t.dataset.phrase);
+    if (!p) return;
+    const text = t.value.trim().replace(/\s+/g, ' ').slice(0, 80);
+    if (!text) { t.value = p.text; return; }
+    if (text !== p.text) { p.text = text; commit(); swap('sweep-grid', renderSweepGrid()); }
+    return;
+  }
+  if (t.id === 'find-niche') {
+    ui.findDraft.niche = t.value;
+    const wrap = $('#find-niche-new-wrap');
+    if (wrap) wrap.hidden = t.value !== '__new';
+    if (t.value === '__new') { const n = $('#find-niche-new'); if (n) n.focus(); }
+    return;
+  }
+  if (t.id === 'find-signal') { ui.findDraft.signal = t.value; return; }
+  if (t.id === 'find-problem') { ui.findDraft.problemId = t.value; return; }
+  if (t.id === 'find-date') { ui.findDraft.date = t.value; return; }
+  if (t.id === 'f-niche' || t.id === 'f-signal' || t.id === 'f-problem') {
+    ui.filters[t.id.slice(2)] = t.value;
+    refreshFindsList();
+    return;
+  }
+  if (t.dataset.assign) {
+    assignFind(t.dataset.assign, t.value);
+    swap('finds-list', renderFindsList());
+    const p = problemById(t.value);
+    toast(p ? `Moved to “${p.name}”.` : 'Taken out of its problem.');
+    return;
+  }
+  if (t.dataset.move !== undefined && t.dataset.move) {
+    const f = findById(t.dataset.move);
+    if (!f || t.value === f.problemId) return;
+    assignFind(f.id, t.value);
+    render();
+    const p = problemById(t.value);
+    toast(p ? `Moved to “${p.name}”.` : 'Moved to Not in a problem.');
+    return;
+  }
+  if (t.id === 'closeness') { ui.closeness = t.value; return; }
+  if (t.id === 'out-problem') { pickOutProblem(t.value); render(); return; }
+  if (t.id === 'out-person') {
+    ui.outPerson = t.value;
+    ui.claudeDraft = null;
+    ui.draftError = '';
+    refreshOutreachParts({ people: true, message: true });
+    return;
+  }
+  if (t.dataset.pf === 'status') {
+    const person = personById(t.dataset.id);
+    if (!person) return;
+    person.status = STATUSES.some(s => s.id === t.value) ? t.value : 'none';
+    commit();
+    refreshOutreachParts();
+    const sel = $('#out-person');
+    if (sel) { const opt = [...sel.options].find(o => o.value === person.id); if (opt) opt.textContent = `${person.username || 'Unnamed person'} (${statusLabel(person.status)})`; }
+  }
+}
+
+function onInput(e) {
+  const t = e.target;
+  if (t.id === 'niche-new') { ui.nicheDraft = t.value; return; }
+  if (t.id === 'phrase-new') { ui.phraseDraft = t.value; return; }
+  if (t.closest && t.closest('#find-form')) {
+    const map = { 'find-quote': 'quote', 'find-link': 'link', 'find-niche-new': 'nicheNew', 'find-user': 'username', 'find-notes': 'notes', 'find-date': 'date' };
+    if (map[t.id]) ui.findDraft[map[t.id]] = t.value;
+    if (t.id === 'find-quote' || t.id === 'find-link') { const err = $('#find-error'); if (err) err.textContent = ''; }
+    return;
+  }
+  if (t.id === 'f-q') { ui.filters.q = t.value; refreshFindsList(); return; }
+  if (t.id === 'np-name') { ui.newProblem.name = t.value; const err = $('#np-error'); if (err) err.textContent = ''; return; }
+  if (t.id === 'np-desc') { ui.newProblem.desc = t.value; return; }
+  if (t.dataset.propName) {
+    const g = ui.proposals.find(x => x.id === t.dataset.propName);
+    if (g) g.name = t.value;
+    return;
+  }
+  if (t.dataset.pf && t.dataset.pf !== 'status') {
+    const person = personById(t.dataset.id);
+    if (!person) return;
+    const field = t.dataset.pf;
+    person[field] = t.value.slice(0, field === 'notes' ? 1000 : field === 'link' ? 600 : 60);
+    commit();
+    if (field === 'price' || field === 'username') refreshOutreachParts();
+    if (field === 'link') { const x = document.getElementById('op-link-extra-' + person.id); if (x) x.innerHTML = linkExtra(person.link); }
+    if (field === 'username') {
+      const sel = $('#out-person');
+      if (sel) { const opt = [...sel.options].find(o => o.value === person.id); if (opt) opt.textContent = `${person.username || 'Unnamed person'} (${statusLabel(person.status)})`; }
+      if (person.id === ui.outPerson && !person.draft) updateMessageBox();
+    }
+    return;
+  }
+  if (t.id === 'out-template') {
+    state.template = t.value.slice(0, 2000);
+    commit();
+    updateMessageBox();
+    return;
+  }
+  if (t.id === 'out-message') {
+    const person = personById(ui.outPerson);
+    const p = currentOutProblem();
+    if (!person || !p) return;
+    const filled = fillTemplate(state.template, person, p);
+    person.draft = t.value === filled ? '' : t.value.slice(0, 3000);
+    commit();
+    const hint = $('#out-message-hint');
+    if (hint) hint.textContent = person.draft ? 'Edited for this person.' : 'Filled in from the template.';
+    const reset = $('#reset-message');
+    if (reset) reset.hidden = !person.draft;
+    return;
+  }
+  if (t.id === 'claude-draft-text' && ui.claudeDraft) { ui.claudeDraft.text = t.value; }
+}
+function updateMessageBox() {
+  const person = personById(ui.outPerson);
+  const p = currentOutProblem();
+  const box = $('#out-message');
+  if (!person || !p || !box || person.draft) return;
+  box.value = fillTemplate(state.template, person, p);
+}
+
+function onSubmit(e) {
+  e.preventDefault();
+  const f = e.target;
+  if (f.id === 'niche-form') addNiche();
+  else if (f.id === 'phrase-form') addPhrase();
+  else if (f.id === 'find-form') saveFind();
+  else if (f.id === 'np-form') addProblem();
+  else if (f.dataset.problem) saveProblemEdit(f.dataset.problem);
+}
+
+function onKeydown(e) {
+  const root = $('#dialog-root');
+  if (!root.hidden) {
+    if (e.key === 'Escape') { e.preventDefault(); closeDialog(); return; }
+    if (e.key === 'Tab') {
+      const items = $$('textarea, input, select, button', root).filter(el => !el.disabled);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+    return;
+  }
+  const t = e.target;
+  if (t.dataset && t.dataset.nicheEdit) {
+    if (e.key === 'Enter') { e.preventDefault(); commitNiche(t, true); }
+    else if (e.key === 'Escape') {
+      e.preventDefault();
+      const id = ui.editNiche;
+      ui.editNiche = null;
+      swap('niche-chips', renderChips());
+      const b = document.getElementById('niche-' + id);
+      if (b) b.focus();
+    }
+    return;
+  }
+  if (e.key === 'Escape' && !$('#toast').hidden) hideToast();
+}
+
+function onFocusOut(e) {
+  const t = e.target;
+  if (t.dataset && t.dataset.nicheEdit) commitNiche(t, false);
+}
+
+/* Drag and drop between the tray and problem cards */
+let dragId = null;
+function onDragStart(e) {
+  const item = e.target.closest && e.target.closest('[data-drag-find]');
+  if (!item) return;
+  dragId = item.dataset.dragFind;
+  item.classList.add('dragging');
+  try { e.dataTransfer.setData('text/plain', dragId); e.dataTransfer.effectAllowed = 'move'; } catch {}
+}
+function onDragEnd() {
+  dragId = null;
+  $$('.dragging').forEach(el => el.classList.remove('dragging'));
+  $$('[data-drop].over').forEach(el => el.classList.remove('over'));
+}
+function onDragOver(e) {
+  if (!dragId) return;
+  const zone = e.target.closest && e.target.closest('[data-drop]');
+  if (!zone) return;
+  e.preventDefault();
+  try { e.dataTransfer.dropEffect = 'move'; } catch {}
+  $$('[data-drop].over').forEach(el => { if (el !== zone) el.classList.remove('over'); });
+  zone.classList.add('over');
+}
+function onDrop(e) {
+  const zone = e.target.closest && e.target.closest('[data-drop]');
+  if (!zone || !dragId) return;
+  e.preventDefault();
+  const id = dragId;
+  const target = zone.dataset.drop === 'none' ? '' : zone.dataset.drop;
+  onDragEnd();
+  const f = findById(id);
+  if (!f || f.problemId === target) return;
+  assignFind(id, target);
+  render();
+  const p = problemById(target);
+  toast(p ? `Moved to “${p.name}”.` : 'Moved to Not in a problem.');
+}
+
+document.addEventListener('click', guard(onClick));
+document.addEventListener('change', guard(onChange));
+document.addEventListener('input', guard(onInput));
+document.addEventListener('submit', guard(onSubmit));
+document.addEventListener('keydown', guard(onKeydown));
+document.addEventListener('focusout', guard(onFocusOut));
+document.addEventListener('dragstart', guard(onDragStart));
+document.addEventListener('dragend', guard(onDragEnd));
+document.addEventListener('dragover', guard(onDragOver));
+document.addEventListener('drop', guard(onDrop));
+
+function route() {
+  const h = (location.hash || '').replace(/^#/, '');
+  ui.view = VIEWS.includes(h) ? h : 'sweep';
+}
+window.addEventListener('hashchange', () => {
+  const before = ui.view;
+  route();
+  if (before !== ui.view) {
+    ui.editNiche = null;
+    ui.editProblem = null;
+  }
+  render();
+  if (before !== ui.view) window.scrollTo(0, 0);
+});
+window.addEventListener('pagehide', () => { if (saveTimer) { clearTimeout(saveTimer); flush(); } });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && saveTimer) { clearTimeout(saveTimer); flush(); }
+});
+
+/* Ticks reset at local midnight while the page is open */
+let lastDay = today();
+setInterval(() => {
+  if (!state) return;
+  const t = today();
+  if (t !== lastDay) {
+    lastDay = t;
+    if (ui.findDraft && !ui.editFind && !ui.findDraft.quote) ui.findDraft.date = t;
+    if (ui.view === 'sweep') refreshSweep();
+  }
+}, 60000);
+
+/* ---------- Boot ---------- */
+
+function start(data) {
+  if (state) return;
+  let loaded = null;
+  if (data && typeof data === 'object' && Array.isArray(data.finds)) loaded = data;
+  if (!loaded) loaded = readLocal();
+  state = loaded ? migrate(loaded) : makeSample();
+  localOk = testLocal();
+  ui.findDraft = freshFindDraft();
+  route();
+  render();
+  setTimeout(connectCloud, 0);
+  detectAi();
+}
+
+try { self.claude?.hot?.snapshot?.(() => state); } catch {}
+try {
+  if (self.claude?.hot?.ready) self.claude.hot.ready(start);
+  else start(self.claude?.hot?.data ?? {});
+} catch {
+  if (!state) start({});
+}
+setTimeout(() => { if (!state) start({}); }, 2000);
+}
+</script>
+</body>
+</html>

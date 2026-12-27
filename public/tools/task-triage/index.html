@@ -1,0 +1,2496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task Triage</title>
+<meta name="description" content="Task Triage is a free tool for deciding which work AI should take first: list recurring tasks with hours, score AI fit and risk, see where to start, and write a pilot brief.">
+<link rel="canonical" href="https://www.tier4intelligence.com/tools/task-triage/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Task Triage is a planning tool for deciding which recurring work AI should take on first. You list your team's weekly tasks with the hours spent, and it scores each one for AI fit and risk, plots them on a 2x2 chart, ranks where to start and writes a one-page pilot brief. Ruled tables and a chart in stone, white and teal. Also called an AI opportunity matrix, AI use-case prioritizer or automation triage worksheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #e7e4df;
+  --panel: #ffffff;
+  --ink: #111111;
+  --quiet: #5b5752;
+  --rule: #cfcac2;
+  --soft: #f3f1ed;
+  --accent: #0f8b8d;
+  --accent-strong: #0d8082;
+  --on-accent: #ffffff;
+  --accent-wash: rgba(15, 139, 141, 0.10);
+  --danger: #a3261b;
+  --shade: rgba(17, 17, 17, 0.45);
+  --font: "Schibsted Grotesk", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #171513;
+    --panel: #211e1b;
+    --ink: #f2efea;
+    --quiet: #a49d94;
+    --rule: #3a3530;
+    --soft: #2a2622;
+    --accent: #3cc4c6;
+    --accent-strong: #3cc4c6;
+    --on-accent: #111111;
+    --accent-wash: rgba(60, 196, 198, 0.14);
+    --danger: #f08a7e;
+    --shade: rgba(0, 0, 0, 0.6);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #171513;
+  --panel: #211e1b;
+  --ink: #f2efea;
+  --quiet: #a49d94;
+  --rule: #3a3530;
+  --soft: #2a2622;
+  --accent: #3cc4c6;
+  --accent-strong: #3cc4c6;
+  --on-accent: #111111;
+  --accent-wash: rgba(60, 196, 198, 0.14);
+  --danger: #f08a7e;
+  --shade: rgba(0, 0, 0, 0.6);
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+h1, h2, h3, h4 { line-height: 1.1; }
+a { color: inherit; }
+button, input, select, textarea { font-family: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.sr {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: clamp(16px, 3vw, 24px); }
+
+/* Top bar and tabs */
+.top { background: var(--panel); border-bottom: 1px solid var(--rule); }
+.top-inner {
+  display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between;
+  padding-top: 22px; padding-bottom: 10px;
+}
+.app-name { font-size: clamp(32px, 4.2vw, 42px); font-weight: 800; line-height: 1.05; letter-spacing: -0.01em; }
+.purpose { color: var(--quiet); margin-top: 6px; max-width: 62ch; }
+.data-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.status { font-size: 14px; color: var(--quiet); margin-right: 4px; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; }
+.tab {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 14px;
+  text-decoration: none; font-weight: 600; color: var(--quiet);
+  border-bottom: 3px solid transparent; white-space: nowrap;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+main.wrap { padding-top: 28px; padding-bottom: 32px; }
+.view { display: grid; gap: 20px; }
+.view-head { display: grid; gap: 6px; }
+.view-head h2 { font-size: 26px; font-weight: 800; }
+.lede { color: var(--quiet); max-width: 72ch; }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: clamp(14px, 2.4vw, 22px); }
+.panel h3 { font-size: 20px; font-weight: 800; }
+.hint { font-size: 14px; color: var(--quiet); }
+.quiet { color: var(--quiet); }
+.error { color: var(--danger); font-weight: 600; }
+.error:empty { display: none; }
+.render-error { padding: 16px; border: 1px solid var(--danger); border-radius: 8px; color: var(--danger); background: var(--panel); }
+
+/* Controls */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: 600 16px/1.2 var(--font); min-height: 44px; padding: 10px 16px;
+  border-radius: 8px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink);
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+}
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--on-accent); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.quiet { background: transparent; }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn.small { min-height: 44px; padding: 8px 12px; font-size: 15px; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 8px; border: 1px solid transparent;
+  background: transparent; color: var(--ink); cursor: pointer;
+}
+.icon-btn:hover, .icon-btn[aria-expanded="true"] { border-color: var(--rule); background: var(--soft); }
+.grip {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 44px; border: 0; border-radius: 6px; background: transparent;
+  color: var(--quiet); cursor: grab;
+}
+.grip:hover { color: var(--ink); background: var(--soft); }
+input[type="text"], input[type="number"], select, textarea {
+  font: 400 16px/1.4 var(--font); color: var(--ink); background: var(--panel);
+  border: 1px solid var(--rule); border-radius: 6px; min-height: 44px; padding: 9px 10px; width: 100%;
+}
+select { padding-right: 6px; }
+textarea { resize: vertical; line-height: 1.5; }
+input:hover, select:hover, textarea:hover { border-color: var(--quiet); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
+input:invalid { border-color: var(--danger); }
+.field { display: grid; gap: 4px; align-content: start; }
+.field > label, .field-label { font-size: 14px; font-weight: 600; color: var(--quiet); }
+
+/* Tasks view */
+.globals { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; justify-content: space-between; }
+.g-left { display: grid; gap: 8px; max-width: 380px; }
+.g-fields { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; }
+.g-fields .field { width: 120px; }
+.g-fields .field.g-rate { width: 190px; }
+.rate-group { display: flex; }
+.rate-group select { flex: 0 0 64px; width: 64px; border-radius: 6px 0 0 6px; border-right: 0; }
+.rate-group input { flex: 1 1 auto; border-radius: 0 6px 6px 0; }
+.totals { flex: 1 1 320px; max-width: 60ch; }
+.totals strong { font-weight: 800; }
+.sample-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 10px 14px; border: 1px dashed var(--quiet); border-radius: 10px; background: var(--soft);
+}
+.sample-note p { font-weight: 600; }
+.tasks-wrap { container-type: inline-size; container-name: tasks; padding: 0; overflow: hidden; }
+.tasks-scroll { overflow-x: auto; }
+.tt { width: 100%; border-collapse: collapse; }
+.tt th {
+  font-size: 14px; font-weight: 600; color: var(--quiet); text-align: left; vertical-align: bottom;
+  padding: 12px 5px 8px; border-bottom: 1px solid var(--ink); line-height: 1.25;
+}
+.tt td { padding: 6px 5px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.tt tr:last-child td { border-bottom: 0; }
+.tt .num { text-align: right; }
+.tt-tasks, .tt-tasks thead, .tt-tasks tbody { display: block; }
+.tt-tasks tr {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.2fr) 44px;
+  column-gap: 10px; row-gap: 6px; align-items: center;
+  padding: 10px 10px 12px 6px; border-bottom: 1px solid var(--rule);
+}
+.tt-tasks tbody tr:last-child { border-bottom: 0; }
+.tt-tasks thead tr { row-gap: 2px; padding-top: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--ink); }
+.tt-tasks th, .tt-tasks td { display: block; padding: 0; border: 0; }
+.tt-tasks thead th.second { font-weight: 400; }
+.tt-tasks .c-grip { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+.tt-tasks .c-name { grid-column: 2 / span 2; grid-row: 1; }
+.tt-tasks .c-team { grid-column: 4; grid-row: 1; }
+.tt-tasks .c-people { grid-column: 5; grid-row: 1; }
+.tt-tasks .c-hours { grid-column: 6; grid-row: 1; }
+.tt-tasks .c-menu { grid-column: 7; grid-row: 1; }
+.tt-tasks .c-input { grid-column: 2; grid-row: 2; }
+.tt-tasks .c-decide { grid-column: 3; grid-row: 2; }
+.tt-tasks .c-mistake { grid-column: 4; grid-row: 2; }
+.tt-tasks .c-digital { grid-column: 5; grid-row: 2; }
+.tt-tasks .c-tools { grid-column: 6 / span 2; grid-row: 2; }
+.tt-tasks td.c-sum { display: none; }
+.tt-tasks td.c-people input { max-width: 110px; }
+.tt-tasks .c-name input { font-weight: 600; }
+.hours-line { display: flex; align-items: center; gap: 10px; }
+.hours-line input { flex: 0 0 96px; width: 96px; }
+.scope { color: var(--quiet); font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scope strong { color: var(--ink); font-weight: 800; }
+.tt-tasks .cl {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.tt-tasks tr.drop-before { box-shadow: inset 0 3px 0 var(--accent); }
+.tt-tasks tr.drop-after { box-shadow: inset 0 -3px 0 var(--accent); }
+.tt-tasks tr.dragging { opacity: 0.45; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 10px; border-top: 1px solid var(--rule); }
+.only-cards { display: none; }
+.empty { padding: 28px 16px; display: grid; gap: 12px; justify-items: start; }
+.empty h3 { font-size: 20px; font-weight: 800; }
+.sum-1 strong { font-weight: 800; }
+.sum-2 { color: var(--quiet); font-size: 15px; }
+.link-btn { margin-top: 2px; border-color: transparent; background: transparent; padding: 8px 0; text-decoration: underline; text-underline-offset: 3px; }
+.link-btn:hover { border-color: transparent; color: var(--accent-strong); }
+
+@container tasks (max-width: 1119px) {
+  .only-cards { display: inline-flex; }
+  .tt-tasks thead { display: none; }
+  .tt-tasks, .tt-tasks tbody { display: block; }
+  .tt-tasks tr.task {
+    display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px 12px;
+    padding: 12px 12px 14px 6px; border-bottom: 1px solid var(--rule);
+  }
+  .tt-tasks tr.task:last-child { border-bottom: 0; }
+  .tt-tasks td { display: block; border: 0; padding: 0 !important; }
+  .tt-tasks td.c-grip { flex: 0 0 30px; order: 0; }
+  .tt-tasks td.c-name { flex: 1 1 0; order: 1; }
+  .tt-tasks td.c-menu { flex: 0 0 44px; order: 2; }
+  .tt-tasks td.c-sum { display: block; flex: 1 1 100%; order: 3; padding-left: 42px !important; }
+  .tt-tasks td.f { flex: 1 1 170px; order: 4; }
+  .tt-tasks td.f.c-num { flex: 1 1 120px; }
+  .tt-tasks td.c-num input { width: 100%; max-width: none; }
+  .hours-line { display: block; }
+  .hours-line input { width: 100%; }
+  .scope { display: none; }
+  .tt-tasks tr.task:not(.open) td.f { display: none; }
+  .tt-tasks tr.task.open { background: var(--soft); }
+  .tt-tasks .cl:not(.sr) {
+    position: static !important; width: auto; height: auto; margin: 0 0 4px; clip: auto;
+    overflow: visible; white-space: normal; display: block; font-size: 14px; font-weight: 600; color: var(--quiet);
+  }
+}
+@container tasks (max-width: 520px) {
+  .tt-tasks td.c-sum { padding-left: 0 !important; }
+  .tt-tasks td.f { flex-basis: 100%; }
+  .tt-tasks td.f.c-num { flex: 1 1 120px; }
+}
+
+/* Row menu */
+.menu {
+  position: fixed; z-index: 30; min-width: 190px; padding: 6px;
+  background: var(--panel); border: 1px solid var(--rule); border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); display: grid;
+}
+.menu button {
+  font: 600 16px/1.2 var(--font); text-align: left; min-height: 44px; padding: 10px 12px;
+  border: 0; border-radius: 6px; background: transparent; color: var(--ink); cursor: pointer;
+}
+.menu button:hover:not(:disabled), .menu button:focus-visible { background: var(--soft); }
+.menu button:disabled { color: var(--quiet); opacity: 0.6; cursor: default; }
+.menu hr { border: 0; border-top: 1px solid var(--rule); margin: 4px 0; }
+
+/* Matrix view */
+.figs { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 560px) { .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .figs .fig-cats { grid-column: 1 / -1; } }
+@media (min-width: 960px) { .figs { grid-template-columns: repeat(3, minmax(0, 1fr)); } .figs .fig-cats { grid-column: auto; } }
+.fig { display: grid; gap: 6px; align-content: start; }
+.fig-n { font-size: clamp(34px, 4vw, 44px); font-weight: 800; line-height: 1.05; }
+.fig-n.accent { color: var(--accent-strong); }
+.fig-l { color: var(--quiet); }
+.fig-t { font-weight: 800; font-size: 18px; }
+.cats { display: grid; gap: 8px; margin-top: 4px; }
+.cat-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) 28px; gap: 10px; align-items: center; font-size: 15px; }
+.cat-n { text-align: right; font-weight: 800; }
+.bar { display: block; height: 10px; background: var(--soft); border-radius: 4px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--quiet); border-radius: 4px; }
+.chart-panel { display: grid; gap: 12px; }
+.chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 20px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--quiet); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-box { position: relative; width: 100%; }
+.chart-box svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-note { font-size: 14px; color: var(--quiet); }
+.chart-key { font-size: 14px; color: var(--quiet); }
+.chart-key:empty { display: none; }
+.c-grid { stroke: var(--rule); stroke-width: 1; }
+.c-axis { stroke: var(--quiet); stroke-width: 1; }
+.c-ref { stroke: var(--quiet); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.c-tick { fill: var(--quiet); font: 400 13px var(--font); }
+.c-tick.strong { fill: var(--ink); font-weight: 600; }
+.c-axis-label { fill: var(--quiet); font: 600 13px var(--font); }
+.c-quad { fill: var(--quiet); font: 400 13px var(--font); }
+.c-label { fill: var(--ink); font: 600 13px var(--font); paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.c-label.start { fill: var(--ink); font-weight: 800; }
+.c-leader { stroke: var(--quiet); stroke-width: 1; }
+.pt { cursor: pointer; outline: none; }
+.pt .dot { fill: var(--ink); stroke: var(--panel); stroke-width: 2; }
+.pt.high .dot { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+.pt.start .dot { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.pt .halo { fill: none; stroke: transparent; stroke-width: 3; }
+.pt:hover .halo, .pt:focus-visible .halo, .pt.hot .halo { stroke: var(--accent); }
+.pt .hit { fill: transparent; }
+.tip {
+  position: absolute; z-index: 5; pointer-events: none; max-width: 260px;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 8px 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16); font-size: 14px; line-height: 1.35;
+}
+.tip strong { display: block; font-weight: 800; font-size: 15px; margin-bottom: 2px; }
+.tip .tip-h { color: var(--quiet); margin-top: 4px; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.swatch.start { background: var(--accent); }
+.swatch.other { background: var(--ink); }
+.swatch.high { border: 2px solid var(--ink); }
+
+.start { display: grid; gap: 12px; }
+.start-head { display: grid; gap: 4px; }
+.accent-h { color: var(--accent-strong); }
+.start-list { list-style: none; padding: 0; display: grid; }
+.start-item {
+  display: grid; grid-template-columns: 44px minmax(0, 1.6fr) minmax(0, 1fr) auto; gap: 8px 18px; align-items: center;
+  padding: 14px 0; border-top: 1px solid var(--rule);
+}
+.rank { font-size: 32px; font-weight: 800; line-height: 1; color: var(--accent-strong); }
+.si-name { font-weight: 800; font-size: 18px; line-height: 1.25; }
+.si-meta { color: var(--quiet); font-size: 15px; }
+.si-figs strong { font-weight: 800; }
+
+.table-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 16px; margin-bottom: 8px; }
+.table-head .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.table-head .field { width: 190px; }
+.mt-wrap { container-type: inline-size; container-name: mt; }
+.tt-matrix td { padding: 10px 6px; }
+.tt-matrix .mt-name { display: block; font-weight: 600; }
+.mt-team { display: block; color: var(--quiet); font-size: 14px; }
+.tag {
+  display: inline-block; margin-top: 4px; font-size: 13px; font-weight: 600; color: var(--accent-strong);
+  border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px;
+}
+.meter { display: grid; grid-template-columns: minmax(40px, 1fr) 34px; gap: 8px; align-items: center; min-width: 110px; }
+.meter .bar > span { background: var(--ink); }
+.meter.risk { grid-template-columns: minmax(40px, 1fr) 34px 62px; min-width: 160px; }
+.meter.risk .bar > span { background: var(--quiet); }
+.meter-n { text-align: right; font-weight: 600; }
+.risk-l { font-size: 14px; color: var(--quiet); }
+.tt-matrix tbody tr.is-start td:first-child { color: var(--accent-strong); font-weight: 800; }
+.tt-matrix td.c-no { width: 44px; color: var(--quiet); }
+@container mt (max-width: 720px) {
+  .tt-matrix thead { display: none; }
+  .tt-matrix, .tt-matrix tbody { display: block; }
+  .tt-matrix tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 16px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  .tt-matrix tr:last-child { border-bottom: 0; }
+  .tt-matrix td { display: block; border: 0; padding: 0; text-align: left !important; width: auto !important; }
+  .tt-matrix td.c-task { grid-column: 1 / -1; }
+  .tt-matrix td.c-no { display: none; }
+  .tt-matrix td[data-l]::before { content: attr(data-l); display: block; font-size: 13px; font-weight: 600; color: var(--quiet); }
+  .tt-matrix td.c-cat { grid-column: 1 / -1; }
+  .tt-matrix td.c-cat::before { content: attr(data-l) ": "; display: inline; font-size: 15px; }
+}
+
+.how { display: grid; gap: 16px; }
+.how-grid { display: grid; gap: 24px; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.how-text { display: grid; gap: 10px; align-content: start; }
+.how-text h4 { font-size: 16px; font-weight: 800; margin-top: 6px; }
+.how-text p, .how-text li { color: var(--quiet); }
+.how-text ul { padding-left: 20px; display: grid; gap: 4px; }
+.how-text strong { color: var(--ink); }
+.pts-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.pts-table th, .pts-table td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--rule); }
+.pts-table th { color: var(--quiet); font-weight: 600; }
+.pts-table td.num { text-align: right; }
+.how-form { display: grid; gap: 16px; align-content: start; }
+.how-form fieldset { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 14px 14px; display: grid; gap: 10px; margin: 0; }
+.how-form legend { font-weight: 800; padding: 0 6px; }
+.w-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px 52px; gap: 10px; align-items: center; }
+.w-row label { font-weight: 600; }
+.w-share { text-align: right; color: var(--quiet); }
+.l-row { display: grid; grid-template-columns: minmax(0, 1fr) 90px; gap: 10px; align-items: center; }
+.l-row label { font-weight: 600; }
+
+/* Plan view */
+.plan-bar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; justify-content: space-between; }
+.plan-bar .field { flex: 1 1 280px; max-width: 520px; }
+.plan-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-only { display: none !important; }
+.has-ai .ai-only { display: inline-flex !important; }
+.plan-wrap { container-type: inline-size; container-name: plan; }
+.plan-grid { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@container plan (min-width: 940px) {
+  .plan-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 330px); align-items: start; }
+  .facts { position: sticky; top: 16px; }
+}
+.brief { display: grid; gap: 22px; }
+.brief .brief-title { font-size: clamp(26px, 3vw, 32px); font-weight: 800; line-height: 1.1; }
+.brief-sub { color: var(--quiet); margin-top: 6px; }
+.b-sec { display: grid; gap: 8px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.b-sec h4 { font-size: 18px; font-weight: 800; }
+.b-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.b-weeks { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.brief textarea { min-height: 64px; field-sizing: content; }
+.ai-note { font-size: 14px; color: var(--quiet); }
+.facts { display: grid; gap: 14px; }
+.facts dl { display: grid; gap: 0; }
+.facts .row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.facts dt { color: var(--quiet); }
+.facts dd { font-weight: 800; text-align: right; }
+.facts .why { font-size: 15px; }
+.facts .note { font-size: 14px; color: var(--quiet); }
+.ai-box { display: grid; gap: 12px; border-color: var(--accent); }
+.ai-box h4 { font-size: 16px; font-weight: 800; margin-top: 4px; }
+.ai-box ul { padding-left: 20px; display: grid; gap: 4px; }
+.ai-label { font-weight: 800; }
+.ai-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Footer, toast, dialogs */
+.foot { padding-top: 8px; padding-bottom: 40px; color: var(--quiet); font-size: 14px; display: grid; gap: 4px; }
+.foot a { color: var(--ink); font-weight: 600; }
+#toast-region { position: fixed; left: 0; right: 0; bottom: 16px; z-index: 40; display: flex; justify-content: center; pointer-events: none; padding: 0 16px; }
+.toast {
+  pointer-events: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  max-width: min(560px, 100%); padding: 8px 8px 8px 16px; border-radius: 10px;
+  background: var(--ink); color: var(--page); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+}
+.toast p { flex: 1 1 180px; }
+.toast button {
+  font: 600 16px/1.2 var(--font); min-height: 44px; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+  background: transparent; color: var(--page); border: 1px solid var(--quiet);
+}
+.toast button.toast-x { border-color: transparent; }
+dialog {
+  border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); color: var(--ink);
+  padding: 0; width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
+}
+dialog::backdrop { background: var(--shade); }
+.dlg { padding: clamp(16px, 3vw, 24px); display: grid; gap: 12px; }
+.dlg h2 { font-size: 24px; font-weight: 800; }
+.dlg-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+.map-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+.preview-wrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; }
+.preview { border-collapse: collapse; width: 100%; font-size: 14px; }
+.preview th, .preview td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.preview th { color: var(--quiet); font-weight: 600; }
+.radio-row { display: flex; flex-wrap: wrap; gap: 4px 18px; border: 0; padding: 0; margin: 0; }
+.radio-row legend { font-size: 14px; font-weight: 600; color: var(--quiet); padding: 0; margin-bottom: 4px; }
+.radio-row label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.radio-row input { width: 20px; height: 20px; accent-color: var(--accent); }
+input[type="file"] { font-size: 16px; min-height: 44px; width: 100%; }
+
+@media (max-width: 720px) {
+  .how-grid { grid-template-columns: minmax(0, 1fr); }
+  .start-item { grid-template-columns: 40px minmax(0, 1fr); }
+  .start-item .si-figs, .start-item .btn { grid-column: 2; justify-self: start; }
+  .data-tools { width: 100%; }
+}
+@media (max-width: 960px) {
+  .how-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .toast { animation: toast-in 160ms ease-out; }
+  @keyframes toast-in { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <h1 class="app-name">Task Triage</h1>
+      <p class="purpose">Decide which work AI should take first, from the hours your team actually spends.</p>
+    </div>
+    <div class="data-tools">
+      <p id="save-status" class="status" role="status">Saved in this browser</p>
+      <button type="button" class="btn quiet small" id="copy-data">Copy data</button>
+      <button type="button" class="btn quiet small" id="paste-data">Paste data</button>
+    </div>
+  </div>
+  <nav class="wrap tabs" aria-label="Views">
+    <a class="tab" id="tab-tasks" href="#tasks">Tasks</a>
+    <a class="tab" id="tab-matrix" href="#matrix">Matrix</a>
+    <a class="tab" id="tab-plan" href="#plan">Plan</a>
+  </nav>
+</header>
+
+<main class="wrap" id="main">
+  <section class="view" id="view-tasks" aria-label="Tasks"><p class="quiet">Loading your tasks…</p></section>
+  <section class="view" id="view-matrix" aria-label="Matrix" hidden></section>
+  <section class="view" id="view-plan" aria-label="Plan" hidden></section>
+</main>
+
+<footer class="wrap foot">
+  <p><a href="https://tier4intelligence.com" target="_blank" rel="noopener">Made by Tier 4 Intelligence</a></p>
+  <p>Your data stays in this browser. Nothing you enter is sent anywhere.</p>
+</footer>
+
+<div id="toast-region" aria-live="polite"></div>
+<div class="menu" id="row-menu" role="menu" aria-label="Task actions" hidden>
+  <button type="button" role="menuitem" id="menu-up" data-act="up">Move up</button>
+  <button type="button" role="menuitem" id="menu-down" data-act="down">Move down</button>
+  <button type="button" role="menuitem" id="menu-dup" data-act="dup">Duplicate</button>
+  <hr>
+  <button type="button" role="menuitem" id="menu-del" data-act="del">Delete</button>
+</div>
+
+<dialog id="dlg-confirm" aria-labelledby="confirm-title">
+  <form class="dlg" id="form-confirm">
+    <h2 id="confirm-title">Are you sure?</h2>
+    <p id="confirm-text"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="confirm-cancel">Cancel</button>
+      <button type="submit" class="btn primary" id="confirm-ok">Yes</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-paste" aria-labelledby="paste-title">
+  <form class="dlg" id="form-paste">
+    <h2 id="paste-title">Paste data</h2>
+    <p>Paste a backup made with Copy data. It replaces the tasks, weights and briefs in this browser.</p>
+    <div class="field">
+      <label for="paste-text">Backup text</label>
+      <textarea id="paste-text" rows="9" spellcheck="false" autocomplete="off"></textarea>
+    </div>
+    <p class="error" id="paste-error" role="alert"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="paste-cancel">Cancel</button>
+      <button type="submit" class="btn primary" id="paste-apply">Replace my data</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-import" aria-labelledby="import-title">
+  <form class="dlg" id="form-import">
+    <h2 id="import-title">Import tasks from a spreadsheet</h2>
+    <p>Paste rows copied from a spreadsheet, or choose a CSV file. The first row should hold the column names.</p>
+    <div class="field">
+      <label for="import-text">CSV or tab-separated rows</label>
+      <textarea id="import-text" rows="6" spellcheck="false" autocomplete="off" placeholder="Task,Team,People,Hours each a week,Work starts from,How it's decided,Cost of a mistake,Data already digital,Tools used today"></textarea>
+    </div>
+    <div class="field">
+      <label for="import-file">Or choose a file</label>
+      <input type="file" id="import-file" accept=".csv,.tsv,.txt,text/csv,text/plain">
+    </div>
+    <div id="import-map"></div>
+    <fieldset class="radio-row" id="import-mode">
+      <legend>What to do with them</legend>
+      <label><input type="radio" name="import-mode" id="import-add" value="add" checked> Add to my tasks</label>
+      <label><input type="radio" name="import-mode" id="import-replace" value="replace"> Replace my tasks</label>
+    </fieldset>
+    <p class="error" id="import-error" role="alert"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn" id="import-cancel">Cancel</button>
+      <button type="submit" class="btn primary" id="import-apply" disabled>Import tasks</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-copy" aria-labelledby="copy-title">
+  <form class="dlg" id="form-copy">
+    <h2 id="copy-title">Copy this text</h2>
+    <p>Copying was blocked here. The text is selected below: press Ctrl+C (or Cmd+C) to copy it.</p>
+    <textarea id="copy-text" rows="12" readonly spellcheck="false"></textarea>
+    <div class="dlg-actions">
+      <button type="submit" class="btn primary" id="copy-close">Done</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+{
+  /* ---------- Constants ---------- */
+  const SLUG = 'task-triage';
+  const STORE_KEY = 't4-task-triage-v1';
+  const VIEWS = ['tasks', 'matrix', 'plan'];
+  const CURRENCIES = ['$', '£', '€'];
+
+  const INPUTS = [
+    { id: 'forms', label: 'Forms or structured data', points: 100, noun: 'form entries and records' },
+    { id: 'docs', label: 'Documents or PDFs', points: 70, noun: 'documents' },
+    { id: 'email', label: 'Email or chat', points: 55, noun: 'messages' },
+    { id: 'mixed', label: 'Mixed', points: 30, noun: 'items from several places' }
+  ];
+  const DECISIONS = [
+    { id: 'rules', label: 'Clear rules', points: 100, level: 1 },
+    { id: 'some', label: 'Some judgment', points: 55, level: 2 },
+    { id: 'judgment', label: 'Mostly judgment', points: 15, level: 3 }
+  ];
+  const MISTAKES = [
+    { id: 'low', label: 'Low', level: 1 },
+    { id: 'medium', label: 'Medium', level: 2 },
+    { id: 'high', label: 'High', level: 3 }
+  ];
+  const DIGITALS = [
+    { id: 'yes', label: 'Yes', points: 100 },
+    { id: 'partly', label: 'Partly', points: 50 },
+    { id: 'no', label: 'No', points: 10 }
+  ];
+  const CATEGORIES = [
+    { id: 'automate', label: 'Automate', why: 'the rules are clear enough and a mistake is cheap enough for AI to do the work, with a person checking a sample' },
+    { id: 'draft', label: 'AI drafts, a person approves', why: 'AI can do most of the work, but a mistake costs enough that a person should approve each item' },
+    { id: 'investigate', label: 'Investigate', why: 'parts of it may suit AI: talk to the people who do it before you pick it' },
+    { id: 'human', label: 'Keep it human', why: 'it takes too much judgment or starts from inputs too messy for AI to help much yet' }
+  ];
+  const SORTS = [
+    { id: 'priority', label: 'AI fit × hours' },
+    { id: 'fit', label: 'AI fit' },
+    { id: 'hours', label: 'Hours in scope' },
+    { id: 'risk', label: 'Risk' },
+    { id: 'order', label: 'Task list order' }
+  ];
+  const DEFAULT_WEIGHTS = { input: 35, rules: 40, digital: 25 };
+  const DEFAULT_LIMITS = { highFit: 65, midFit: 40, lowRisk: 25, midRisk: 50 };
+  const WEIGHT_FIELDS = [
+    { key: 'input', label: 'Structured inputs', hint: 'What the work starts from' },
+    { key: 'rules', label: 'Clear rules', hint: "How it's decided" },
+    { key: 'digital', label: 'Digital data', hint: 'Data already digital' }
+  ];
+  const LIMIT_FIELDS = [
+    { key: 'highFit', label: 'High AI fit from' },
+    { key: 'midFit', label: 'Medium AI fit from' },
+    { key: 'lowRisk', label: 'Low risk up to' },
+    { key: 'midRisk', label: 'Medium risk up to' }
+  ];
+  const SAMPLE_TASKS = [
+    { name: 'Invoice entry from PDFs', team: 'Finance', people: 2, hours: 8, input: 'docs', decide: 'rules', mistake: 'medium', digital: 'yes', tools: 'Shared inbox, accounting system' },
+    { name: 'Quote follow-ups', team: 'Sales', people: 4, hours: 3, input: 'forms', decide: 'some', mistake: 'medium', digital: 'yes', tools: 'CRM, email' },
+    { name: 'Weekly sales report assembly', team: 'Sales ops', people: 1, hours: 5, input: 'forms', decide: 'rules', mistake: 'low', digital: 'yes', tools: 'CRM export, spreadsheet' },
+    { name: 'Customer onboarding forms', team: 'Onboarding', people: 3, hours: 3.5, input: 'forms', decide: 'rules', mistake: 'medium', digital: 'partly', tools: 'Web form, ERP' },
+    { name: 'Contract review for renewals', team: 'Operations', people: 2, hours: 3, input: 'docs', decide: 'judgment', mistake: 'high', digital: 'yes', tools: 'Word, shared drive' },
+    { name: 'Support inbox triage', team: 'Support', people: 3, hours: 6, input: 'email', decide: 'some', mistake: 'medium', digital: 'yes', tools: 'Help desk' },
+    { name: 'Timesheet chasing', team: 'Operations', people: 1, hours: 3, input: 'email', decide: 'rules', mistake: 'low', digital: 'yes', tools: 'Email, payroll system' },
+    { name: 'Vendor price list updates', team: 'Purchasing', people: 2, hours: 4, input: 'docs', decide: 'rules', mistake: 'high', digital: 'partly', tools: 'Spreadsheet, ERP' },
+    { name: 'Job costing reconciliation', team: 'Finance', people: 1, hours: 6, input: 'mixed', decide: 'some', mistake: 'high', digital: 'partly', tools: 'ERP, spreadsheet' },
+    { name: 'Hiring screen notes', team: 'People', people: 2, hours: 2, input: 'mixed', decide: 'judgment', mistake: 'high', digital: 'no', tools: 'Notebook, applicant tracking system' }
+  ];
+  const BRIEF_TEXT_KEYS = ['covers', 'leaves', 'baseHours', 'baseErrors', 'baseTurn', 'reviewWho', 'reviewWhen', 'successMeasure', 'successTarget', 'stops', 'week1', 'week2', 'week3', 'week4', 'questions'];
+  const AI_KEYS = ['approach', 'risks', 'keepHuman', 'measure'];
+  const IMPORT_FIELDS = [
+    { key: 'name', label: 'Task', syn: ['task', 'name', 'process', 'activity', 'what'] },
+    { key: 'team', label: 'Team', syn: ['team', 'department', 'dept', 'group', 'function'] },
+    { key: 'people', label: 'People who do it', syn: ['people', 'staff', 'headcount', 'fte', 'persons', 'how many'] },
+    { key: 'hours', label: 'Hours each a week', syn: ['hours', 'hrs', 'time', 'per week'] },
+    { key: 'input', label: 'Work starts from', syn: ['starts', 'start', 'input', 'source', 'format', 'arrives'] },
+    { key: 'decide', label: "How it's decided", syn: ['decided', 'decision', 'judgment', 'judgement', 'rules', 'decide'] },
+    { key: 'mistake', label: 'Cost of a mistake', syn: ['mistake', 'error', 'risk', 'impact'] },
+    { key: 'digital', label: 'Data already digital', syn: ['digital', 'digitised', 'digitized', 'electronic'] },
+    { key: 'tools', label: 'Tools used today', syn: ['tools', 'tool', 'system', 'software', 'apps'] }
+  ];
+  const ICON_GRIP = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="5.5" cy="3.5" r="1.4"/><circle cx="10.5" cy="3.5" r="1.4"/><circle cx="5.5" cy="8" r="1.4"/><circle cx="10.5" cy="8" r="1.4"/><circle cx="5.5" cy="12.5" r="1.4"/><circle cx="10.5" cy="12.5" r="1.4"/></g></svg>';
+  const ICON_DOTS = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="4" cy="10" r="1.8"/><circle cx="10" cy="10" r="1.8"/><circle cx="16" cy="10" r="1.8"/></g></svg>';
+  const LABEL_FONT = '600 13px "Schibsted Grotesk", system-ui, sans-serif';
+
+  /* ---------- App state ---------- */
+  let state = null;
+  let storageOk = false;
+  let userChanged = false;
+  let saveTimer = 0;
+  let sample = null;
+  let toastTimer = 0;
+  let menuFor = null;
+  let dragId = null;
+  let pendingFocus = null;
+  let allOpen = false;
+  let lastChartWidth = 0;
+  let importData = null;
+  let confirmResolve = null;
+  const openRows = new Set();
+  const cloud = { ref: null, ok: false, busy: false, again: false };
+  const ai = { token: 0, busyFor: null, draft: null, error: '' };
+  const measureCtx = document.createElement('canvas').getContext('2d');
+  const FIELD_SIZING = !!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
+
+  /* ---------- Small helpers ---------- */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function uid() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function byId(list, id) { return list.find(o => o.id === id) || list[0]; }
+  function lab(list, id) { return byId(list, id).label; }
+  function clampNum(v, min, max, dflt) {
+    const n = typeof v === 'number' ? v : parseFloat(v);
+    if (!Number.isFinite(n)) return dflt;
+    return Math.min(max, Math.max(min, n));
+  }
+  function numIn(v, max) {
+    const n = parseFloat(String(v).trim());
+    if (!Number.isFinite(n) || n < 0) return 0;
+    return Math.min(n, max);
+  }
+  function str(v, max) { return typeof v === 'string' ? v.slice(0, max) : (typeof v === 'number' ? String(v) : ''); }
+  function fmtH(n) { return (Math.round(n * 10) / 10).toLocaleString('en-US', { maximumFractionDigits: 1 }); }
+  function fmtN(n) { return Number((+n || 0).toFixed(2)).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function money(n) { return state.currency + Math.round(n).toLocaleString('en-US'); }
+  function moneyRate(n) { return state.currency + (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+  function plural(n, one, many) { return (+n === 1 ? one : many); }
+  function lowerFirst(s) { return /^[A-Z][a-z]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s; }
+  function today() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function deepCopy(o) {
+    try { return structuredClone(o); } catch (e) { return JSON.parse(JSON.stringify(o)); }
+  }
+  function lines(text) {
+    return String(text || '').split(/\r?\n/).map(s => s.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim()).filter(Boolean);
+  }
+  function norm(v) { return String(v == null ? '' : v).toLowerCase().replace(/[’']/g, "'").replace(/\s+/g, ' ').trim(); }
+
+  /* ---------- State shape ---------- */
+  function blankState() {
+    return {
+      v: 1,
+      rate: 45,
+      weeks: 48,
+      currency: '$',
+      weights: { ...DEFAULT_WEIGHTS },
+      limits: { ...DEFAULT_LIMITS },
+      tasks: [],
+      briefs: {},
+      planTaskId: null,
+      sortBy: 'priority'
+    };
+  }
+  function sampleTasks() {
+    return SAMPLE_TASKS.map(t => ({ id: uid(), ...t, sample: true }));
+  }
+  function sampleState() {
+    const s = blankState();
+    s.tasks = sampleTasks();
+    return s;
+  }
+  function isState(d) { return !!d && typeof d === 'object' && Array.isArray(d.tasks); }
+  function enumOr(list, v, dflt) { return list.some(o => o.id === v) ? v : dflt; }
+  function cleanTask(t, seen) {
+    let id = typeof t.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(t.id) ? t.id : uid();
+    while (seen.has(id)) id = uid();
+    seen.add(id);
+    return {
+      id,
+      name: str(t.name, 200),
+      team: str(t.team, 80),
+      people: clampNum(t.people, 0, 10000, 1),
+      hours: clampNum(t.hours, 0, 168, 0),
+      input: enumOr(INPUTS, t.input, 'mixed'),
+      decide: enumOr(DECISIONS, t.decide, 'some'),
+      mistake: enumOr(MISTAKES, t.mistake, 'medium'),
+      digital: enumOr(DIGITALS, t.digital, 'partly'),
+      tools: str(t.tools, 200),
+      sample: !!t.sample
+    };
+  }
+  function cleanBrief(b) {
+    const out = {};
+    if (!b || typeof b !== 'object') return out;
+    BRIEF_TEXT_KEYS.forEach(k => { if (typeof b[k] === 'string') out[k] = b[k].slice(0, 6000); });
+    if (b.ai && typeof b.ai === 'object') {
+      out.ai = {};
+      AI_KEYS.forEach(k => { out.ai[k] = typeof b.ai[k] === 'string' ? b.ai[k].slice(0, 6000) : ''; });
+    }
+    return out;
+  }
+  function migrate(s) {
+    const out = blankState();
+    if (!s || typeof s !== 'object') return out;
+    out.rate = clampNum(s.rate, 0, 100000, 45);
+    out.weeks = clampNum(s.weeks, 0, 53, 48);
+    out.currency = CURRENCIES.includes(s.currency) ? s.currency : '$';
+    const w = s.weights || {};
+    out.weights = {
+      input: clampNum(w.input, 0, 100, DEFAULT_WEIGHTS.input),
+      rules: clampNum(w.rules, 0, 100, DEFAULT_WEIGHTS.rules),
+      digital: clampNum(w.digital, 0, 100, DEFAULT_WEIGHTS.digital)
+    };
+    const l = s.limits || {};
+    out.limits = {
+      highFit: clampNum(l.highFit, 0, 100, DEFAULT_LIMITS.highFit),
+      midFit: clampNum(l.midFit, 0, 100, DEFAULT_LIMITS.midFit),
+      lowRisk: clampNum(l.lowRisk, 0, 100, DEFAULT_LIMITS.lowRisk),
+      midRisk: clampNum(l.midRisk, 0, 100, DEFAULT_LIMITS.midRisk)
+    };
+    const seen = new Set();
+    out.tasks = (Array.isArray(s.tasks) ? s.tasks : []).filter(t => t && typeof t === 'object').slice(0, 500).map(t => cleanTask(t, seen));
+    if (s.briefs && typeof s.briefs === 'object') {
+      Object.keys(s.briefs).forEach(k => { if (seen.has(k)) out.briefs[k] = cleanBrief(s.briefs[k]); });
+    }
+    out.planTaskId = typeof s.planTaskId === 'string' && seen.has(s.planTaskId) ? s.planTaskId : null;
+    out.sortBy = SORTS.some(o => o.id === s.sortBy) ? s.sortBy : 'priority';
+    return out;
+  }
+
+  /* ---------- Scoring ---------- */
+  function limits() {
+    const l = state.limits;
+    return {
+      highFit: l.highFit,
+      midFit: Math.min(l.midFit, l.highFit),
+      lowRisk: l.lowRisk,
+      midRisk: Math.max(l.midRisk, l.lowRisk)
+    };
+  }
+  function categorize(fit, risk, L) {
+    if (fit >= L.highFit) return risk <= L.lowRisk ? 'automate' : 'draft';
+    if (fit >= L.midFit) return 'investigate';
+    return 'human';
+  }
+  function compute(t, L) {
+    L = L || limits();
+    const hours = (+t.people || 0) * (+t.hours || 0);
+    const yearly = hours * (+state.weeks || 0) * (+state.rate || 0);
+    const inp = byId(INPUTS, t.input), dec = byId(DECISIONS, t.decide);
+    const mis = byId(MISTAKES, t.mistake), dig = byId(DIGITALS, t.digital);
+    const w = state.weights;
+    const total = w.input + w.rules + w.digital;
+    const fitRaw = total > 0 ? (w.input * inp.points + w.rules * dec.points + w.digital * dig.points) / total : 0;
+    const fit = Math.round(fitRaw);
+    const risk = Math.round(mis.level * dec.level / 9 * 100);
+    const level = risk <= L.lowRisk ? 'low' : (risk <= L.midRisk ? 'medium' : 'high');
+    const cat = categorize(fit, risk, L);
+    return { hours, yearly, fitRaw, fit, risk, level, cat, priority: fitRaw / 100 * hours, startRank: 0 };
+  }
+  function results() {
+    const L = limits();
+    const rows = state.tasks.map((t, i) => Object.assign({ t, i, no: i + 1 }, compute(t, L)));
+    const eligible = rows.filter(r => r.fit >= L.midFit && r.risk <= L.midRisk && r.hours > 0);
+    eligible.sort((a, b) => (b.priority - a.priority) || (b.hours - a.hours) || (a.i - b.i));
+    const start = eligible.slice(0, 3);
+    start.forEach((r, k) => { r.startRank = k + 1; });
+    const counts = {};
+    CATEGORIES.forEach(c => { counts[c.id] = 0; });
+    rows.forEach(r => { counts[r.cat] += 1; });
+    return {
+      L, rows, start, counts,
+      totalHours: rows.reduce((s, r) => s + r.hours, 0),
+      totalCost: rows.reduce((s, r) => s + r.yearly, 0),
+      topHours: start.reduce((s, r) => s + r.hours, 0),
+      topCost: start.reduce((s, r) => s + r.yearly, 0)
+    };
+  }
+  function catLabel(id) { return byId(CATEGORIES, id).label; }
+  function taskById(id) { return state.tasks.find(t => t.id === id) || null; }
+
+  /* ---------- Saving ---------- */
+  function testStorage() {
+    try { localStorage.setItem(STORE_KEY + '-test', '1'); localStorage.removeItem(STORE_KEY + '-test'); return true; }
+    catch (e) { return false; }
+  }
+  function changed() {
+    userChanged = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 600);
+  }
+  function saveNow() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); storageOk = true; }
+    catch (e) { storageOk = false; }
+    if (cloud.ref) cloudWrite();
+    updateStatus();
+  }
+  async function cloudWrite() {
+    if (!cloud.ref) return;
+    if (cloud.busy) { cloud.again = true; return; }
+    cloud.busy = true;
+    try {
+      await cloud.ref.set({ v: 1, at: Date.now(), state: JSON.parse(JSON.stringify(state)) });
+      cloud.ok = true;
+    } catch (e) {
+      cloud.ok = false;
+    }
+    cloud.busy = false;
+    updateStatus();
+    if (cloud.again) { cloud.again = false; cloudWrite(); }
+  }
+  function updateStatus() {
+    const el = $('#save-status');
+    if (!el) return;
+    el.textContent = cloud.ok ? 'Saved to your Claude account' : (storageOk ? 'Saved in this browser' : 'Not saved: copy your data before closing');
+  }
+  async function connectCloud() {
+    try {
+      const use = self.claude && self.claude.use;
+      if (!use) return;
+      const [db, user] = await Promise.all([use('db'), use('user')]);
+      if (!db || !user) return;
+      const id = await user.id();
+      if (!id) return;
+      const ref = db.doc('data/users/' + id + '/' + SLUG);
+      const snap = await ref.get();
+      const data = snap && snap.exists ? snap.data() : null;
+      if (data && isState(data.state) && !userChanged) {
+        state = migrate(deepCopy(data.state));
+        renderAll();
+      }
+      cloud.ref = ref;
+      cloud.ok = true;
+      updateStatus();
+      if (userChanged) cloudWrite();
+    } catch (e) {
+      cloud.ref = null;
+      cloud.ok = false;
+      updateStatus();
+    }
+  }
+
+  /* ---------- Claude ---------- */
+  function showAiButtons(on) {
+    document.body.classList.toggle('has-ai', !!on);
+    if (!on && currentView() === 'plan') renderAiPanel();
+  }
+  async function connectAi() {
+    try { sample = await (self.claude && self.claude.use ? self.claude.use('sample') : null); } catch (e) { sample = null; }
+    showAiButtons(!!sample);
+  }
+  async function ask(prompt) {
+    try {
+      if (typeof sample.json === 'function') return await sample.json(prompt, { modelTier: 'default' });
+      const r = await sample(prompt, { modelTier: 'default' });
+      return JSON.parse(String(r.text).trim().replace(/^```(json)?/, '').replace(/```$/, ''));
+    } catch (e) {
+      if (e && e.code === 'not_granted') { sample = null; showAiButtons(false); }
+      throw e;
+    }
+  }
+
+  /* ---------- Toasts and dialogs ---------- */
+  function hideToast() {
+    clearTimeout(toastTimer);
+    const region = $('#toast-region');
+    if (region) region.innerHTML = '';
+  }
+  function toast(msg, actionLabel, action) {
+    const region = $('#toast-region');
+    region.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'toast';
+    box.id = 'toast';
+    const p = document.createElement('p');
+    p.textContent = msg;
+    box.append(p);
+    if (actionLabel && action) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'toast-action';
+      b.textContent = actionLabel;
+      b.addEventListener('click', () => { hideToast(); action(); });
+      box.append(b);
+    }
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'toast-x';
+    x.textContent = 'Close';
+    x.addEventListener('click', hideToast);
+    box.append(x);
+    region.append(box);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, actionLabel ? 10000 : 4000);
+  }
+  function withUndo(msg, mutate) {
+    const before = JSON.stringify(state);
+    mutate();
+    changed();
+    renderAll();
+    toast(msg, 'Undo', () => {
+      state = migrate(JSON.parse(before));
+      changed();
+      renderAll();
+    });
+  }
+  function openDialog(d) {
+    try { d.showModal(); } catch (e) { d.setAttribute('open', ''); }
+  }
+  function closeDialog(d) {
+    try { d.close(); } catch (e) { d.removeAttribute('open'); }
+  }
+  function confirmBox(title, text, okLabel) {
+    const d = $('#dlg-confirm');
+    $('#confirm-title').textContent = title;
+    $('#confirm-text').textContent = text;
+    $('#confirm-ok').textContent = okLabel || 'Yes';
+    openDialog(d);
+    $('#confirm-cancel').focus();
+    return new Promise(resolve => { confirmResolve = resolve; });
+  }
+  function finishConfirm(ok) {
+    const d = $('#dlg-confirm');
+    if (d.open) closeDialog(d);
+    const r = confirmResolve;
+    confirmResolve = null;
+    if (r) r(ok);
+  }
+  async function copyText(text, what) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(what + ' copied.');
+    } catch (e) {
+      const d = $('#dlg-copy');
+      const ta = $('#copy-text');
+      ta.value = text;
+      openDialog(d);
+      ta.focus();
+      ta.select();
+    }
+  }
+
+  /* ---------- Routing ---------- */
+  function currentView() {
+    const h = location.hash.replace(/^#/, '');
+    return VIEWS.includes(h) ? h : 'tasks';
+  }
+  function showView() {
+    const v = currentView();
+    closeMenu(false);
+    VIEWS.forEach(name => {
+      const sec = $('#view-' + name);
+      sec.hidden = name !== v;
+      const tab = $('#tab-' + name);
+      if (name === v) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+    });
+    renderView(v);
+  }
+  function renderView(v) {
+    try {
+      if (v === 'tasks') renderTasks();
+      else if (v === 'matrix') renderMatrix();
+      else renderPlan();
+    } catch (e) {
+      const sec = $('#view-' + v);
+      sec.innerHTML = '<p class="render-error">Something went wrong drawing this view. Your data is safe: use Copy data to keep a copy, then reload.</p>';
+      console.warn(e);
+    }
+  }
+  function renderAll() {
+    renderView(currentView());
+    updateStatus();
+  }
+
+  /* ---------- Tasks view ---------- */
+  function selectHtml(id, field, list, value) {
+    return '<select id="' + id + '" data-f="' + field + '">' +
+      list.map(o => '<option value="' + o.id + '"' + (o.id === value ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') +
+      '</select>';
+  }
+  function summaryText(t) {
+    const r = compute(t);
+    return '<p class="sum-1">' + esc(t.team || 'No team yet') + ' · ' + fmtN(t.people) + ' ' + plural(t.people, 'person', 'people') +
+      ' × ' + fmtN(t.hours) + ' h = <strong>' + fmtH(r.hours) + ' h a week</strong></p>' +
+      '<p class="sum-2">' + esc(lab(INPUTS, t.input)) + ' · ' + esc(lab(DECISIONS, t.decide)) + ' · Mistake cost ' +
+      lab(MISTAKES, t.mistake).toLowerCase() + ' · Digital: ' + lab(DIGITALS, t.digital).toLowerCase() + '</p>';
+  }
+  function scopeText(t) {
+    return '= <strong>' + fmtH((+t.people || 0) * (+t.hours || 0)) + ' h</strong> a week';
+  }
+  function rowHtml(t) {
+    const id = esc(t.id);
+    const nm = esc(t.name || 'untitled task');
+    const open = allOpen || openRows.has(t.id);
+    return '<tr class="task' + (open ? ' open' : '') + '" data-id="' + id + '">' +
+      '<td class="c-grip"><button type="button" class="grip" id="grip-' + id + '" draggable="true" aria-label="Reorder ' + nm + ': drag, or press the up and down arrow keys" title="Drag to reorder">' + ICON_GRIP + '</button></td>' +
+      '<td class="c-name"><label class="cl sr" for="f-name-' + id + '">Task</label><input type="text" id="f-name-' + id + '" data-f="name" value="' + esc(t.name) + '" placeholder="What is the work?" maxlength="200" autocomplete="off"></td>' +
+      '<td class="c-sum"><div class="sum-text" id="sum-' + id + '">' + summaryText(t) + '</div>' +
+      '<button type="button" class="btn small link-btn" id="open-' + id + '" data-open="' + id + '" aria-expanded="' + open + '">' + (open ? 'Hide fields' : 'Edit fields') + '</button></td>' +
+      '<td class="f c-team"><label class="cl" for="f-team-' + id + '">Team</label><input type="text" id="f-team-' + id + '" data-f="team" value="' + esc(t.team) + '" maxlength="80" autocomplete="off"></td>' +
+      '<td class="f c-num c-people"><label class="cl" for="f-people-' + id + '">People who do it</label><input type="number" inputmode="decimal" min="0" max="10000" step="any" id="f-people-' + id + '" data-f="people" value="' + esc(t.people) + '"></td>' +
+      '<td class="f c-num c-hours"><label class="cl" for="f-hours-' + id + '">Hours each a week</label><div class="hours-line"><input type="number" inputmode="decimal" min="0" max="168" step="any" id="f-hours-' + id + '" data-f="hours" value="' + esc(t.hours) + '"><span class="scope" id="scope-' + id + '">' + scopeText(t) + '</span></div></td>' +
+      '<td class="f c-input"><label class="cl" for="f-input-' + id + '">Work starts from</label>' + selectHtml('f-input-' + id, 'input', INPUTS, t.input) + '</td>' +
+      '<td class="f c-decide"><label class="cl" for="f-decide-' + id + '">How it\'s decided</label>' + selectHtml('f-decide-' + id, 'decide', DECISIONS, t.decide) + '</td>' +
+      '<td class="f c-mistake"><label class="cl" for="f-mistake-' + id + '">Cost of a mistake</label>' + selectHtml('f-mistake-' + id, 'mistake', MISTAKES, t.mistake) + '</td>' +
+      '<td class="f c-digital"><label class="cl" for="f-digital-' + id + '">Data already digital</label>' + selectHtml('f-digital-' + id, 'digital', DIGITALS, t.digital) + '</td>' +
+      '<td class="f c-tools"><label class="cl" for="f-tools-' + id + '">Tools used today</label><input type="text" id="f-tools-' + id + '" data-f="tools" value="' + esc(t.tools) + '" maxlength="200" autocomplete="off"></td>' +
+      '<td class="c-menu"><button type="button" class="icon-btn" id="menu-' + id + '" data-menu="' + id + '" aria-haspopup="menu" aria-expanded="false" aria-label="Actions for ' + nm + '">' + ICON_DOTS + '</button></td>' +
+      '</tr>';
+  }
+  function tasksTableHtml() {
+    return '<div class="tasks-scroll"><table class="tt tt-tasks" id="tasks-table">' +
+      '<thead><tr>' +
+      '<th class="c-name">Task</th>' +
+      '<th class="c-team">Team</th>' +
+      '<th class="c-people">People who do it</th>' +
+      '<th class="c-hours">Hours each a week</th>' +
+      '<th class="c-input second">Work starts from</th>' +
+      '<th class="c-decide second">How it\'s decided</th>' +
+      '<th class="c-mistake second">Cost of a mistake</th>' +
+      '<th class="c-digital second">Data already digital</th>' +
+      '<th class="c-tools second">Tools used today</th>' +
+      '</tr></thead><tbody id="tasks-body">' + state.tasks.map(rowHtml).join('') + '</tbody></table></div>';
+  }
+  function renderTasks() {
+    const v = $('#view-tasks');
+    const hasSample = state.tasks.some(t => t.sample);
+    v.innerHTML =
+      '<div class="view-head"><h2>Recurring work</h2>' +
+      '<p class="lede">List the work your team repeats every week, with rough hours. The Matrix ranks where AI should start. The Plan turns one task into a pilot brief.</p></div>' +
+      '<div class="panel globals">' +
+        '<div class="g-left"><div class="g-fields">' +
+          '<div class="field g-rate"><label for="g-rate">Loaded hourly cost</label><div class="rate-group">' +
+            '<select id="g-currency" data-g="currency" aria-label="Currency">' + CURRENCIES.map(c => '<option' + (c === state.currency ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' +
+            '<input type="number" inputmode="decimal" min="0" max="100000" step="any" id="g-rate" data-g="rate" value="' + esc(state.rate) + '"></div></div>' +
+          '<div class="field"><label for="g-weeks">Weeks per year</label><input type="number" inputmode="decimal" min="0" max="53" step="any" id="g-weeks" data-g="weeks" value="' + esc(state.weeks) + '"></div>' +
+        '</div>' +
+        '<p class="hint">Hourly cost is pay plus taxes, benefits and overheads. Weeks are working weeks, after holidays.</p></div>' +
+        '<p class="totals" id="task-totals"></p>' +
+      '</div>' +
+      (hasSample ? '<div class="sample-note" id="sample-note"><p>Sample data: replace it with your own.</p><button type="button" class="btn small" id="clear-sample">Clear sample</button></div>' : '') +
+      '<div class="panel tasks-wrap">' +
+        (state.tasks.length ? tasksTableHtml() :
+          '<div class="empty" id="tasks-empty"><h3>No tasks yet</h3><p class="quiet">Add the work your team repeats every week: one row per task, with rough hours. Or import rows from a spreadsheet.</p>' +
+          '<button type="button" class="btn" id="load-sample">Load the sample again</button></div>') +
+        '<div class="toolbar">' +
+          '<button type="button" class="btn primary" id="add-task">Add a task</button>' +
+          '<button type="button" class="btn" id="import-csv">Import CSV</button>' +
+          (state.tasks.length ? '<button type="button" class="btn" id="copy-csv">Copy as CSV</button>' : '') +
+          (state.tasks.length ? '<button type="button" class="btn only-cards" id="toggle-fields" aria-pressed="' + allOpen + '">' + (allOpen ? 'Hide all fields' : 'Show all fields') + '</button>' : '') +
+        '</div>' +
+      '</div>';
+    updateTotals();
+    if (pendingFocus) {
+      const el = document.getElementById(pendingFocus);
+      pendingFocus = null;
+      if (el) { el.focus(); try { el.scrollIntoView({ block: 'center' }); } catch (e) {} }
+    }
+  }
+  function updateTotals() {
+    const el = $('#task-totals');
+    if (!el) return;
+    const res = results();
+    if (!res.rows.length) { el.textContent = 'Add a task to see the hours it takes.'; return; }
+    el.innerHTML = '<strong>' + fmtH(res.totalHours) + ' hours a week</strong> across ' + res.rows.length + ' ' + plural(res.rows.length, 'task', 'tasks') +
+      '. At ' + esc(moneyRate(state.rate)) + ' an hour for ' + fmtN(state.weeks) + ' weeks, that is about <strong>' + esc(money(res.totalCost)) +
+      ' a year</strong> of staff time: an estimate worked out from your numbers.';
+  }
+  function updateRow(tr, t) {
+    const sum = tr.querySelector('.sum-text');
+    if (sum) sum.innerHTML = summaryText(t);
+    const sc = tr.querySelector('.scope');
+    if (sc) sc.innerHTML = scopeText(t);
+    const nm = t.name || 'untitled task';
+    const g = tr.querySelector('.grip');
+    if (g) g.setAttribute('aria-label', 'Reorder ' + nm + ': drag, or press the up and down arrow keys');
+    const m = tr.querySelector('[data-menu]');
+    if (m) m.setAttribute('aria-label', 'Actions for ' + nm);
+  }
+  function newTask() {
+    return { id: uid(), name: '', team: '', people: 1, hours: 1, input: 'mixed', decide: 'some', mistake: 'medium', digital: 'partly', tools: '', sample: false };
+  }
+  function addTask() {
+    const t = newTask();
+    state.tasks.push(t);
+    openRows.add(t.id);
+    pendingFocus = 'f-name-' + t.id;
+    changed();
+    renderTasks();
+  }
+  function moveTask(id, delta) {
+    const i = state.tasks.findIndex(t => t.id === id);
+    const j = i + delta;
+    if (i < 0 || j < 0 || j >= state.tasks.length) return false;
+    const [t] = state.tasks.splice(i, 1);
+    state.tasks.splice(j, 0, t);
+    changed();
+    return true;
+  }
+  function duplicateTask(id) {
+    const i = state.tasks.findIndex(t => t.id === id);
+    if (i < 0) return;
+    const src = state.tasks[i];
+    const copy = { ...src, id: uid(), name: (src.name || 'Untitled task') + ' (copy)' };
+    state.tasks.splice(i + 1, 0, copy);
+    if (state.briefs[src.id]) state.briefs[copy.id] = deepCopy(state.briefs[src.id]);
+    openRows.add(copy.id);
+    pendingFocus = 'f-name-' + copy.id;
+    changed();
+    renderTasks();
+  }
+  function deleteTask(id) {
+    const i = state.tasks.findIndex(t => t.id === id);
+    if (i < 0) return;
+    const t = state.tasks[i];
+    const next = state.tasks[i + 1] || state.tasks[i - 1];
+    pendingFocus = next ? 'menu-' + next.id : 'add-task';
+    withUndo('Deleted "' + (t.name || 'Untitled task') + '".', () => {
+      state.tasks.splice(i, 1);
+      if (state.planTaskId === id) state.planTaskId = null;
+    });
+  }
+  function clearSample() {
+    withUndo('Sample tasks cleared.', () => {
+      const gone = state.tasks.filter(t => t.sample).map(t => t.id);
+      state.tasks = state.tasks.filter(t => !t.sample);
+      gone.forEach(id => { delete state.briefs[id]; });
+      if (gone.includes(state.planTaskId)) state.planTaskId = null;
+    });
+  }
+  function tasksCsv() {
+    const cell = v => {
+      const s = String(v == null ? '' : v);
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const head = IMPORT_FIELDS.map(f => f.label);
+    const body = state.tasks.map(t => [t.name, t.team, t.people, t.hours, lab(INPUTS, t.input), lab(DECISIONS, t.decide), lab(MISTAKES, t.mistake), lab(DIGITALS, t.digital), t.tools]);
+    return [head].concat(body).map(r => r.map(cell).join(',')).join('\n');
+  }
+
+  function bindTasks() {
+    const v = $('#view-tasks');
+    v.addEventListener('input', e => {
+      const el = e.target;
+      if (el.dataset.g) {
+        const g = el.dataset.g;
+        if (g === 'currency') state.currency = CURRENCIES.includes(el.value) ? el.value : '$';
+        else if (g === 'rate') state.rate = numIn(el.value, 100000);
+        else if (g === 'weeks') state.weeks = numIn(el.value, 53);
+        changed();
+        updateTotals();
+        return;
+      }
+      const f = el.dataset.f;
+      if (!f) return;
+      const tr = el.closest('tr.task');
+      const t = tr && taskById(tr.dataset.id);
+      if (!t) return;
+      if (f === 'people') t.people = numIn(el.value, 10000);
+      else if (f === 'hours') t.hours = numIn(el.value, 168);
+      else if (f === 'input') t.input = enumOr(INPUTS, el.value, t.input);
+      else if (f === 'decide') t.decide = enumOr(DECISIONS, el.value, t.decide);
+      else if (f === 'mistake') t.mistake = enumOr(MISTAKES, el.value, t.mistake);
+      else if (f === 'digital') t.digital = enumOr(DIGITALS, el.value, t.digital);
+      else if (f === 'name') t.name = el.value.slice(0, 200);
+      else if (f === 'team') t.team = el.value.slice(0, 80);
+      else if (f === 'tools') t.tools = el.value.slice(0, 200);
+      changed();
+      updateRow(tr, t);
+      updateTotals();
+    });
+    v.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.id === 'add-task') addTask();
+      else if (b.id === 'import-csv') openImport();
+      else if (b.id === 'copy-csv') copyText(tasksCsv(), 'Tasks as CSV');
+      else if (b.id === 'clear-sample') clearSample();
+      else if (b.id === 'load-sample') {
+        withUndo('Sample tasks loaded.', () => { state.tasks = state.tasks.concat(sampleTasks()); });
+      } else if (b.id === 'toggle-fields') {
+        allOpen = !allOpen;
+        if (!allOpen) openRows.clear();
+        renderTasks();
+        const tb = $('#toggle-fields');
+        if (tb) tb.focus();
+      } else if (b.dataset.open) {
+        const id = b.dataset.open;
+        const tr = b.closest('tr.task');
+        const open = !tr.classList.contains('open');
+        tr.classList.toggle('open', open);
+        if (open) openRows.add(id); else { openRows.delete(id); allOpen = false; }
+        b.setAttribute('aria-expanded', String(open));
+        b.textContent = open ? 'Hide fields' : 'Edit fields';
+        if (open) { const team = document.getElementById('f-team-' + id); if (team) team.focus(); }
+      } else if (b.dataset.menu) {
+        if (menuFor === b.dataset.menu) closeMenu(true); else openMenu(b, b.dataset.menu);
+      }
+    });
+    v.addEventListener('keydown', e => {
+      const g = e.target.closest && e.target.closest('.grip');
+      if (!g || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+      e.preventDefault();
+      const id = g.closest('tr.task').dataset.id;
+      if (moveTask(id, e.key === 'ArrowUp' ? -1 : 1)) {
+        pendingFocus = 'grip-' + id;
+        renderTasks();
+      }
+    });
+    v.addEventListener('dragstart', e => {
+      const g = e.target.closest && e.target.closest('.grip');
+      if (!g) return;
+      const tr = g.closest('tr.task');
+      dragId = tr.dataset.id;
+      tr.classList.add('dragging');
+      try {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', dragId);
+        e.dataTransfer.setDragImage(tr, 20, 20);
+      } catch (err) {}
+    });
+    v.addEventListener('dragover', e => {
+      if (!dragId) return;
+      const tr = e.target.closest && e.target.closest('tr.task');
+      if (!tr) return;
+      e.preventDefault();
+      $$('tr.drop-before, tr.drop-after', v).forEach(r => r.classList.remove('drop-before', 'drop-after'));
+      if (tr.dataset.id === dragId) return;
+      const rect = tr.getBoundingClientRect();
+      tr.classList.add(e.clientY < rect.top + rect.height / 2 ? 'drop-before' : 'drop-after');
+    });
+    v.addEventListener('drop', e => {
+      if (!dragId) return;
+      const tr = e.target.closest && e.target.closest('tr.task');
+      e.preventDefault();
+      if (tr && tr.dataset.id !== dragId) {
+        const before = tr.classList.contains('drop-before');
+        const from = state.tasks.findIndex(t => t.id === dragId);
+        const [t] = state.tasks.splice(from, 1);
+        let to = state.tasks.findIndex(x => x.id === tr.dataset.id);
+        if (!before) to += 1;
+        state.tasks.splice(to, 0, t);
+        changed();
+      }
+      dragId = null;
+      renderTasks();
+    });
+    v.addEventListener('dragend', () => {
+      if (!dragId) return;
+      dragId = null;
+      $$('tr.dragging, tr.drop-before, tr.drop-after', v).forEach(r => r.classList.remove('dragging', 'drop-before', 'drop-after'));
+    });
+  }
+
+  /* ---------- Row menu ---------- */
+  function openMenu(btn, id) {
+    const menu = $('#row-menu');
+    const i = state.tasks.findIndex(t => t.id === id);
+    if (i < 0) return;
+    closeMenu(false);
+    menuFor = id;
+    $('#menu-up').disabled = i === 0;
+    $('#menu-down').disabled = i === state.tasks.length - 1;
+    btn.setAttribute('aria-expanded', 'true');
+    menu.hidden = false;
+    const r = btn.getBoundingClientRect();
+    const mw = menu.offsetWidth, mh = menu.offsetHeight;
+    let left = Math.min(r.right - mw, window.innerWidth - mw - 8);
+    left = Math.max(8, left);
+    let top = r.bottom + 4;
+    if (top + mh > window.innerHeight - 8) top = Math.max(8, r.top - mh - 4);
+    menu.style.left = left + 'px';
+    menu.style.top = top + 'px';
+    const first = $$('button:not(:disabled)', menu)[0];
+    if (first) first.focus();
+  }
+  function closeMenu(refocus) {
+    const menu = $('#row-menu');
+    if (!menu || menu.hidden) { menuFor = null; return; }
+    menu.hidden = true;
+    const btn = menuFor && document.getElementById('menu-' + menuFor);
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); if (refocus) btn.focus(); }
+    menuFor = null;
+  }
+  function bindMenu() {
+    const menu = $('#row-menu');
+    menu.addEventListener('click', e => {
+      const b = e.target.closest('button[data-act]');
+      if (!b || b.disabled || !menuFor) return;
+      const id = menuFor;
+      const act = b.dataset.act;
+      closeMenu(false);
+      if (act === 'up' || act === 'down') {
+        if (moveTask(id, act === 'up' ? -1 : 1)) { pendingFocus = 'menu-' + id; renderTasks(); }
+      } else if (act === 'dup') duplicateTask(id);
+      else if (act === 'del') deleteTask(id);
+    });
+    menu.addEventListener('keydown', e => {
+      const items = $$('button:not(:disabled)', menu);
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'Escape') { e.preventDefault(); closeMenu(true); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+      else if (e.key === 'Tab') closeMenu(false);
+    });
+    document.addEventListener('pointerdown', e => {
+      if (menuFor && !e.target.closest('#row-menu') && !e.target.closest('[data-menu]')) closeMenu(false);
+    });
+    window.addEventListener('resize', () => closeMenu(false));
+    window.addEventListener('scroll', () => closeMenu(false), { passive: true });
+  }
+
+  /* ---------- Matrix view ---------- */
+  function matrixShell() {
+    return '<div class="view-head"><h2>Where AI fits</h2>' +
+      '<p class="lede">Every figure here is worked out from the numbers on the Tasks tab. Change a weight in How the scores work and the chart moves with it.</p></div>' +
+      '<div class="figs" id="figs"></div>' +
+      '<div class="panel chart-panel">' +
+        '<div class="chart-head"><h3>AI fit against hours in scope</h3>' +
+        '<div class="legend" aria-hidden="true"><span><i class="swatch start"></i>Start here</span><span><i class="swatch other"></i>Low or medium risk</span><span><i class="swatch high"></i>High risk</span></div></div>' +
+        '<div class="chart-box" id="chart"></div>' +
+        '<p class="chart-key" id="chart-key"></p>' +
+        '<p class="chart-note">The dashed lines split the chart at the high AI fit mark and at the median hours of your tasks. Point at a dot for its figures, or select it to open its pilot brief.</p>' +
+      '</div>' +
+      '<div class="panel start" id="start"></div>' +
+      '<div class="panel">' +
+        '<div class="table-head"><h3>All tasks</h3><div class="tools">' +
+          '<div class="field"><label for="sort-by">Sort by</label><select id="sort-by">' + SORTS.map(s => '<option value="' + s.id + '">' + esc(s.label) + '</option>').join('') + '</select></div>' +
+          '<button type="button" class="btn" id="copy-results">Copy results</button>' +
+        '</div></div>' +
+        '<div class="mt-wrap" id="matrix-table"></div>' +
+        '<p class="hint" style="margin-top:10px">Yearly cost = hours in scope × weeks per year × loaded hourly cost, all from your inputs. It is what the work costs now, not a saving.</p>' +
+      '</div>' +
+      '<div class="panel how" id="how">' +
+        '<h3 id="how-title">How the scores work</h3>' +
+        '<div class="how-grid">' +
+          '<div class="how-text" id="how-text"></div>' +
+          '<form class="how-form" id="weights-form" aria-labelledby="how-title">' +
+            '<fieldset><legend>AI fit weights</legend>' +
+              WEIGHT_FIELDS.map(f => '<div class="w-row"><label for="w-' + f.key + '">' + esc(f.label) + '<span class="hint" style="display:block;font-weight:400">' + esc(f.hint) + '</span></label>' +
+                '<input type="number" inputmode="numeric" min="0" max="100" step="1" id="w-' + f.key + '" data-w="' + f.key + '">' +
+                '<span class="w-share" id="w-share-' + f.key + '"></span></div>').join('') +
+            '</fieldset>' +
+            '<fieldset><legend>Category limits, 0 to 100</legend>' +
+              LIMIT_FIELDS.map(f => '<div class="l-row"><label for="l-' + f.key + '">' + esc(f.label) + '</label>' +
+                '<input type="number" inputmode="numeric" min="0" max="100" step="1" id="l-' + f.key + '" data-l="' + f.key + '"></div>').join('') +
+            '</fieldset>' +
+            '<p class="error" id="weights-note" role="alert"></p>' +
+            '<div><button type="button" class="btn" id="reset-weights">Reset to defaults</button></div>' +
+          '</form>' +
+        '</div>' +
+      '</div>';
+  }
+  function renderMatrix() {
+    const v = $('#view-matrix');
+    if (!v.dataset.built) {
+      v.innerHTML = matrixShell();
+      v.dataset.built = '1';
+      bindMatrix();
+    }
+    syncWeightsForm();
+    renderMatrixResults();
+  }
+  function syncWeightsForm() {
+    WEIGHT_FIELDS.forEach(f => { const el = $('#w-' + f.key); if (el && document.activeElement !== el) el.value = state.weights[f.key]; });
+    LIMIT_FIELDS.forEach(f => { const el = $('#l-' + f.key); if (el && document.activeElement !== el) el.value = state.limits[f.key]; });
+    const s = $('#sort-by');
+    if (s) s.value = state.sortBy;
+  }
+  function renderMatrixResults() {
+    const res = results();
+    $('#figs').innerHTML = figsHtml(res);
+    $('#start').innerHTML = startHtml(res);
+    $('#matrix-table').innerHTML = matrixTableHtml(res);
+    $('#how-text').innerHTML = howHtml(res);
+    const total = state.weights.input + state.weights.rules + state.weights.digital;
+    WEIGHT_FIELDS.forEach(f => {
+      const el = $('#w-share-' + f.key);
+      if (el) el.textContent = total > 0 ? Math.round(state.weights[f.key] / total * 100) + '%' : '0%';
+    });
+    const notes = [];
+    if (total <= 0) notes.push('Give at least one weight a value above 0, or every task scores 0.');
+    if (state.limits.midFit > state.limits.highFit) notes.push('Medium AI fit is above high AI fit, so the high mark is used for both.');
+    if (state.limits.lowRisk > state.limits.midRisk) notes.push('Low risk is above medium risk, so the low mark is used for both.');
+    $('#weights-note').textContent = notes.join(' ');
+    drawChart(true);
+  }
+  function figsHtml(res) {
+    const n = res.rows.length;
+    const maxCount = Math.max(1, ...CATEGORIES.map(c => res.counts[c.id]));
+    return '<div class="panel fig"><p class="fig-n" id="fig-hours">' + fmtH(res.totalHours) + '</p>' +
+      '<p class="fig-l">hours a week in scope, across ' + n + ' ' + plural(n, 'task', 'tasks') + ' (people × hours each)</p></div>' +
+      '<div class="panel fig"><p class="fig-n accent" id="fig-top3">' + esc(money(res.topCost)) + '</p>' +
+      '<p class="fig-l">' + (res.start.length
+        ? 'estimated yearly cost of the work in the top ' + res.start.length + ', from your numbers: ' + fmtH(res.topHours) + ' h a week × ' + fmtN(state.weeks) + ' weeks × ' + esc(moneyRate(state.rate)) + '. What it costs now, not a saving.'
+        : 'no task qualifies for Start here yet, so there is no top 3 to cost') + '</p></div>' +
+      '<div class="panel fig fig-cats"><p class="fig-t">Tasks per category</p><div class="cats" id="cat-counts">' +
+      CATEGORIES.map(c => '<div class="cat-row" data-cat="' + c.id + '"><span>' + esc(c.label) + '</span>' +
+        '<span class="bar"><span style="width:' + Math.round(res.counts[c.id] / maxCount * 100) + '%"></span></span>' +
+        '<span class="cat-n">' + res.counts[c.id] + '</span></div>').join('') +
+      '</div></div>';
+  }
+  function startHtml(res) {
+    const L = res.L;
+    const head = '<div class="start-head"><h3 class="accent-h">Start here</h3>';
+    if (!res.rows.length) return head + '<p class="quiet">Add tasks on the Tasks tab to see where to start.</p></div>';
+    if (!res.start.length) {
+      return head + '<p class="quiet">No task has an AI fit of at least ' + L.midFit + ' with low or medium risk. Look at the Investigate tasks with the people who do them, or check the inputs on the Tasks tab.</p></div>';
+    }
+    return head + '<p class="quiet">The top ' + res.start.length + ' by AI fit × hours in scope, among tasks with an AI fit of at least ' + L.midFit + ' and low or medium risk.</p></div>' +
+      '<ol class="start-list" id="start-list">' + res.start.map(r => {
+        const id = esc(r.t.id);
+        return '<li class="start-item">' +
+          '<span class="rank" aria-label="Rank ' + r.startRank + '">' + r.startRank + '</span>' +
+          '<div><p class="si-name">' + esc(r.t.name || 'Untitled task') + '</p>' +
+          '<p class="si-meta">' + esc(r.t.team || 'No team') + ' · ' + esc(catLabel(r.cat)) + ' · AI fit ' + r.fit + ' · risk ' + r.risk + ' (' + r.level + ')</p></div>' +
+          '<div class="si-figs"><p><strong>' + fmtH(r.hours) + ' h</strong> a week</p><p><strong>' + esc(money(r.yearly)) + '</strong> a year, estimated</p></div>' +
+          '<button type="button" class="btn" id="brief-' + id + '" data-brief="' + id + '">Make a pilot brief</button>' +
+          '</li>';
+      }).join('') + '</ol>';
+  }
+  function sortedRows(res) {
+    const rows = res.rows.slice();
+    const by = state.sortBy;
+    if (by === 'priority') rows.sort((a, b) => (b.priority - a.priority) || (a.i - b.i));
+    else if (by === 'fit') rows.sort((a, b) => (b.fitRaw - a.fitRaw) || (a.i - b.i));
+    else if (by === 'hours') rows.sort((a, b) => (b.hours - a.hours) || (a.i - b.i));
+    else if (by === 'risk') rows.sort((a, b) => (b.risk - a.risk) || (a.i - b.i));
+    return rows;
+  }
+  function matrixTableHtml(res) {
+    if (!res.rows.length) return '<p class="quiet">No tasks yet.</p>';
+    return '<table class="tt tt-matrix"><thead><tr>' +
+      '<th>No.</th><th>Task</th><th class="num">Hours a week</th><th class="num">Yearly cost, estimated</th><th>AI fit</th><th>Risk</th><th>Category</th>' +
+      '</tr></thead><tbody>' + sortedRows(res).map(r => '<tr data-id="' + esc(r.t.id) + '"' + (r.startRank ? ' class="is-start"' : '') + '>' +
+        '<td class="c-no">' + r.no + '</td>' +
+        '<td class="c-task"><span class="mt-name">' + esc(r.t.name || 'Untitled task') + '</span><span class="mt-team">' + esc(r.t.team || 'No team') + ' · ' + fmtN(r.t.people) + ' × ' + fmtN(r.t.hours) + ' h</span>' +
+          (r.startRank ? '<span class="tag">Start here ' + r.startRank + '</span>' : '') + '</td>' +
+        '<td class="num" data-l="Hours a week">' + fmtH(r.hours) + '</td>' +
+        '<td class="num" data-l="Yearly cost, estimated">' + esc(money(r.yearly)) + '</td>' +
+        '<td data-l="AI fit"><span class="meter"><span class="bar"><span style="width:' + r.fit + '%"></span></span><span class="meter-n">' + r.fit + '</span></span></td>' +
+        '<td data-l="Risk"><span class="meter risk"><span class="bar"><span style="width:' + r.risk + '%"></span></span><span class="meter-n">' + r.risk + '</span><span class="risk-l">' + r.level + '</span></span></td>' +
+        '<td data-l="Category" class="c-cat">' + esc(catLabel(r.cat)) + '</td>' +
+        '</tr>').join('') + '</tbody></table>';
+  }
+  function howHtml(res) {
+    const L = res.L;
+    const w = state.weights;
+    const ptsRows = (title, list) => list.map((o, k) => '<tr>' + (k === 0 ? '<th rowspan="' + list.length + '" scope="rowgroup">' + title + '</th>' : '') + '<td>' + esc(o.label) + '</td><td class="num">' + o.points + '</td></tr>').join('');
+    return '<h4>Hours in scope</h4><p>People who do it × hours each a week.</p>' +
+      '<h4>Yearly cost of the work</h4><p>Hours in scope × <strong>' + fmtN(state.weeks) + '</strong> weeks × <strong>' + esc(moneyRate(state.rate)) + '</strong> an hour, both set on the Tasks tab. It estimates what the work costs in staff time now. It is not a saving and not removable payroll: a pilot with a measured baseline is how you find out what changes.</p>' +
+      '<h4>AI fit, 0 to 100</h4><p>A weighted average of the points below, using your weights: structured inputs <strong>' + w.input + '</strong>, clear rules <strong>' + w.rules + '</strong>, digital data <strong>' + w.digital + '</strong>.</p>' +
+      '<table class="pts-table"><thead><tr><th scope="col">Factor</th><th scope="col">Answer</th><th scope="col" class="num">Points</th></tr></thead><tbody>' +
+        ptsRows('Work starts from', INPUTS) + ptsRows("How it's decided", DECISIONS) + ptsRows('Data already digital', DIGITALS) +
+      '</tbody></table>' +
+      '<h4>Risk, 0 to 100</h4><p>Cost of a mistake (low 1, medium 2, high 3) × how it\'s decided (clear rules 1, some judgment 2, mostly judgment 3), out of 9. Low risk is up to <strong>' + L.lowRisk + '</strong>, medium up to <strong>' + L.midRisk + '</strong>, high above that.</p>' +
+      '<h4>Categories</h4><ul>' +
+        '<li><strong>Automate</strong>: AI fit ' + L.highFit + ' or more, and risk ' + L.lowRisk + ' or less.</li>' +
+        '<li><strong>AI drafts, a person approves</strong>: AI fit ' + L.highFit + ' or more, and risk above ' + L.lowRisk + '.</li>' +
+        '<li><strong>Investigate</strong>: AI fit from ' + L.midFit + ' up to ' + L.highFit + '.</li>' +
+        '<li><strong>Keep it human</strong>: AI fit below ' + L.midFit + '.</li></ul>' +
+      '<h4>Start here</h4><p>Tasks with AI fit ' + L.midFit + ' or more and risk ' + L.midRisk + ' or less, ranked by AI fit ÷ 100 × hours in scope. The top 3 are listed.</p>';
+  }
+  function bindMatrix() {
+    const v = $('#view-matrix');
+    v.addEventListener('input', e => {
+      const el = e.target;
+      if (el.dataset.w) {
+        state.weights[el.dataset.w] = Math.round(numIn(el.value, 100));
+        changed();
+        renderMatrixResults();
+      } else if (el.dataset.l) {
+        state.limits[el.dataset.l] = Math.round(numIn(el.value, 100));
+        changed();
+        renderMatrixResults();
+      } else if (el.id === 'sort-by') {
+        state.sortBy = SORTS.some(s => s.id === el.value) ? el.value : 'priority';
+        changed();
+        $('#matrix-table').innerHTML = matrixTableHtml(results());
+      }
+    });
+    $('#weights-form').addEventListener('submit', e => e.preventDefault());
+    v.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.brief) openBrief(b.dataset.brief);
+      else if (b.id === 'copy-results') copyText(resultsTsv(), 'Results');
+      else if (b.id === 'reset-weights') {
+        withUndo('Weights and limits reset to the defaults.', () => {
+          state.weights = { ...DEFAULT_WEIGHTS };
+          state.limits = { ...DEFAULT_LIMITS };
+        });
+      }
+    });
+    const chart = $('#chart');
+    chart.addEventListener('pointerover', e => { const g = e.target.closest('.pt'); if (g) showTip(g); });
+    chart.addEventListener('pointerout', e => { const g = e.target.closest('.pt'); if (g && !g.contains(e.relatedTarget)) hideTip(g); });
+    chart.addEventListener('focusin', e => { const g = e.target.closest('.pt'); if (g) showTip(g); });
+    chart.addEventListener('focusout', e => { const g = e.target.closest('.pt'); if (g) hideTip(g); });
+    chart.addEventListener('click', e => { const g = e.target.closest('.pt'); if (g) openBrief(g.dataset.id); });
+    chart.addEventListener('keydown', e => {
+      const g = e.target.closest('.pt');
+      if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openBrief(g.dataset.id); }
+    });
+    if (typeof ResizeObserver === 'function') {
+      const ro = new ResizeObserver(() => requestAnimationFrame(() => drawChart(false)));
+      ro.observe(chart);
+    } else {
+      window.addEventListener('resize', () => drawChart(false));
+    }
+  }
+  function resultsTsv() {
+    const res = results();
+    const head = ['No.', 'Task', 'Team', 'People', 'Hours each a week', 'Hours in scope a week', 'Yearly cost, estimated', 'AI fit', 'Risk', 'Risk level', 'Category', 'Start here'];
+    const clean = s => String(s).replace(/[\t\r\n]+/g, ' ');
+    const body = sortedRows(res).map(r => [r.no, r.t.name, r.t.team, r.t.people, r.t.hours, fmtH(r.hours), Math.round(r.yearly), r.fit, r.risk, r.level, catLabel(r.cat), r.startRank || '']);
+    return [head].concat(body).map(row => row.map(clean).join('\t')).join('\n');
+  }
+  function openBrief(id) {
+    if (!taskById(id)) return;
+    state.planTaskId = id;
+    changed();
+    if (currentView() === 'plan') renderPlan(); else location.hash = 'plan';
+  }
+
+  /* ---------- Chart ---------- */
+  function niceTicks(maxRaw) {
+    const raw = maxRaw / 4;
+    const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * pow).find(s => s >= raw) || 10 * pow;
+    const max = Math.ceil(maxRaw / step - 1e-9) * step;
+    const ticks = [];
+    for (let v = 0; v <= max + 1e-9; v += step) ticks.push(Math.round(v * 1000) / 1000);
+    return { max, ticks };
+  }
+  function median(arr) {
+    const a = arr.slice().sort((x, y) => x - y);
+    if (!a.length) return 0;
+    const m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+  }
+  function textW(s) {
+    measureCtx.font = LABEL_FONT;
+    return Math.ceil(measureCtx.measureText(s).width);
+  }
+  function overlap(a, b) {
+    const x = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+    const y = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+    return x * y;
+  }
+  function truncate(s, n) { return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; }
+  function quadLabel(text, maxW) {
+    if (textW(text) <= maxW) return [text];
+    const k = text.indexOf(', ');
+    return k > 0 ? [text.slice(0, k + 1), text.slice(k + 2)] : [text];
+  }
+  function drawChart(force) {
+    const box = $('#chart');
+    if (!box || $('#view-matrix').hidden) return;
+    const W = Math.floor(box.getBoundingClientRect().width);
+    if (W < 80) return;
+    if (!force && W === lastChartWidth) return;
+    lastChartWidth = W;
+    const res = results();
+    const rows = res.rows;
+    const keyEl = $('#chart-key');
+    if (!rows.length) {
+      box.innerHTML = '<p class="quiet">Add tasks on the Tasks tab to see them on the chart.</p>';
+      keyEl.textContent = '';
+      return;
+    }
+    const L = res.L;
+    const narrow = W < 560;
+    const H = Math.round(Math.min(540, Math.max(narrow ? 360 : 380, W * 0.5)));
+    const m = { l: narrow ? 34 : 44, r: 10, t: 30, b: 48 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const yt = niceTicks(Math.max(1, ...rows.map(r => r.hours)));
+    const sx = f => m.l + (f / 100) * pw;
+    const sy = h => m.t + ph - (h / yt.max) * ph;
+    const parts = [];
+    const fixed = [];
+
+    // Grid and ticks
+    [0, 20, 40, 60, 80, 100].forEach(f => {
+      parts.push('<line class="c-grid" x1="' + sx(f) + '" x2="' + sx(f) + '" y1="' + m.t + '" y2="' + (m.t + ph) + '"/>');
+      parts.push('<text class="c-tick" x="' + sx(f) + '" y="' + (m.t + ph + 18) + '" text-anchor="middle">' + f + '</text>');
+    });
+    yt.ticks.forEach(h => {
+      parts.push('<line class="c-grid" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + sy(h) + '" y2="' + sy(h) + '"/>');
+      parts.push('<text class="c-tick" x="' + (m.l - 6) + '" y="' + (sy(h) + 4) + '" text-anchor="end">' + fmtH(h) + '</text>');
+    });
+    parts.push('<line class="c-axis" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + (m.t + ph) + '" y2="' + (m.t + ph) + '"/>');
+    parts.push('<text class="c-axis-label" x="0" y="14">Hours a week in scope</text>');
+    parts.push('<text class="c-axis-label" x="' + (m.l + pw / 2) + '" y="' + (H - 6) + '" text-anchor="middle">AI fit, 0 to 100</text>');
+
+    // Split lines
+    const qx = sx(L.highFit);
+    const med = rows.length > 1 ? median(rows.map(r => r.hours)) : yt.max / 2;
+    const qy = sy(med);
+    parts.push('<line class="c-ref" x1="' + qx + '" x2="' + qx + '" y1="' + m.t + '" y2="' + (m.t + ph) + '"/>');
+    parts.push('<line class="c-ref" x1="' + m.l + '" x2="' + (m.l + pw) + '" y1="' + qy + '" y2="' + qy + '"/>');
+    const refX = 'High fit from ' + L.highFit;
+    const refY = 'Median ' + fmtH(med) + ' h';
+
+    // Points in pixel space, nudging exact duplicates apart
+    const pts = rows.map(r => ({ r, cx: sx(r.fit), cy: sy(r.hours) }));
+    pts.forEach((p, k) => {
+      for (let j = 0; j < k; j++) {
+        if (Math.abs(pts[j].cx - p.cx) < 3 && Math.abs(pts[j].cy - p.cy) < 3) { p.cx += 7; p.cy -= 7; j = -1; }
+      }
+    });
+    const dotBoxes = pts.map(p => ({ x: p.cx - 9, y: p.cy - 9, w: 18, h: 18 }));
+    const bounds = { x0: m.l + 2, x1: W - 2, y0: m.t - 2, y1: m.t + ph - 2 };
+    const badness = (box, ignore) => {
+      let s = 0;
+      if (box.x < bounds.x0 || box.x + box.w > bounds.x1 || box.y < bounds.y0 || box.y + box.h > bounds.y1) s += 100000;
+      fixed.forEach(f => { s += overlap(box, f) * 6; });
+      dotBoxes.forEach((d, k) => { if (k !== ignore) s += overlap(box, d) * 12; });
+      return s;
+    };
+
+    // Reference line labels and quadrant labels, placed where they avoid dots
+    const LH = 16;
+    const placeFixed = (linesArr, cands, cls, optional) => {
+      const w = Math.max(...linesArr.map(textW));
+      const h = linesArr.length * LH;
+      let best = null;
+      cands.forEach((c, k) => {
+        const x = c.anchor === 'end' ? c.x - w : c.x;
+        const y = c.vAlign === 'bottom' ? c.y - h : c.y;
+        const b = { x: x - 2, y, w: w + 4, h };
+        const score = badness(b, -1) + k;
+        if (!best || score < best.score) best = { score, b, c };
+      });
+      if (optional && best.score > 40) return;
+      fixed.push(best.b);
+      linesArr.forEach((ln, k) => {
+        parts.push('<text class="' + cls + '" x="' + best.c.x + '" y="' + (best.b.y + 12 + k * LH) + '" text-anchor="' + (best.c.anchor || 'start') + '">' + esc(ln) + '</text>');
+      });
+    };
+    placeFixed([refX], [
+      { x: qx + 6, y: m.t + 4 }, { x: qx - 6, y: m.t + 4, anchor: 'end' },
+      { x: qx + 6, y: m.t + ph - 6, vAlign: 'bottom' }, { x: qx - 6, y: m.t + ph - 6, vAlign: 'bottom', anchor: 'end' }
+    ], 'c-tick strong');
+    placeFixed([refY], [
+      { x: m.l + pw - 4, y: qy - 4, vAlign: 'bottom', anchor: 'end' }, { x: m.l + pw - 4, y: qy + 4, anchor: 'end' },
+      { x: m.l + 6, y: qy - 4, vAlign: 'bottom' }, { x: m.l + 6, y: qy + 4 }
+    ], 'c-tick strong');
+    const leftW = qx - m.l - 16, rightW = m.l + pw - qx - 16;
+    const corners = (x0, x1, y0, y1, first) => {
+      const c = {
+        tl: { x: x0 + 6, y: y0 + 4 }, tr: { x: x1 - 6, y: y0 + 4, anchor: 'end' },
+        bl: { x: x0 + 6, y: y1 - 6, vAlign: 'bottom' }, br: { x: x1 - 6, y: y1 - 6, vAlign: 'bottom', anchor: 'end' }
+      };
+      return [first].concat(['tl', 'tr', 'bl', 'br'].filter(k => k !== first)).map(k => c[k]);
+    };
+    placeFixed(quadLabel('Lower fit, more hours', leftW), corners(m.l, qx, m.t, qy, 'tl'), 'c-quad', true);
+    placeFixed(quadLabel('Higher fit, more hours', rightW), corners(qx, m.l + pw + 2, m.t, qy, 'tr'), 'c-quad', true);
+    placeFixed(quadLabel('Lower fit, fewer hours', leftW), corners(m.l, qx, qy, m.t + ph, 'bl'), 'c-quad', true);
+    placeFixed(quadLabel('Higher fit, fewer hours', rightW), corners(qx, m.l + pw + 2, qy, m.t + ph, 'br'), 'c-quad', true);
+
+    // Dot labels: try names in several spots, then shorter names, then the task number
+    const placed = [];
+    const order = pts.map((p, k) => ({ p, k })).sort((a, b) => ((b.p.r.startRank ? 1 : 0) - (a.p.r.startRank ? 1 : 0)) || (a.p.r.startRank - b.p.r.startRank) || (b.p.r.hours - a.p.r.hours));
+    const numbered = [];
+    const labelParts = [];
+    order.forEach(({ p, k }) => {
+      const full = p.r.t.name || 'Untitled task';
+      const variants = [full, truncate(full, 24), truncate(full, 16), String(p.r.no)].filter((s, i, a) => a.indexOf(s) === i);
+      let best = null;
+      for (let vi = 0; vi < variants.length; vi++) {
+        const text = variants[vi];
+        const w = textW(text) + 2, h = 16;
+        const near = [
+          { x: p.cx + 11, y: p.cy - h / 2, c: 0 },
+          { x: p.cx - 11 - w, y: p.cy - h / 2, c: 1 },
+          { x: p.cx - w / 2, y: p.cy - 12 - h, c: 2 },
+          { x: p.cx - w / 2, y: p.cy + 12, c: 2 },
+          { x: p.cx + 7, y: p.cy - 9 - h, c: 3 },
+          { x: p.cx + 7, y: p.cy + 9, c: 3 },
+          { x: p.cx - 7 - w, y: p.cy - 9 - h, c: 4 },
+          { x: p.cx - 7 - w, y: p.cy + 9, c: 4 }
+        ];
+        const far = [
+          { x: p.cx + 26, y: p.cy - h / 2, c: 20, lead: true },
+          { x: p.cx - 26 - w, y: p.cy - h / 2, c: 21, lead: true },
+          { x: p.cx - w / 2, y: p.cy - 28 - h, c: 22, lead: true },
+          { x: p.cx - w / 2, y: p.cy + 28, c: 22, lead: true },
+          { x: p.cx + 18, y: p.cy - 24 - h, c: 23, lead: true },
+          { x: p.cx + 18, y: p.cy + 24, c: 23, lead: true },
+          { x: p.cx - 18 - w, y: p.cy - 24 - h, c: 24, lead: true },
+          { x: p.cx - 18 - w, y: p.cy + 24, c: 24, lead: true }
+        ];
+        let localBest = null;
+        near.concat(far).forEach(c => {
+          const b = { x: c.x, y: c.y, w, h };
+          let s = badness(b, k) + c.c;
+          placed.forEach(q => { s += overlap(b, q) * 12; });
+          if (!localBest || s < localBest.s) localBest = { s, b, c, text };
+        });
+        const clean = localBest.s < 50;
+        localBest.s += vi * 60;
+        if (!best || localBest.s < best.s) best = localBest;
+        if (clean) break;
+      }
+      placed.push(best.b);
+      if (best.text === String(p.r.no) && best.text !== full) numbered.push(p.r);
+      if (best.c.lead) {
+        const bx = Math.max(best.b.x, Math.min(p.cx, best.b.x + best.b.w));
+        const by = Math.max(best.b.y, Math.min(p.cy, best.b.y + best.b.h));
+        labelParts.push('<line class="c-leader" x1="' + p.cx + '" y1="' + p.cy + '" x2="' + bx + '" y2="' + by + '"/>');
+      }
+      labelParts.push('<text class="c-label' + (p.r.startRank ? ' start' : '') + '" x="' + (best.b.x + 1) + '" y="' + (best.b.y + 12) + '">' + esc(best.text) + '</text>');
+    });
+    parts.push(labelParts.join(''));
+
+    // Dots on top
+    pts.forEach(p => {
+      const r = p.r;
+      const cls = 'pt' + (r.startRank ? ' start' : '') + (r.level === 'high' ? ' high' : '');
+      const name = r.t.name || 'Untitled task';
+      const desc = name + ': AI fit ' + r.fit + ', ' + fmtH(r.hours) + ' hours a week, risk ' + r.risk + ' (' + r.level + '), ' + catLabel(r.cat) + (r.startRank ? ', start here ' + r.startRank : '') + '. Opens its pilot brief.';
+      parts.push('<g class="' + cls + '" tabindex="0" role="button" data-id="' + esc(r.t.id) + '" data-x="' + p.cx + '" data-y="' + p.cy + '" aria-label="' + esc(desc) + '">' +
+        '<circle class="halo" cx="' + p.cx + '" cy="' + p.cy + '" r="' + (r.startRank ? 11 : 10) + '"/>' +
+        '<circle class="dot" cx="' + p.cx + '" cy="' + p.cy + '" r="' + (r.startRank ? 7 : 6) + '"/>' +
+        '<circle class="hit" cx="' + p.cx + '" cy="' + p.cy + '" r="14"/></g>');
+    });
+
+    box.innerHTML = '<svg id="chart-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="group" aria-label="Chart of AI fit against hours a week in scope, one dot per task">' + parts.join('') + '</svg><div class="tip" id="chart-tip" hidden></div>';
+    keyEl.textContent = numbered.length
+      ? 'Numbered dots: ' + numbered.sort((a, b) => a.no - b.no).map(r => r.no + ' ' + (r.t.name || 'Untitled task')).join(' · ')
+      : '';
+  }
+  function showTip(g) {
+    const tip = $('#chart-tip');
+    const r = results().rows.find(x => x.t.id === g.dataset.id);
+    if (!tip || !r) return;
+    g.classList.add('hot');
+    tip.innerHTML = '';
+    const add = (cls, text, tag) => { const el = document.createElement(tag || 'div'); if (cls) el.className = cls; el.textContent = text; tip.append(el); };
+    add('', r.t.name || 'Untitled task', 'strong');
+    add('tip-v', 'AI fit ' + r.fit + ' · ' + fmtH(r.hours) + ' h a week');
+    add('tip-v', 'Risk ' + r.risk + ' (' + r.level + ') · ' + money(r.yearly) + ' a year, estimated');
+    add('', catLabel(r.cat) + (r.startRank ? ' · Start here ' + r.startRank : ''));
+    add('tip-h', 'Select to open its pilot brief');
+    tip.hidden = false;
+    const box = $('#chart');
+    const x = +g.dataset.x, y = +g.dataset.y;
+    const tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = x + 16;
+    if (left + tw > box.clientWidth) left = x - 16 - tw;
+    left = Math.max(0, left);
+    let top = y - th / 2;
+    top = Math.max(0, Math.min(top, box.clientHeight - th));
+    tip.style.left = left + 'px';
+    tip.style.top = top + 'px';
+  }
+  function hideTip(g) {
+    const tip = $('#chart-tip');
+    if (g) g.classList.remove('hot');
+    if (tip) tip.hidden = true;
+  }
+
+  /* ---------- Plan view ---------- */
+  function planTask(res) {
+    if (state.planTaskId && taskById(state.planTaskId)) return taskById(state.planTaskId);
+    if (res.start.length) return res.start[0].t;
+    return state.tasks[0] || null;
+  }
+  function generatedBrief(t, r) {
+    const name = (t.name || '').trim() || 'this task';
+    const lname = lowerFirst(name);
+    const team = (t.team || '').trim() || 'the team';
+    const toolsRaw = (t.tools || '').trim();
+    const tools = toolsRaw ? 'the tools the team uses now (' + toolsRaw + ')' : 'the tools the team uses now';
+    const inp = byId(INPUTS, t.input);
+    const ppl = fmtN(t.people) + ' ' + plural(t.people, 'person', 'people');
+    const scope = 'Scope: ' + ppl + ' in ' + team + ', about ' + fmtH(r.hours) + ' hours a week of this work, for four weeks, in ' + tools + '.';
+    const c = r.cat;
+    const covers = {
+      automate: 'For ' + lname + ', AI handles each item from the incoming ' + inp.noun + ', following the rules the team uses today, and records the result where the team records it now. A person checks a sample each day and every item that fails a check. ' + scope,
+      draft: 'For ' + lname + ', AI prepares a first draft of each item from the incoming ' + inp.noun + '. A person in ' + team + ' reviews, edits and approves every draft before anything is sent or saved. ' + scope,
+      investigate: 'A trial on past work. For ' + lname + ', AI processes a set of last month\'s ' + inp.noun + ', and the team compares its output with what they actually did. Nothing it produces is used for real work during the pilot. ' + scope,
+      human: 'AI does not do this work. For ' + lname + ', the pilot tests one small helper for the person doing it, such as a summary of the ' + inp.noun + ' or a faster way to find what they look up. The person makes every decision. ' + scope
+    }[c];
+    const leaves = [];
+    leaves.push(t.team ? 'Work outside ' + team + '.' : 'Work done by other teams.');
+    if (c === 'automate') leaves.push('Unusual items, and anything that fails a check: those go to a person.');
+    if (c === 'draft') leaves.push('Sending, paying or committing anything without a person\'s approval.');
+    if (c === 'investigate') leaves.push('Live work: the trial uses past items only.');
+    if (c === 'human') leaves.push('Any decision: the person still makes every one.');
+    if (t.digital === 'partly') leaves.push('Work that arrives on paper or isn\'t recorded digitally: the pilot uses only what is already digital.');
+    if (t.digital === 'no') leaves.push('Paper records beyond what the pilot needs: note what is missing instead of digitising everything.');
+    if (t.mistake === 'high') leaves.push('Items above an agreed value or risk level: a person handles those from start to finish.');
+    leaves.push(toolsRaw ? 'Changes to the tools themselves (' + toolsRaw + ').' : 'Changes to the tools themselves.');
+    const reviewWho = {
+      automate: 'A person in ' + team + ' who does this work today',
+      draft: 'The person in ' + team + ' who would have done the item',
+      investigate: 'Two people in ' + team + ' who do this work',
+      human: 'The person doing the work'
+    }[c];
+    const reviewWhen = {
+      automate: 'Every item in week 3, then a sample each day, plus every item that fails a check.',
+      draft: 'Every draft, before it is sent or saved.',
+      investigate: 'Every output, side by side with what the team actually did.',
+      human: 'Each time the helper is used: the person decides what to keep.'
+    }[c];
+    const successMeasure = {
+      automate: 'Hours a week the team spends on ' + lname + ', with the error rate no higher than the baseline',
+      draft: 'Hours a week on ' + lname + ', with every item still approved by a person',
+      investigate: 'Out of every 100 past items, how many AI got right without changes',
+      human: 'Minutes per item the person spends finding or retyping information'
+    }[c];
+    const stops = [
+      'Errors are higher than the baseline two weeks in a row.',
+      'Checking the AI output takes longer than doing the work did.',
+      t.mistake === 'high' ? 'A single high-cost mistake gets past the review step.' : 'A mistake reaches a customer or the accounts.'
+    ];
+    if (c === 'draft') stops.push('Reviewers start approving drafts without reading them.');
+    if (c === 'investigate') stops.push('By the end of week 3, AI output matches the team\'s work less often than the target.');
+    stops.push('The people who do the work say it makes the job harder, and the reason can\'t be fixed within a week.');
+    const weeks = {
+      automate: [
+        'Write down the rules with the people who do the work. Run AI on last month\'s items and compare with what the team did.',
+        'Run alongside the team: AI does each new item while the team still does it by hand. Compare every result.',
+        'AI does the work and a person checks every item. Log each correction and the time spent checking.',
+        'Move to checking a sample. Measure hours, error rate and turnaround against the baseline. Decide: continue, change the scope, or stop.'
+      ],
+      draft: [
+        'Collect recent examples with the final versions people approved. Use them to set up the drafts.',
+        'AI drafts while the person works as usual. Compare the two and note what they would change and why.',
+        'The person works from the AI draft and approves each one. Log edits and time per item.',
+        'Measure hours, error rate and turnaround against the baseline. Decide: continue, change the scope, or stop.'
+      ],
+      investigate: [
+        'Interview two or three people who do the work, using the questions below. Write down the steps and the exceptions.',
+        'Run AI on a set of past items. Compare its output with what the team did.',
+        'Go through the differences with the team. Mark which steps AI got right and which need a person.',
+        'Decide: move it to a live pilot, narrow the scope, or keep it human.'
+      ],
+      human: [
+        'Watch the work being done. Note where time goes on finding or retyping information.',
+        'Try one small helper, such as a summary of the inputs, on past items.',
+        'The person uses the helper on live work and keeps every decision.',
+        'Ask the person whether it helped, and compare time per item with the baseline.'
+      ]
+    }[c];
+    const questions = [
+      'Walk me through the last one you did, start to finish.',
+      'Which step takes the longest, and why?',
+      'What makes one item harder than another?',
+      'Where do mistakes come from, and who catches them today?'
+    ];
+    questions.push({
+      docs: 'How many different layouts do the documents come in?',
+      email: 'How many of these messages are the same few requests?',
+      forms: 'Which fields are often missing or wrong?',
+      mixed: 'Which places does this pull from, and which is hardest to work with?'
+    }[t.input]);
+    if (t.decide !== 'rules') questions.push('When you use judgment here, what are you weighing up?');
+    if (t.digital !== 'yes') questions.push('Which parts are still on paper or only in someone\'s head?');
+    if (toolsRaw) questions.push('In the tools you use for this (' + toolsRaw + '), what do you wish you didn\'t have to do?');
+    questions.push('What would you need to see before you trusted a first draft from AI?');
+    return {
+      covers,
+      leaves: leaves.join('\n'),
+      baseHours: 'About ' + fmtH(r.hours) + ' (estimate)',
+      baseErrors: '',
+      baseTurn: '',
+      reviewWho,
+      reviewWhen,
+      successMeasure,
+      successTarget: '',
+      stops: stops.join('\n'),
+      week1: weeks[0], week2: weeks[1], week3: weeks[2], week4: weeks[3],
+      questions: questions.join('\n')
+    };
+  }
+  function briefValues(t, r) {
+    const gen = generatedBrief(t, r);
+    const saved = state.briefs[t.id] || {};
+    const out = {};
+    BRIEF_TEXT_KEYS.forEach(k => { out[k] = typeof saved[k] === 'string' ? saved[k] : gen[k]; });
+    out.ai = saved.ai || null;
+    return out;
+  }
+  function taField(key, label, value, rows, hint, aiKey) {
+    const id = aiKey ? 'b-ai-' + aiKey : 'b-' + key;
+    return '<div class="field"><label for="' + id + '">' + esc(label) + '</label>' + (hint ? '<p class="hint">' + esc(hint) + '</p>' : '') +
+      '<textarea id="' + id + '" ' + (aiKey ? 'data-ai="' + aiKey + '"' : 'data-b="' + key + '"') + ' rows="' + (rows || 3) + '">' + esc(value) + '</textarea></div>';
+  }
+  function inField(key, label, value, placeholder) {
+    return '<div class="field"><label for="b-' + key + '">' + esc(label) + '</label>' +
+      '<input type="text" id="b-' + key + '" data-b="' + key + '" value="' + esc(value) + '" placeholder="' + esc(placeholder || '') + '" autocomplete="off"></div>';
+  }
+  function renderPlan() {
+    const v = $('#view-plan');
+    const res = results();
+    if (!state.tasks.length) {
+      v.innerHTML = '<div class="view-head"><h2>Pilot brief</h2><p class="lede">Add a task on the Tasks tab first. The brief is built from it.</p></div>' +
+        '<div><a class="btn primary" href="#tasks" id="plan-go-tasks">Go to Tasks</a></div>';
+      return;
+    }
+    const t = planTask(res);
+    const r = res.rows.find(x => x.t.id === t.id);
+    const b = briefValues(t, r);
+    const why = whyText(r, res.L);
+    v.innerHTML =
+      '<div class="view-head"><h2>Pilot brief</h2><p class="lede">One page to agree before a pilot starts. It is written from the task\'s answers: edit any of it. A pilot with a measured baseline is how you find out what AI changes.</p></div>' +
+      '<div class="plan-bar">' +
+        '<div class="field"><label for="plan-task">Task</label><select id="plan-task">' +
+          res.rows.map(x => '<option value="' + esc(x.t.id) + '"' + (x.t.id === t.id ? ' selected' : '') + '>' + esc((x.t.name || 'Untitled task') + (x.startRank ? ' (start here ' + x.startRank + ')' : ' (' + catLabel(x.cat) + ')')) + '</option>').join('') +
+        '</select></div>' +
+        '<div class="plan-actions">' +
+          '<button type="button" class="btn ai-only" id="ask-claude">Ask Claude for an approach</button>' +
+          '<button type="button" class="btn primary" id="copy-brief">Copy brief as Markdown</button>' +
+          '<button type="button" class="btn quiet" id="reset-brief">Reset this brief</button>' +
+        '</div>' +
+      '</div>' +
+      '<div id="ai-panel" aria-live="polite"></div>' +
+      '<div class="plan-wrap"><div class="plan-grid">' +
+        '<article class="panel brief" id="brief" aria-labelledby="brief-title">' +
+          '<div><h3 class="brief-title" id="brief-title">Pilot brief: ' + esc(t.name || 'Untitled task') + '</h3>' +
+          '<p class="brief-sub">' + esc(t.team || 'No team') + ' · ' + esc(catLabel(r.cat)) + ' · AI fit ' + r.fit + ' · risk ' + r.risk + ' (' + r.level + ') · drafted ' + today() + '</p></div>' +
+          '<section class="b-sec"><h4>What the pilot covers</h4>' + taField('covers', 'Covers', b.covers, 4) + taField('leaves', 'Leaves out (one per line)', b.leaves, 4) + '</section>' +
+          '<section class="b-sec"><h4>Baseline to measure before starting</h4><p class="hint">Measure these for one or two normal weeks before the pilot starts, the same way you will measure them during it. The hours start as your estimate from the Tasks tab.</p>' +
+            '<div class="b-grid">' + inField('baseHours', 'Hours a week', b.baseHours) + inField('baseErrors', 'Error rate', b.baseErrors, 'For example 4 in 100 need fixing') + inField('baseTurn', 'Turnaround', b.baseTurn, 'For example 2 working days') + '</div></section>' +
+          '<section class="b-sec"><h4>Review step</h4><div class="b-grid">' + inField('reviewWho', 'Who checks the AI output', b.reviewWho) + taField('reviewWhen', 'When they check it', b.reviewWhen, 2) + '</div></section>' +
+          '<section class="b-sec"><h4>What success looks like</h4><div class="b-grid">' + taField('successMeasure', 'What you measure', b.successMeasure, 2) + inField('successTarget', 'Target the team picks', b.successTarget, 'Agree this number before the pilot starts') + '</div></section>' +
+          '<section class="b-sec"><h4>Stop rules</h4>' + taField('stops', 'Stop and review if (one per line)', b.stops, 4) + '</section>' +
+          '<section class="b-sec"><h4>Four-week outline</h4><div class="b-weeks">' +
+            [1, 2, 3, 4].map(n => taField('week' + n, 'Week ' + n, b['week' + n], 3)).join('') + '</div></section>' +
+          (b.ai ? '<section class="b-sec" id="brief-approach"><h4>Approach</h4><p class="ai-note">Accepted from a draft by Claude. Check it and edit it like the rest of the brief.</p>' +
+            taField('', 'How AI could handle it', b.ai.approach, 4, '', 'approach') +
+            taField('', 'Risks (one per line)', b.ai.risks, 3, '', 'risks') +
+            taField('', 'What to keep human (one per line)', b.ai.keepHuman, 3, '', 'keepHuman') +
+            taField('', 'What to measure (one per line)', b.ai.measure, 3, '', 'measure') +
+            '<div><button type="button" class="btn quiet" id="remove-approach">Remove this section</button></div></section>' : '') +
+          '<section class="b-sec"><h4>Questions to ask the people who do the work</h4>' + taField('questions', 'Questions (one per line)', b.questions, 6) + '</section>' +
+        '</article>' +
+        '<aside class="panel facts" aria-label="About this task">' +
+          '<h3>About this task</h3>' +
+          '<dl>' +
+            '<div class="row"><dt>Hours in scope</dt><dd>' + fmtH(r.hours) + ' h a week</dd></div>' +
+            '<div class="row"><dt>Yearly cost of the work, estimated</dt><dd>' + esc(money(r.yearly)) + '</dd></div>' +
+            '<div class="row"><dt>AI fit</dt><dd>' + r.fit + ' of 100</dd></div>' +
+            '<div class="row"><dt>Risk</dt><dd>' + r.risk + ' of 100, ' + r.level + '</dd></div>' +
+            '<div class="row"><dt>Category</dt><dd>' + esc(catLabel(r.cat)) + '</dd></div>' +
+            '<div class="row"><dt>Start here</dt><dd>' + (r.startRank ? 'Number ' + r.startRank : 'Not in the top 3') + '</dd></div>' +
+          '</dl>' +
+          '<p class="why">' + esc(why) + '</p>' +
+          '<p class="hint">' + esc(fmtN(t.people) + ' ' + plural(t.people, 'person', 'people') + ' × ' + fmtN(t.hours) + ' h each · ' + lab(INPUTS, t.input) + ' · ' + lab(DECISIONS, t.decide) + ' · mistake cost ' + lab(MISTAKES, t.mistake).toLowerCase() + ' · digital: ' + lab(DIGITALS, t.digital).toLowerCase() + (t.tools ? ' · ' + t.tools : '')) + '</p>' +
+          '<p class="note">The cost is worked out from your numbers: ' + fmtH(r.hours) + ' h × ' + fmtN(state.weeks) + ' weeks × ' + esc(moneyRate(state.rate)) + '. It is what the work costs now, not what a pilot will save. The baseline and the pilot tell you that.</p>' +
+          '<div><button type="button" class="btn" id="edit-task">Edit this task</button></div>' +
+        '</aside>' +
+      '</div></div>';
+    renderAiPanel();
+    $$('#view-plan textarea').forEach(autoGrow);
+  }
+  function whyText(r, L) {
+    const fitPart = r.fit >= L.highFit ? 'AI fit ' + r.fit + ' is at or above ' + L.highFit : (r.fit >= L.midFit ? 'AI fit ' + r.fit + ' is between ' + L.midFit + ' and ' + L.highFit : 'AI fit ' + r.fit + ' is below ' + L.midFit);
+    let riskPart = '';
+    if (r.fit >= L.highFit) riskPart = r.risk <= L.lowRisk ? ' and risk ' + r.risk + ' is at or below ' + L.lowRisk : ' and risk ' + r.risk + ' is above ' + L.lowRisk;
+    const c = byId(CATEGORIES, r.cat);
+    return fitPart + riskPart + ', so this is ' + c.label + ': ' + c.why + '.';
+  }
+  function autoGrow(el) {
+    if (FIELD_SIZING) return;
+    el.style.height = 'auto';
+    el.style.height = Math.max(el.scrollHeight + 2, 64) + 'px';
+  }
+  function renderAiPanel() {
+    const p = $('#ai-panel');
+    if (!p) return;
+    const t = planTask(results());
+    const btn = $('#ask-claude');
+    const busy = ai.busyFor && t && ai.busyFor === t.id;
+    if (btn) { btn.disabled = !!busy; btn.textContent = busy ? 'Asking Claude…' : 'Ask Claude for an approach'; }
+    if (!sample && !ai.draft) { p.innerHTML = ''; return; }
+    if (busy) {
+      p.innerHTML = '<div class="panel ai-box" id="ai-busy"><p>Asking Claude how AI could handle "' + esc(t.name || 'Untitled task') + '"…</p><div class="ai-actions"><button type="button" class="btn" id="ai-cancel">Cancel</button></div></div>';
+      return;
+    }
+    if (ai.error) {
+      p.innerHTML = '<div class="panel ai-box"><p class="error" id="ai-error">' + esc(ai.error) + '</p></div>';
+      return;
+    }
+    const d = ai.draft;
+    if (!d || !t || d.taskId !== t.id) { p.innerHTML = ''; return; }
+    const list = arr => arr.length ? '<ul>' + arr.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="quiet">Nothing given.</p>';
+    p.innerHTML = '<div class="panel ai-box" id="ai-draft" role="region" aria-label="Draft by Claude">' +
+      '<p class="ai-label">Draft by Claude: check it before you use it.</p>' +
+      '<h4>How AI could handle it</h4><p>' + esc(d.approach) + '</p>' + (d.steps.length ? list(d.steps) : '') +
+      '<h4>Risks</h4>' + list(d.risks) +
+      '<h4>What to keep human</h4>' + list(d.keepHuman) +
+      '<h4>What to measure</h4>' + list(d.measure) +
+      '<div class="ai-actions"><button type="button" class="btn primary" id="ai-accept">Accept into brief</button><button type="button" class="btn" id="ai-discard">Discard</button></div>' +
+      '</div>';
+  }
+  function approachPrompt(t, r, b) {
+    const cut = (s, n) => String(s || '').slice(0, n);
+    return [
+      'You help a small or mid-sized business plan a four-week pilot that uses AI for one recurring task.',
+      'Use only the facts below and be specific to this task. Do not promise savings, give percentages or invent numbers. Plain English, short sentences, no markdown.',
+      '',
+      'Task: ' + cut(t.name || 'Untitled task', 200),
+      'Team: ' + cut(t.team || 'not given', 80),
+      'People who do it: ' + fmtN(t.people) + '; hours each per week: ' + fmtN(t.hours) + '; hours in scope per week: ' + fmtH(r.hours),
+      'The work starts from: ' + lab(INPUTS, t.input),
+      'How it is decided: ' + lab(DECISIONS, t.decide),
+      'Cost of a mistake: ' + lab(MISTAKES, t.mistake),
+      'Data already digital: ' + lab(DIGITALS, t.digital),
+      'Tools used today: ' + cut(t.tools || 'not given', 200),
+      'Category from the team\'s own scoring: ' + catLabel(r.cat) + ' (AI fit ' + r.fit + ' of 100, risk ' + r.risk + ' of 100)',
+      'What the pilot covers: ' + cut(b.covers, 1500),
+      'What it leaves out: ' + cut(lines(b.leaves).join('; '), 1000),
+      '',
+      'Reply with JSON only, no other text, in exactly this shape:',
+      '{"approach": "2 to 4 sentences on how AI could handle this task", "steps": ["short step"], "risks": ["risk"], "keepHuman": ["what a person should keep doing"], "measure": ["what to measure"]}',
+      'Each list has 2 to 5 items of one sentence each.'
+    ].join('\n');
+  }
+  function validateApproach(x) {
+    if (!x || typeof x !== 'object') return null;
+    const s = v => typeof v === 'string' ? v.trim().slice(0, 1500) : '';
+    const list = v => Array.isArray(v) ? v.map(i => typeof i === 'string' ? i.trim().slice(0, 400) : '').filter(Boolean).slice(0, 8) : [];
+    const out = { approach: s(x.approach), steps: list(x.steps), risks: list(x.risks), keepHuman: list(x.keepHuman), measure: list(x.measure) };
+    if (!out.approach || !(out.risks.length || out.keepHuman.length || out.measure.length)) return null;
+    return out;
+  }
+  async function askClaude() {
+    const res = results();
+    const t = planTask(res);
+    if (!t || !sample) return;
+    const r = res.rows.find(x => x.t.id === t.id);
+    const b = briefValues(t, r);
+    const token = ++ai.token;
+    ai.busyFor = t.id;
+    ai.error = '';
+    ai.draft = null;
+    renderAiPanel();
+    try {
+      const raw = await ask(approachPrompt(t, r, b));
+      if (token !== ai.token) return;
+      const d = validateApproach(raw);
+      if (!d) ai.error = 'Claude\'s answer wasn\'t in the expected shape: try again.';
+      else ai.draft = Object.assign({ taskId: t.id }, d);
+    } catch (e) {
+      if (token !== ai.token) return;
+      ai.error = e && e.code === 'rate_limited' ? 'Claude is busy: try again in a minute.' : 'Claude couldn\'t answer: try again in a minute.';
+    }
+    ai.busyFor = null;
+    if (currentView() === 'plan') renderAiPanel();
+  }
+  function acceptDraft() {
+    const d = ai.draft;
+    if (!d || !taskById(d.taskId)) return;
+    const brief = state.briefs[d.taskId] || (state.briefs[d.taskId] = {});
+    brief.ai = {
+      approach: d.approach + (d.steps.length ? '\n' + d.steps.map(s => '- ' + s).join('\n') : ''),
+      risks: d.risks.join('\n'),
+      keepHuman: d.keepHuman.join('\n'),
+      measure: d.measure.join('\n')
+    };
+    ai.draft = null;
+    changed();
+    renderPlan();
+    toast('Approach added to the brief. Check it before you share it.');
+    const sec = $('#brief-approach');
+    if (sec) { try { sec.scrollIntoView({ block: 'start' }); } catch (e) {} }
+  }
+  function briefMarkdown(t) {
+    const res = results();
+    const r = res.rows.find(x => x.t.id === t.id);
+    const b = briefValues(t, r);
+    const bullets = text => { const l = lines(text); return l.length ? l.map(s => '- ' + s) : ['- Not set yet']; };
+    const val = s => (String(s || '').trim() || 'Not set yet');
+    const out = [];
+    out.push('# Pilot brief: ' + (t.name || 'Untitled task'), '');
+    out.push((t.team || 'No team') + ' · ' + fmtN(t.people) + ' ' + plural(t.people, 'person', 'people') + ' × ' + fmtN(t.hours) + ' h = ' + fmtH(r.hours) + ' h a week · AI fit ' + r.fit + ' · Risk ' + r.risk + ' (' + r.level + ') · ' + catLabel(r.cat));
+    out.push('Yearly cost of the work, estimated from our own numbers: ' + money(r.yearly) + ' (' + fmtH(r.hours) + ' h × ' + fmtN(state.weeks) + ' weeks × ' + moneyRate(state.rate) + ' an hour). This is what the work costs now, not a saving.');
+    out.push('Drafted ' + today() + '.', '');
+    out.push('## What the pilot covers', '', val(b.covers), '');
+    out.push('## What it leaves out', '', ...bullets(b.leaves), '');
+    out.push('## Baseline to measure before starting', '', '- Hours a week: ' + val(b.baseHours), '- Error rate: ' + val(b.baseErrors), '- Turnaround: ' + val(b.baseTurn), '');
+    out.push('## Review step', '', '- Who checks the AI output: ' + val(b.reviewWho), '- When: ' + val(b.reviewWhen), '');
+    out.push('## What success looks like', '', '- Measure: ' + val(b.successMeasure), '- Target the team picked: ' + val(b.successTarget), '');
+    out.push('## Stop rules', '', 'Stop and review if:', '', ...bullets(b.stops), '');
+    out.push('## Four-week outline', '');
+    [1, 2, 3, 4].forEach(n => out.push('- Week ' + n + ': ' + val(b['week' + n]).replace(/\s*\n\s*/g, ' ')));
+    out.push('');
+    if (b.ai) {
+      out.push('## Approach', '', '_Started from a draft by Claude and checked by the team._', '');
+      const al = String(b.ai.approach || '').split(/\r?\n/);
+      const para = al.filter(s => !/^\s*[-*•]\s+/.test(s)).join(' ').trim();
+      const steps = al.filter(s => /^\s*[-*•]\s+/.test(s)).map(s => '- ' + s.replace(/^\s*[-*•]\s+/, '').trim());
+      if (para) out.push(para, '');
+      if (steps.length) out.push(...steps, '');
+      out.push('### Risks', '', ...bullets(b.ai.risks), '');
+      out.push('### What to keep human', '', ...bullets(b.ai.keepHuman), '');
+      out.push('### What to measure', '', ...bullets(b.ai.measure), '');
+    }
+    out.push('## Questions to ask the people who do the work', '', ...bullets(b.questions), '');
+    out.push('Figures are estimates worked out from the team\'s own inputs in Task Triage.');
+    return out.join('\n');
+  }
+  function bindPlan() {
+    const v = $('#view-plan');
+    v.addEventListener('input', e => {
+      const el = e.target;
+      if (el.tagName === 'TEXTAREA') autoGrow(el);
+      const t = planTask(results());
+      if (!t) return;
+      if (el.dataset.b) {
+        const brief = state.briefs[t.id] || (state.briefs[t.id] = {});
+        brief[el.dataset.b] = el.value.slice(0, 6000);
+        changed();
+      } else if (el.dataset.ai) {
+        const brief = state.briefs[t.id] || (state.briefs[t.id] = {});
+        brief.ai = brief.ai || { approach: '', risks: '', keepHuman: '', measure: '' };
+        brief.ai[el.dataset.ai] = el.value.slice(0, 6000);
+        changed();
+      } else if (el.id === 'plan-task') {
+        if (taskById(el.value)) {
+          state.planTaskId = el.value;
+          ai.error = '';
+          changed();
+          renderPlan();
+          const sel = $('#plan-task');
+          if (sel) sel.focus();
+        }
+      }
+    });
+    v.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const t = planTask(results());
+      if (b.id === 'ask-claude') askClaude();
+      else if (b.id === 'ai-cancel') { ai.token++; ai.busyFor = null; renderAiPanel(); }
+      else if (b.id === 'ai-accept') acceptDraft();
+      else if (b.id === 'ai-discard') { ai.draft = null; renderAiPanel(); }
+      else if (b.id === 'copy-brief' && t) copyText(briefMarkdown(t), 'Brief');
+      else if (b.id === 'reset-brief' && t) {
+        withUndo('Brief reset to the version written from the task.', () => { delete state.briefs[t.id]; });
+      } else if (b.id === 'remove-approach' && t) {
+        withUndo('Approach section removed.', () => { if (state.briefs[t.id]) delete state.briefs[t.id].ai; });
+      } else if (b.id === 'edit-task' && t) {
+        openRows.add(t.id);
+        pendingFocus = 'f-name-' + t.id;
+        location.hash = 'tasks';
+      }
+    });
+  }
+
+  /* ---------- Copy data / Paste data ---------- */
+  function backupText() {
+    return JSON.stringify({ app: 'Task Triage', format: 't4-' + SLUG, v: 1, copied: today(), state }, null, 2);
+  }
+  function bindData() {
+    $('#copy-data').addEventListener('click', () => copyText(backupText(), 'Your data'));
+    $('#paste-data').addEventListener('click', () => {
+      $('#paste-text').value = '';
+      $('#paste-error').textContent = '';
+      openDialog($('#dlg-paste'));
+      $('#paste-text').focus();
+    });
+    $('#paste-cancel').addEventListener('click', () => closeDialog($('#dlg-paste')));
+    $('#form-paste').addEventListener('submit', async e => {
+      e.preventDefault();
+      const err = $('#paste-error');
+      let parsed;
+      try { parsed = JSON.parse($('#paste-text').value); }
+      catch (x) { err.textContent = 'That isn\'t a backup this app can read. Paste the whole text from Copy data.'; return; }
+      const s = parsed && isState(parsed.state) ? parsed.state : (isState(parsed) ? parsed : null);
+      if (!s) { err.textContent = 'That text has no task list in it. Paste the whole text from Copy data.'; return; }
+      const next = migrate(deepCopy(s));
+      closeDialog($('#dlg-paste'));
+      const ok = await confirmBox('Replace your data?', 'This replaces your ' + state.tasks.length + ' ' + plural(state.tasks.length, 'task', 'tasks') + ', weights and briefs with the ' + next.tasks.length + ' ' + plural(next.tasks.length, 'task', 'tasks') + ' in the backup.', 'Replace');
+      if (!ok) return;
+      ai.draft = null;
+      withUndo('Data replaced from the backup.', () => { state = next; });
+    });
+    $('#form-confirm').addEventListener('submit', e => { e.preventDefault(); finishConfirm(true); });
+    $('#confirm-cancel').addEventListener('click', () => finishConfirm(false));
+    $('#dlg-confirm').addEventListener('cancel', () => finishConfirm(false));
+    $('#dlg-confirm').addEventListener('close', () => { if (confirmResolve) finishConfirm(false); });
+    $('#form-copy').addEventListener('submit', e => { e.preventDefault(); closeDialog($('#dlg-copy')); });
+  }
+
+  /* ---------- CSV import ---------- */
+  function parseCsv(text) {
+    text = String(text || '').replace(/^\uFEFF/, '');
+    const first = text.split(/\r?\n/, 1)[0] || '';
+    const count = ch => first.split(ch).length - 1;
+    const d = count('\t') ? '\t' : (count(';') > count(',') ? ';' : ',');
+    const rows = [];
+    let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell.trim() === '') { q = true; cell = ''; }
+      else if (c === d) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows.map(r => r.map(c => c.trim())).filter(r => r.some(c => c !== ''));
+  }
+  function guessMap(headers) {
+    const pairs = [];
+    IMPORT_FIELDS.forEach(f => {
+      headers.forEach((h, col) => {
+        const hn = norm(h);
+        if (!hn) return;
+        let score = 0;
+        if (hn === norm(f.label) || hn === f.key) score = 100;
+        else f.syn.forEach(s => {
+          if (hn === s) score = Math.max(score, 90);
+          else if (hn.startsWith(s)) score = Math.max(score, 50 + s.length);
+          else if (hn.includes(s)) score = Math.max(score, 20 + s.length);
+        });
+        if (score) pairs.push({ key: f.key, col, score });
+      });
+    });
+    pairs.sort((a, b) => b.score - a.score);
+    const map = {}, used = new Set();
+    pairs.forEach(p => { if (map[p.key] == null && !used.has(p.col)) { map[p.key] = p.col; used.add(p.col); } });
+    IMPORT_FIELDS.forEach(f => { if (map[f.key] == null) map[f.key] = -1; });
+    return map;
+  }
+  function exact(list, s) { const o = list.find(x => norm(x.label) === s || x.id === s); return o ? o.id : null; }
+  function toInput(v) {
+    const s = norm(v); if (!s) return null;
+    return exact(INPUTS, s) || (/pdf|doc|scan|paper|letter|contract|invoice|attach/.test(s) ? 'docs'
+      : /mail|chat|slack|teams|message|inbox|phone|call/.test(s) ? 'email'
+      : /mix|various|several|multiple/.test(s) ? 'mixed'
+      : /form|structur|data|database|sheet|csv|system|crm|erp|table|record/.test(s) ? 'forms' : 'mixed');
+  }
+  function toDecide(v) {
+    const s = norm(v); if (!s) return null;
+    return exact(DECISIONS, s) || (/mostly|heavy|high|lots|expert|complex|^3$/.test(s) ? 'judgment'
+      : /some|medium|partial|mixed|bit|moderate|^2$/.test(s) ? 'some'
+      : /rule|clear|simple|fixed|none|low|standard|^1$/.test(s) ? 'rules'
+      : /judg/.test(s) ? 'judgment' : 'some');
+  }
+  function toMistake(v) {
+    const s = norm(v); if (!s) return null;
+    return exact(MISTAKES, s) || (/high|severe|critical|expensive|large|big|^3$/.test(s) ? 'high'
+      : /med|moderate|^2$/.test(s) ? 'medium'
+      : /low|minor|small|cheap|^1$/.test(s) ? 'low' : 'medium');
+  }
+  function toDigital(v) {
+    const s = norm(v); if (!s) return null;
+    return exact(DIGITALS, s) || (/part|some|mixed|half|semi/.test(s) ? 'partly'
+      : /^(y|yes|true|1)$|^yes|digital|^all|fully/.test(s) ? 'yes'
+      : /^(n|no|false|0)$|^no\b|paper|none|manual/.test(s) ? 'no' : 'partly');
+  }
+  function toNum(v, dflt, max) {
+    const n = parseFloat(String(v == null ? '' : v).replace(/[^0-9.\-]/g, ''));
+    return Number.isFinite(n) && n >= 0 ? Math.min(n, max) : dflt;
+  }
+  function importedTasks() {
+    if (!importData) return [];
+    const { rows, map } = importData;
+    const get = (row, key) => (map[key] >= 0 ? (row[map[key]] || '') : '');
+    return rows.slice(1, 501).map(row => {
+      const name = get(row, 'name').slice(0, 200);
+      if (!name) return null;
+      return {
+        id: uid(),
+        name,
+        team: get(row, 'team').slice(0, 80),
+        people: map.people >= 0 ? toNum(get(row, 'people'), 1, 10000) : 1,
+        hours: toNum(get(row, 'hours'), 0, 168),
+        input: toInput(get(row, 'input')) || 'mixed',
+        decide: toDecide(get(row, 'decide')) || 'some',
+        mistake: toMistake(get(row, 'mistake')) || 'medium',
+        digital: toDigital(get(row, 'digital')) || 'partly',
+        tools: get(row, 'tools').slice(0, 200),
+        sample: false
+      };
+    }).filter(Boolean);
+  }
+  function renderImport() {
+    const box = $('#import-map');
+    const btn = $('#import-apply');
+    const err = $('#import-error');
+    err.textContent = '';
+    if (!importData) { box.innerHTML = ''; btn.disabled = true; btn.textContent = 'Import tasks'; return; }
+    const { headers, rows, map } = importData;
+    const tasks = importedTasks();
+    const skipped = rows.length - 1 - tasks.length;
+    box.innerHTML = '<div class="field-label" style="margin-bottom:6px">Match your columns</div><div class="map-grid">' +
+      IMPORT_FIELDS.map(f => '<div class="field"><label for="map-' + f.key + '">' + esc(f.label) + '</label><select id="map-' + f.key + '" data-map="' + f.key + '">' +
+        '<option value="-1">Not in my file</option>' +
+        headers.map((h, i) => '<option value="' + i + '"' + (map[f.key] === i ? ' selected' : '') + '>' + esc(h || 'Column ' + (i + 1)) + '</option>').join('') +
+        '</select></div>').join('') + '</div>' +
+      (map.people < 0 && map.hours >= 0 ? '<p class="hint" style="margin-top:8px">No people column: each row counts as 1 person, so the hours are the total for the task.</p>' : '') +
+      '<p style="margin-top:10px" id="import-count"><strong>' + tasks.length + ' ' + plural(tasks.length, 'task', 'tasks') + '</strong> ready to import' + (skipped > 0 ? '. ' + skipped + ' ' + plural(skipped, 'row has', 'rows have') + ' no task name and will be skipped.' : '.') + '</p>' +
+      (tasks.length ? '<div class="preview-wrap" style="margin-top:8px"><table class="preview"><thead><tr><th>Task</th><th>Team</th><th>People</th><th>Hours each</th><th>Starts from</th><th>Decided</th><th>Mistake</th><th>Digital</th></tr></thead><tbody>' +
+        tasks.slice(0, 3).map(t => '<tr><td>' + esc(t.name) + '</td><td>' + esc(t.team) + '</td><td>' + fmtN(t.people) + '</td><td>' + fmtN(t.hours) + '</td><td>' + esc(lab(INPUTS, t.input)) + '</td><td>' + esc(lab(DECISIONS, t.decide)) + '</td><td>' + esc(lab(MISTAKES, t.mistake)) + '</td><td>' + esc(lab(DIGITALS, t.digital)) + '</td></tr>').join('') +
+        '</tbody></table></div>' : '');
+    btn.disabled = !tasks.length;
+    btn.textContent = tasks.length ? 'Import ' + tasks.length + ' ' + plural(tasks.length, 'task', 'tasks') : 'Import tasks';
+    if (map.name < 0) err.textContent = 'Pick which column holds the task names.';
+  }
+  function readImportText() {
+    const rows = parseCsv($('#import-text').value);
+    if (rows.length < 2) {
+      importData = null;
+      renderImport();
+      if (rows.length === 1) $('#import-error').textContent = 'Only one row found. The first row should be column names, with tasks below it.';
+      return;
+    }
+    const headers = rows[0];
+    const width = Math.max(...rows.map(r => r.length));
+    while (headers.length < width) headers.push('');
+    importData = { headers, rows, map: guessMap(headers) };
+    renderImport();
+  }
+  function openImport() {
+    importData = null;
+    $('#import-text').value = '';
+    $('#import-file').value = '';
+    $('#import-add').checked = true;
+    renderImport();
+    openDialog($('#dlg-import'));
+    $('#import-text').focus();
+  }
+  function bindImport() {
+    let timer = 0;
+    $('#import-text').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(readImportText, 200); });
+    $('#import-file').addEventListener('change', async e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const text = await f.text();
+        $('#import-text').value = text.slice(0, 500000);
+        readImportText();
+      } catch (x) {
+        $('#import-error').textContent = 'That file couldn\'t be read. Try copying the rows and pasting them instead.';
+      }
+    });
+    $('#import-map').addEventListener('input', e => {
+      const sel = e.target.closest('[data-map]');
+      if (!sel || !importData) return;
+      const key = sel.dataset.map;
+      const col = parseInt(sel.value, 10);
+      Object.keys(importData.map).forEach(k => { if (k !== key && importData.map[k] === col && col >= 0) importData.map[k] = -1; });
+      importData.map[key] = col;
+      renderImport();
+      const again = document.getElementById('map-' + key);
+      if (again) again.focus();
+    });
+    $('#import-cancel').addEventListener('click', () => closeDialog($('#dlg-import')));
+    $('#form-import').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!importData) { readImportText(); return; }
+      const tasks = importedTasks();
+      if (!tasks.length) return;
+      const replace = $('#import-replace').checked;
+      closeDialog($('#dlg-import'));
+      withUndo((replace ? 'Replaced your tasks with ' : 'Imported ') + tasks.length + ' ' + plural(tasks.length, 'task', 'tasks') + '.', () => {
+        if (replace) { state.tasks = tasks; state.briefs = {}; state.planTaskId = null; }
+        else state.tasks = state.tasks.concat(tasks);
+      });
+      importData = null;
+    });
+  }
+
+  /* ---------- Start ---------- */
+  function start(data) {
+    try {
+      let s = null;
+      if (isState(data)) s = data;
+      else {
+        try {
+          const raw = localStorage.getItem(STORE_KEY);
+          if (raw) { const d = JSON.parse(raw); if (isState(d)) s = d; }
+        } catch (e) { s = null; }
+      }
+      state = s ? migrate(deepCopy(s)) : sampleState();
+    } catch (e) {
+      state = sampleState();
+    }
+    storageOk = testStorage();
+    showView();
+    updateStatus();
+    connectCloud();
+    connectAi();
+  }
+
+  state = sampleState();
+  bindTasks();
+  bindMenu();
+  bindPlan();
+  bindData();
+  bindImport();
+  window.addEventListener('hashchange', () => { showView(); window.scrollTo(0, 0); });
+  let growTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(growTimer);
+    growTimer = setTimeout(() => { if (currentView() === 'plan') $$('#view-plan textarea').forEach(autoGrow); }, 150);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (currentView() === 'matrix') drawChart(true); }).catch(() => {});
+  try { if (self.claude && self.claude.hot && self.claude.hot.snapshot) self.claude.hot.snapshot(() => state); } catch (e) {}
+  try {
+    const hot = self.claude && self.claude.hot;
+    if (hot && hot.ready) hot.ready(start);
+    else start(hot && hot.data ? hot.data : {});
+  } catch (e) {
+    start({});
+  }
+}
+</script>
+</body>
+</html>

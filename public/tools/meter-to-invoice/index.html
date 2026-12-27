@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meter to Invoice</title>
+<meta name="description" content="Meter to Invoice is a free tool that applies each customer&#x27;s plan to their monthly usage, flags wrong-month usage and big swings, and produces a QuickBooks Online invoice import file.">
+<link rel="canonical" href="https://www.tier4intelligence.com/tools/meter-to-invoice/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Meter to Invoice turns a month of customer usage into a QuickBooks Online invoice import file. You keep each customer's plan (flat fee, base plus usage, or usage only with tiers), paste the usage export, and it works out base fees, overage and minimum charges, flags usage dated to the wrong month and big changes, and copies the approved invoices as CSV. It is a ruled table on a stone page with sky blue highlights. Also called a usage billing calculator, metered billing sheet or QuickBooks invoice import builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+:root{
+  color-scheme:light dark;
+  --page:#e7e4df;--panel:#ffffff;--ink:#111111;--quiet:#5b5752;--rule:#cfcac2;
+  --accent:#0369a1;--on-accent:#ffffff;--tint:rgba(3,105,161,.09);--shade:rgba(0,0,0,.035);
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#171513;--panel:#211e1b;--ink:#f2efea;--quiet:#a49d94;--rule:#3a3530;
+  --accent:#38bdf8;--on-accent:#171513;--tint:rgba(56,189,248,.13);--shade:rgba(255,255,255,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#171513;--panel:#211e1b;--ink:#f2efea;--quiet:#a49d94;--rule:#3a3530;
+    --accent:#38bdf8;--on-accent:#171513;--tint:rgba(56,189,248,.13);--shade:rgba(255,255,255,.04);
+  }
+}
+html{background:var(--page);color:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.5;background:var(--page);color:var(--ink)}
+a{color:var(--ink);text-underline-offset:3px}
+h1,h2,h3{margin:0}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.quiet{color:var(--quiet)}
+.small{font-size:14px}
+.num{}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input.sr:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px}
+
+/* top bar */
+.top{padding:28px 0 14px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.brand h1{font-size:clamp(32px,5vw,44px);font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.brand .purpose{margin-top:8px;color:var(--quiet);font-size:18px;max-width:60ch}
+.datactl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status{color:var(--quiet);font-size:14px;margin-right:4px}
+.tabs{border-bottom:1px solid var(--rule)}
+.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tab{display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:0 14px;color:var(--quiet);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tab:first-child{padding-left:0}
+.tab:hover{color:var(--ink)}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .count{font-weight:400}
+.tab[aria-current="page"] .count{color:var(--accent);font-weight:600}
+
+main{padding:22px 0 40px}
+main>.wrap{display:grid;gap:18px}
+.view{display:grid;gap:18px}
+.viewhead{display:grid;gap:4px}
+.viewhead h2{font-size:24px;font-weight:800;line-height:1.1}
+.viewhead p{color:var(--quiet);max-width:78ch}
+h3{font-size:19px;font-weight:800;line-height:1.2}
+
+/* controls */
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(.94)}
+.btn.plain{background:transparent;border-color:transparent;color:var(--quiet);padding:0 10px}
+.btn.plain:hover{color:var(--ink);border-color:var(--rule)}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn[disabled]:hover{border-color:var(--rule)}
+.btn.primary[disabled]:hover{border-color:var(--accent);filter:none}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:8px 10px;width:100%}
+textarea{resize:vertical;line-height:1.4}
+input[type="checkbox"]{width:22px;height:22px;min-height:0;accent-color:var(--accent);margin:0}
+input:hover,select:hover,textarea:hover{border-color:var(--quiet)}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:0}
+input[disabled],select[disabled]{opacity:.45;cursor:not-allowed}
+input[aria-invalid="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cell-in{border-color:transparent;background:transparent}
+.cell-in:hover{border-color:var(--rule)}
+.cell-in:focus{background:var(--panel);border-color:var(--ink)}
+.strong{font-weight:600}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.field{display:grid;gap:4px;font-weight:600;font-size:14px}
+label.field input,label.field select,label.field textarea{font-weight:400}
+.check{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+
+/* panels and tables */
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px;display:grid;gap:12px}
+.tablewrap{background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--quiet);padding:12px 10px 10px;border-bottom:1px solid var(--rule);vertical-align:bottom}
+td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top;overflow-wrap:anywhere}
+tbody tr:last-child td{border-bottom:0}
+th.r,td.r{text-align:right}
+tr.flash td{background:var(--tint)}
+tr.muted td{color:var(--quiet)}
+.empty{background:var(--panel);border:1px dashed var(--rule);border-radius:8px;padding:28px 20px;display:grid;gap:12px;justify-items:start}
+.samplenote{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--panel);border:1px dashed var(--quiet);border-radius:8px;padding:10px 12px 10px 16px}
+.glance{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;color:var(--quiet)}
+.glance strong{color:var(--ink)}
+.notice{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.notice p{max-width:90ch}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+.fig{padding:16px 20px;border-left:1px solid var(--rule)}
+.fig:first-child{border-left:0}
+.fig .n{font-size:44px;font-weight:800;line-height:1.05;color:var(--accent);overflow-wrap:anywhere}
+.fig .l{color:var(--ink);font-size:15px;margin-top:6px;font-weight:600}
+.fig .s{color:var(--quiet);font-size:14px}
+
+/* plans */
+.setgrid{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}
+.setgrid .full{grid-column:1/-1}
+.plans{table-layout:fixed}
+.plans td{padding:6px 6px}
+.plans th{padding:12px 6px 10px}
+.plans td.acts{white-space:nowrap}
+.plans .acts .btn{padding:0 10px}
+.plans tr.detail td{background:var(--shade)}
+.plans tr.has-detail td{border-bottom-color:transparent}
+.detailgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;padding:6px 4px 10px}
+.tiers{grid-column:1/-1;display:grid;gap:8px}
+.tier{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end}
+.tiernote{font-size:14px;color:var(--quiet)}
+.tiernote.bad{color:var(--accent);font-weight:600}
+.ratecell{display:grid;gap:2px}
+.tag{font-size:13px;color:var(--quiet);font-weight:600}
+
+/* invoices */
+.invctl{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.inline-field{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:600;font-size:14px}
+.inline-field input{width:96px}
+.lines{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.lines li{display:flex;justify-content:space-between;gap:12px}
+.lines li span:first-child{flex:1 1 auto}
+.lines li span:last-child{white-space:nowrap}
+.lines li.min{color:var(--quiet)}
+.flags{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.flag{color:var(--accent);font-weight:600;font-size:15px;line-height:1.35}
+.okflag{color:var(--quiet);font-size:14px}
+.total{font-size:19px;font-weight:800;white-space:nowrap}
+.invno{font-weight:600;white-space:nowrap}
+.sub{display:block;font-size:14px;color:var(--quiet)}
+.flagbox{border-color:var(--accent)}
+.flagbox h3{color:var(--accent)}
+.exportbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.exportbar label.field{min-width:200px}
+.preview th,.preview td{font-size:14px;padding:6px 8px;white-space:nowrap}
+pre.msg{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.45;background:var(--page);border-radius:6px;padding:12px 14px;max-height:360px;overflow:auto}
+
+/* usage */
+.drop{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;border:1px dashed var(--quiet);border-radius:8px;padding:12px 14px}
+.drop.over{background:var(--tint);border-color:var(--accent)}
+.mapgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+.radios{display:grid;gap:2px;border:0;padding:0;margin:0}
+.radios legend{font-weight:600;margin-bottom:2px;font-size:14px}
+.radios label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.radios input{width:20px;height:20px;min-height:0;accent-color:var(--accent);margin:0;flex:none}
+.radios.row{grid-auto-flow:column;justify-content:start;gap:2px 22px}
+.covers{font-weight:600}
+.covers strong{color:var(--accent)}
+.err{color:var(--accent);font-weight:600}
+.unitin{max-width:150px}
+
+/* history */
+.bars{display:flex;align-items:flex-end;gap:4px;height:46px;max-width:240px}
+.bar{flex:1 1 0;height:100%;display:flex;align-items:flex-end}
+.bar i{display:block;width:100%;border-radius:2px 2px 0 0;background:var(--quiet)}
+.bar.loaded i{background:transparent;border:2px solid var(--quiet);border-bottom:0}
+.bar.cur i{background:var(--accent);border-color:var(--accent)}
+.bar.cur.loaded i{background:var(--tint);border-color:var(--accent)}
+.bar.none i{height:1px!important;background:var(--rule);border:0}
+.barlabels{display:flex;gap:4px;max-width:240px;margin-top:3px}
+.barlabels span{flex:1 1 0;text-align:center;font-size:13px;color:var(--quiet)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--quiet);align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.lg-saved{background:var(--quiet)}
+.lg-loaded{border:2px solid var(--quiet)}
+.lg-cur{background:var(--accent)}
+.lg-cur-open{background:var(--tint);border:2px solid var(--accent)}
+.changes{margin:0;padding-left:22px;display:grid;gap:6px}
+.ai-box{border:1px solid var(--ink);border-radius:8px;padding:14px 16px;display:grid;gap:10px;background:var(--panel)}
+.drafttag{font-size:14px;font-weight:600;color:var(--quiet)}
+.up{color:var(--accent);font-weight:600}
+
+details{background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+details>summary{cursor:pointer;font-weight:600;padding:12px 16px;min-height:44px;list-style-position:inside}
+details>.inner{padding:4px 16px 18px;display:grid;gap:12px}
+.how{margin:0;padding-left:20px;display:grid;gap:8px;max-width:90ch}
+
+/* dialogs and toast */
+dialog{border:1px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg{padding:20px;display:grid;gap:14px}
+.dlg h2{font-size:24px;font-weight:800;line-height:1.1}
+.dlg-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:0 auto;max-width:600px;background:var(--ink);color:var(--page);border-radius:8px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:50;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s,transform .18s}
+#toast.show{opacity:1;pointer-events:auto;transform:none}
+#toast .btn{background:transparent;color:var(--page);border-color:var(--quiet)}
+#toast span{padding:10px 0}
+
+footer.foot{border-top:1px solid var(--rule);padding:22px 0 80px}
+footer .wrap{display:grid;gap:6px}
+footer a{font-weight:600}
+
+/* stacked layouts */
+@media (max-width:1180px){
+  .plans{table-layout:auto}
+  .stackw thead{display:none}
+  .stackw,.stackw tbody{display:block}
+  .stackw tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 12px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+  .stackw tbody tr:last-child{border-bottom:0}
+  .stackw tr.has-detail{border-bottom:0;padding-bottom:4px}
+  .stackw tr.detail{padding-top:0}
+  .stackw td{display:block;border:0;padding:0!important}
+  .stackw td.w2{grid-column:span 2}
+  .stackw td.full{grid-column:1/-1}
+  .stackw td[data-label]::before{content:attr(data-label);display:block;font-size:13px;color:var(--quiet);font-weight:600;margin:2px 0 2px 2px}
+  .stackw td.acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end}
+  .stackw .cell-in{border-color:var(--rule);background:var(--panel)}
+  .stackw tr.detail td{background:transparent}
+}
+@media (max-width:980px){
+  .stack thead{display:none}
+  .stack,.stack tbody{display:block}
+  .stack tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 14px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+  .stack tbody tr:last-child{border-bottom:0}
+  .stack td{display:block;border:0;padding:0}
+  .stack td.full{grid-column:1/-1}
+  .stack td.r{text-align:left}
+  .stack td[data-label]::before{content:attr(data-label);display:block;font-size:13px;color:var(--quiet);font-weight:600;margin:2px 0 2px 0}
+  .stack .cell-in{border-color:var(--rule);background:var(--panel)}
+  #inv-grid tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #inv-grid td:nth-child(1){order:1}
+  #inv-grid td:nth-child(2){order:2}
+  #inv-grid td:nth-child(3){order:3;grid-column:1/-1}
+  #inv-grid td:nth-child(4){order:4}
+  #inv-grid td:nth-child(6){order:5}
+  #inv-grid td:nth-child(5){order:6}
+  #inv-grid td:nth-child(7){order:7}
+  .setgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .invctl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mapgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .detailgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .stackw tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fig:nth-child(3){border-left:0}
+  .fig:nth-child(n+3){border-top:1px solid var(--rule)}
+  .radios.row{grid-auto-flow:row}
+}
+@media (max-width:560px){
+  .stack tr{grid-template-columns:minmax(0,1fr)}
+  .stack td{grid-column:1/-1}
+  #inv-grid tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #inv-grid td{grid-column:auto}
+  #inv-grid td.full,#inv-grid td:nth-child(3){grid-column:1/-1}
+  .stack2 tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .stack2 td{grid-column:auto}
+  .stack2 td.full{grid-column:1/-1}
+  .stackw tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stackw td.w2{grid-column:1/-1}
+  .datactl .status{flex-basis:100%}
+  .fig{padding:14px 16px}
+  .fig .n{font-size:26px;white-space:nowrap}
+  .setgrid,.invctl,.mapgrid,.detailgrid{grid-template-columns:minmax(0,1fr)}
+  .tier{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tier .btn{grid-column:1/-1;justify-self:start}
+  .brand .purpose{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Meter to Invoice</h1>
+      <p class="purpose">Turn monthly usage into ready-to-import QuickBooks invoices, with the overage worked out and the period checked.</p>
+    </div>
+    <div class="datactl">
+      <span class="status" id="save-status" role="status">Saved in this browser</span>
+      <button class="btn" id="copy-data" type="button" data-act="copy-data">Copy data</button>
+      <button class="btn" id="paste-data" type="button" data-act="paste-open">Paste data</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Views">
+  <div class="wrap">
+    <a class="tab" id="tab-plans" href="#plans">Plans <span class="count" id="count-plans"></span></a>
+    <a class="tab" id="tab-usage" href="#usage">Usage</a>
+    <a class="tab" id="tab-invoices" href="#invoices">Invoices <span class="count" id="count-invoices"></span></a>
+    <a class="tab" id="tab-history" href="#history">History <span class="count" id="count-history"></span></a>
+  </div>
+</nav>
+
+<main id="main">
+  <div class="wrap">
+    <div id="sample-note"></div>
+
+    <section class="view" id="view-plans" aria-labelledby="h-plans" hidden>
+      <div class="viewhead">
+        <h2 id="h-plans">Plans</h2>
+        <p>Each customer, their plan and how their invoice is built. Edit any cell. Changes save as you type.</p>
+      </div>
+      <div class="panel setgrid" id="plan-settings">
+        <label class="field" for="set-unit">Unit name, as it appears on invoices<input id="set-unit" data-s="unit" autocomplete="off"></label>
+        <label class="field" for="set-currency">Currency symbol<input id="set-currency" data-s="currency" maxlength="4" autocomplete="off"></label>
+        <label class="field" for="set-prefix">Invoice number prefix<input id="set-prefix" data-s="prefix" autocomplete="off"></label>
+        <label class="field" for="set-next">Next invoice number<input id="set-next" data-s="nextNo" inputmode="numeric" autocomplete="off"></label>
+        <p class="quiet small full" id="set-preview"></p>
+      </div>
+      <p class="glance" id="plans-glance"></p>
+      <div class="toolbar">
+        <button class="btn primary" id="add-customer" type="button" data-act="add-customer">Add customer</button>
+        <button class="btn" id="import-plans" type="button" data-act="plans-import-open">Import CSV</button>
+      </div>
+      <div id="plans-table"></div>
+    </section>
+
+    <section class="view" id="view-usage" aria-labelledby="h-usage" hidden>
+      <div class="viewhead">
+        <h2 id="h-usage">Usage</h2>
+        <p>Paste or upload your usage export. Each name is matched to a customer on the Plans tab, ignoring case and extra spaces. Names that don't match are listed so you can match them by hand.</p>
+      </div>
+      <form class="panel" id="us-form" novalidate>
+        <h3>Add a usage file</h3>
+        <p class="quiet">Either one row per customer per month or period (customer, period start and end or a month, units), or one row per event (customer, date, units). Events are added up into calendar months.</p>
+        <div class="drop" id="us-drop">
+          <input class="sr" type="file" id="us-file" accept=".csv,.tsv,.txt,text/csv">
+          <label class="btn" for="us-file">Choose a CSV file</label>
+          <span class="quiet">or drop it here, or paste it below.</span>
+        </div>
+        <label class="field" for="us-text">CSV text (the first row is the headers)
+          <textarea id="us-text" rows="6" spellcheck="false" placeholder="Customer,Period start,Period end,Units"></textarea>
+        </label>
+        <div id="us-map"></div>
+        <div id="us-preview"></div>
+      </form>
+      <div id="us-added"></div>
+      <div id="us-months"></div>
+      <div id="us-unknown"></div>
+      <div id="us-rows"></div>
+      <div id="us-files"></div>
+    </section>
+
+    <section class="view" id="view-invoices" aria-labelledby="h-invoices" hidden>
+      <div class="viewhead">
+        <h2 id="h-invoices">Invoices</h2>
+        <p>Each active customer's invoice for the billing month, worked out from their plan and usage. Check the flags, approve the invoices, then copy the QuickBooks import file. This doesn't connect to QuickBooks or send invoices: you import the file yourself and check it there.</p>
+      </div>
+      <div class="panel invctl" id="inv-controls"></div>
+      <div id="inv-banner"></div>
+      <div id="inv-figures"></div>
+      <div id="inv-nf"></div>
+      <div id="inv-table"></div>
+      <div id="inv-export"></div>
+      <details id="inv-how">
+        <summary>How this is worked out</summary>
+        <div class="inner" id="inv-how-body"></div>
+      </details>
+    </section>
+
+    <section class="view" id="view-history" aria-labelledby="h-history" hidden>
+      <div class="viewhead">
+        <h2 id="h-history">History</h2>
+        <p>Saved billing runs. Each run keeps the month, each customer's units and total, and the date you approved it. The change check on the Invoices tab compares against these.</p>
+      </div>
+      <div id="h-save"></div>
+      <div id="h-compare"></div>
+      <div id="h-ai"></div>
+      <div id="h-runs"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><a href="https://tier4intelligence.com" target="_blank" rel="noopener">Made by Tier 4 Intelligence</a></p>
+    <p class="quiet small">Your data stays in this browser. Nothing you enter is sent anywhere.</p>
+  </div>
+</footer>
+
+<dialog id="plans-dialog" aria-labelledby="pi-title">
+  <form class="dlg" id="pi-form" novalidate>
+    <h2 id="pi-title">Import customers and plans from CSV</h2>
+    <p class="quiet">One row per customer. Plan types: Flat, Base plus usage, Usage only. Write tiers like <span class="strong">1-25000@0.04; 25001-100000@0.03; 100001+@0.02</span>.</p>
+    <div class="toolbar">
+      <input class="sr" id="pi-file" type="file" accept=".csv,.tsv,.txt,text/csv">
+      <label class="btn" for="pi-file">Choose a CSV file</label>
+      <button class="btn plain" id="pi-template" type="button" data-act="plans-template">Copy a blank template</button>
+    </div>
+    <label class="field" for="pi-text">Or paste CSV here (the first row is the headers)
+      <textarea id="pi-text" rows="6" spellcheck="false"></textarea>
+    </label>
+    <div id="pi-map"></div>
+    <div id="pi-preview"></div>
+    <fieldset class="radios" id="pi-mode">
+      <legend>What to do with it</legend>
+      <label><input type="radio" name="pi-mode" id="pi-mode-add" value="add" checked> Add to the list. A row with a name already here updates that customer.</label>
+      <label><input type="radio" name="pi-mode" id="pi-mode-replace" value="replace"> Replace the whole list</label>
+    </fieldset>
+    <div class="dlg-actions">
+      <button class="btn" id="pi-cancel" type="button" data-act="dialog-close" data-dialog="plans-dialog">Cancel</button>
+      <button class="btn primary" id="pi-go" type="submit" disabled>Import</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="paste-dialog" aria-labelledby="paste-title">
+  <form class="dlg" id="paste-form" novalidate>
+    <h2 id="paste-title">Paste data</h2>
+    <p class="quiet">Paste data you copied from Meter to Invoice with Copy data. It replaces everything here.</p>
+    <label class="field" for="paste-text">Data
+      <textarea id="paste-text" rows="9" spellcheck="false"></textarea>
+    </label>
+    <p class="err" id="paste-error" role="alert"></p>
+    <div id="paste-confirm" class="ai-box" hidden>
+      <p id="paste-confirm-text"></p>
+      <div class="dlg-actions">
+        <button class="btn" id="paste-back" type="button" data-act="paste-back">Back</button>
+        <button class="btn primary" id="paste-replace" type="button" data-act="paste-replace">Replace my data</button>
+      </div>
+    </div>
+    <div class="dlg-actions" id="paste-actions">
+      <button class="btn" id="paste-cancel" type="button" data-act="dialog-close" data-dialog="paste-dialog">Cancel</button>
+      <button class="btn primary" id="paste-check" type="submit">Check and continue</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="cf-title">
+  <div class="dlg">
+    <h2 id="cf-title">Are you sure?</h2>
+    <p id="cf-text"></p>
+    <div class="dlg-actions">
+      <button class="btn" id="cf-cancel" type="button" data-act="dialog-close" data-dialog="confirm-dialog">Cancel</button>
+      <button class="btn primary" id="cf-ok" type="button" data-act="confirm-ok">OK</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="copy-dialog" aria-labelledby="copy-title">
+  <div class="dlg">
+    <h2 id="copy-title">Copy by hand</h2>
+    <p class="quiet">This browser didn't let the page copy. The text is selected below: press Ctrl+C or Cmd+C, or long-press to copy.</p>
+    <label class="sr" for="copy-text">Text to copy</label>
+    <textarea id="copy-text" rows="12" readonly spellcheck="false"></textarea>
+    <div class="dlg-actions">
+      <button class="btn primary" id="copy-close" type="button" data-act="dialog-close" data-dialog="copy-dialog">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  /* ------------------------------------------------------------------
+     Constants and small helpers
+     ------------------------------------------------------------------ */
+  const SLUG = 'meter-to-invoice';
+  const LS_KEY = 't4-' + SLUG + '-v1';
+  const VIEWS = ['plans', 'usage', 'invoices', 'history'];
+  const PLAN_TYPES = [['flat', 'Flat'], ['base', 'Base plus usage'], ['usage', 'Usage only']];
+  const PLAN_LABEL = { flat: 'Flat', base: 'Base plus usage', usage: 'Usage only' };
+  const TERMS = [['Net 15', 15], ['Net 30', 30], ['Net 60', 60], ['Due on receipt', 0]];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const QBO_HEADERS = ['InvoiceNo', 'Customer', 'InvoiceDate', 'DueDate', 'Terms', 'Memo', 'Item(Product/Service)', 'ItemDescription', 'ItemQuantity', 'ItemRate', 'ItemAmount', 'ServiceDate'];
+  const DATE_FORMATS = [['MDY', 'MM/DD/YYYY'], ['DMY', 'DD/MM/YYYY'], ['YMD', 'YYYY-MM-DD']];
+  const $ = id => document.getElementById(id);
+
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function uid(p) { return p + Math.random().toString(36).slice(2, 10); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function dateStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayStr() { return dateStr(new Date()); }
+  function parseYMD(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3], 12);
+    return d.getMonth() === +m[2] - 1 ? d : null;
+  }
+  function addDays(s, n) { const d = parseYMD(s); if (!d) return s; d.setDate(d.getDate() + n); return dateStr(d); }
+  function isMonth(k) { return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(k || '')); }
+  function monthKey(y, m) { return y + '-' + pad(m); }
+  function addMonths(k, n) {
+    const y = +k.slice(0, 4), m = +k.slice(5, 7) - 1 + n;
+    const yy = y + Math.floor(m / 12), mm = ((m % 12) + 12) % 12;
+    return monthKey(yy, mm + 1);
+  }
+  function thisMonth() { const d = new Date(); return monthKey(d.getFullYear(), d.getMonth() + 1); }
+  function lastMonth() { return addMonths(thisMonth(), -1); }
+  function monthLabel(k) { return isMonth(k) ? MONTHS[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4) : String(k || ''); }
+  function monthShort(k) { return isMonth(k) ? MONTHS[+k.slice(5, 7) - 1].slice(0, 3) + ' ' + k.slice(0, 4) : String(k || ''); }
+  function monthAbbr(k) { return isMonth(k) ? MONTHS[+k.slice(5, 7) - 1].slice(0, 3) : ''; }
+  function monthStart(k) { return k + '-01'; }
+  function monthEnd(k) { const y = +k.slice(0, 4), m = +k.slice(5, 7); return k + '-' + pad(new Date(y, m, 0).getDate()); }
+  function norm(s) { return String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+  function slug(s) { return norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x'; }
+  function clone(o) { try { return structuredClone(o); } catch (e) { return JSON.parse(JSON.stringify(o)); } }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+  function round3(n) { return Math.round(Number(n) * 1000) / 1000; }
+  function num0(v) { const n = Number(v); return isFinite(n) ? n : 0; }
+  function listText(arr) {
+    if (arr.length <= 1) return arr.join('');
+    return arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
+  }
+  // Parse a number a person typed or a CSV holds: "$1,250.00", " 4 800 ", "(12)".
+  function parseNum(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    let s = String(v ?? '').trim();
+    if (!s) return null;
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    s = s.replace(/[\s,$£€¥]/g, '');
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    const n = Number(s);
+    if (!isFinite(n)) return null;
+    return neg ? -n : n;
+  }
+
+  /* Money: every line is rounded to the cent, then lines are added as whole cents. */
+  function toCents(x) {
+    const n = Number(x);
+    if (!isFinite(n)) return 0;
+    return Math.round(Number((Number(n.toPrecision(12)) * 100).toPrecision(12)));
+  }
+  function lineCents(qty, rate) { return toCents(Number((Number(qty) * Number(rate)).toPrecision(12))); }
+  function group(intStr) { return String(intStr).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function amt(c) { const a = Math.abs(c); return (c < 0 ? '-' : '') + Math.floor(a / 100) + '.' + pad(a % 100); }
+  function money(c) { const a = Math.abs(c); return (c < 0 ? '-' : '') + (state.currency || '') + group(Math.floor(a / 100)) + '.' + pad(a % 100); }
+  function fmtNum(n) {
+    if (n == null || !isFinite(n)) return '';
+    const r = round3(Math.abs(n));
+    const parts = String(r).split('.');
+    return (n < 0 ? '-' : '') + group(parts[0]) + (parts[1] ? '.' + parts[1] : '');
+  }
+  function plainNum(n) { return n == null || !isFinite(n) ? '' : String(round3(n)); }
+  function fmtRate(r) {
+    const n = Number(r);
+    if (!isFinite(n)) return '0.00';
+    const s = Number(n.toPrecision(12)).toFixed(6).replace(/0+$/, '');
+    const [i, f = ''] = s.split('.');
+    return i + '.' + (f.length < 2 ? f.padEnd(2, '0') : f);
+  }
+  function rateMoney(r) { return (state.currency || '') + fmtRate(r); }
+  function fmtMoneyInput(n) {
+    if (n == null || !isFinite(n)) return '';
+    const c = Math.abs(toCents(n));
+    return (n < 0 ? '-' : '') + group(Math.floor(c / 100)) + '.' + pad(c % 100);
+  }
+  function pct(x) { return (Math.round(Math.abs(x) * 1000) / 10).toFixed(1) + '%'; }
+  function fmtDate(s, f) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    if (!m) return s || '';
+    if (f === 'DMY') return m[3] + '/' + m[2] + '/' + m[1];
+    if (f === 'YMD') return s;
+    return m[2] + '/' + m[3] + '/' + m[1];
+  }
+  function dayLabel(s) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? (+m[3]) + ' ' + MONTHS[+m[2] - 1].slice(0, 3) + ' ' + m[1] : (s || '?'); }
+  // "1 to 30 Nov 2026", "15 Oct to 14 Nov 2026" or one day.
+  function fmtRange(a, b) {
+    if (!a || !b) return dayLabel(a || b);
+    if (a === b) return dayLabel(a);
+    if (a.slice(0, 7) === b.slice(0, 7)) return (+a.slice(8)) + ' to ' + dayLabel(b);
+    if (a.slice(0, 4) === b.slice(0, 4)) return dayLabel(a).replace(/ \d{4}$/, '') + ' to ' + dayLabel(b);
+    return dayLabel(a) + ' to ' + dayLabel(b);
+  }
+  function termsDays(t) { const f = TERMS.find(x => x[0] === t); return f ? f[1] : 30; }
+  function labelOf(c) { return (c.name || '').trim() || 'Unnamed customer'; }
+  function qbNameOf(c) { return (c.qbName || '').trim() || labelOf(c); }
+  function unitName() { return (state.unit || '').trim() || 'units'; }
+
+  /* ------------------------------------------------------------------
+     State, sample data and migration
+     ------------------------------------------------------------------ */
+  let state = null;
+  let view = 'invoices';
+  let started = false;
+  let localOK = false, cloudOK = false, cloudRef = null, cloudTried = false;
+  let writing = false, writeAgain = false, dirty = false, saveTimer = null;
+  let toastTimer = null, undoFn = null;
+  let claudeSample = null, aiBusy = false, aiToken = 0, aiError = '', aiDraft = null, aiDraftMonth = '';
+  const openDetails = new Set();
+  let usageMonth = '';
+  let imp = freshImport();
+  let impTimer = null;
+  let lastAdded = null;
+  let planImp = { parsed: null, map: {} };
+  let confirmFn = null;
+  let pasteParsed = null;
+
+  function newCustomer(name) {
+    return { id: uid('c'), name: name || '', qbName: '', plan: 'base', base: 0, included: 0, rate: 0, tiers: [], min: 0, terms: 'Net 30', active: true, baseItem: 'Subscription', usageItem: 'Usage overage' };
+  }
+  function emptyState() {
+    return { v: 1, sample: false, unit: 'units', currency: '$', prefix: 'INV-', nextNo: 1001, changePct: 50, dateFmt: 'MDY', month: lastMonth(), invoiceDates: {}, customers: [], batches: [], usage: [], matches: {}, approvals: {}, runs: [], explain: {} };
+  }
+  function sampleState() {
+    const M0 = lastMonth(), M1 = addMonths(M0, -1), M2 = addMonths(M0, -2), M3 = addMonths(M0, -3);
+    const cust = (id, name, plan, base, included, rate, min, terms, extra) => Object.assign({ id, name, qbName: '', plan, base, included, rate, tiers: [], min, terms, active: true, baseItem: 'Subscription', usageItem: 'Usage overage', s: 1 }, extra || {});
+    const customers = [
+      cust('c_fern', 'Fernhill Studio', 'flat', 149, 0, 0, 0, 'Net 15'),
+      cust('c_oak', 'Oakmere Logistics', 'flat', 399, 0, 0, 0, 'Net 30'),
+      cust('c_bright', 'Brightwater Clinics', 'flat', 249, 0, 0, 0, 'Due on receipt'),
+      cust('c_kes', 'Kestrel Analytics', 'base', 299, 50000, 0.004, 0, 'Net 30'),
+      cust('c_nor', 'Norwood Supply Co.', 'base', 199, 20000, 0.005, 0, 'Net 30', { qbName: 'Norwood Supply Company LLC' }),
+      cust('c_pine', 'Pinecrest Realty', 'base', 149, 10000, 0.006, 0, 'Net 15'),
+      cust('c_tide', 'Tidewell Foods', 'base', 99, 5000, 0.01, 150, 'Net 30'),
+      cust('c_lark', 'Larkspur Media', 'usage', 0, 0, 0.02, 500, 'Net 30', { tiers: [{ from: 1, to: 25000, rate: 0.04 }, { from: 25001, to: 100000, rate: 0.03 }, { from: 100001, to: null, rate: 0.02 }] })
+    ];
+    const months = [M3, M2, M1];
+    const hist = {
+      'Kestrel Analytics': [58200, 61750, 63400],
+      'Norwood Supply Co.': [21300, 22900, 24000],
+      'Pinecrest Realty': [11800, 12400, 13050],
+      'Tidewell Foods': [5400, 5900, 6600],
+      'Larkspur Media': [101300, 118900, 124600]
+    };
+    const batches = [], usage = [];
+    months.forEach((m, i) => {
+      const bid = 'b_s' + i;
+      batches.push({ id: bid, label: 'Usage export, ' + monthLabel(m), added: monthStart(addMonths(m, 1)).slice(0, 8) + '02', kind: 'period', additive: false, rows: 5, s: 1 });
+      Object.keys(hist).forEach(name => usage.push({ id: 'u_s' + i + '_' + slug(name), batch: bid, name, month: m, units: hist[name][i], from: monthStart(m), to: monthEnd(m), n: 1 }));
+    });
+    // This month's file: one stale row (Pinecrest's is for last month), one big jump (Norwood), one name with no plan.
+    batches.push({ id: 'b_s3', label: 'Usage export, ' + monthLabel(M0), added: monthStart(addMonths(M0, 1)).slice(0, 8) + '01', kind: 'period', additive: false, rows: 6, s: 1 });
+    [['Kestrel Analytics', 67900, M0], ['Norwood Supply Co.', 96500, M0], ['Pinecrest Realty', 13050, M1], ['Tidewell Foods', 6200, M0], ['Larkspur Media', 132400, M0], ['Quillfeather Labs', 8200, M0]].forEach(([name, units, m]) => {
+      usage.push({ id: name === 'Pinecrest Realty' ? 'u_pine_stale' : 'u_s3_' + slug(name), batch: 'b_s3', name, month: m, units, from: monthStart(m), to: monthEnd(m), n: 1 });
+    });
+    const st = Object.assign(emptyState(), { sample: true, unit: 'API calls', prefix: 'INV-', nextNo: 1034, month: M1, customers, batches, usage });
+    // One saved run: last month, every invoice approved on the 2nd of this billing month.
+    // The engine formats with the live state (unit, currency), so point it at the sample while it runs.
+    const live = state;
+    state = st;
+    try {
+      const R = buildRun(st);
+      const run = makeRun(st, R, monthStart(M0).slice(0, 8) + '02');
+      run.id = 'r_sample'; run.s = 1;
+      st.runs = [run];
+    } finally { state = live; }
+    st.nextNo = 1042;
+    st.month = M0;
+    return st;
+  }
+  function isState(d) { return !!d && typeof d === 'object' && Array.isArray(d.customers) && Array.isArray(d.usage) && Array.isArray(d.runs); }
+  function str(v, max) { return (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max); }
+  function numOr(v, d) { const n = parseNum(v); return n == null ? d : n; }
+  function safeId(v, p) { const s = String(v || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 40); return s || uid(p); }
+  function cleanTier(t) {
+    if (!t || typeof t !== 'object') return null;
+    const from = parseNum(t.from), to = parseNum(t.to), rate = parseNum(t.rate);
+    return { from: from == null ? null : Math.max(1, Math.floor(from)), to: to == null ? null : Math.floor(to), rate: rate == null ? null : rate };
+  }
+  function cleanCustomer(o) {
+    const c = newCustomer();
+    if (!o || typeof o !== 'object') return c;
+    c.id = safeId(o.id, 'c');
+    c.name = str(o.name, 120);
+    c.qbName = str(o.qbName, 120);
+    c.plan = PLAN_LABEL[o.plan] ? o.plan : 'base';
+    c.base = numOr(o.base, 0);
+    c.included = Math.max(0, numOr(o.included, 0));
+    c.rate = numOr(o.rate, 0);
+    c.tiers = Array.isArray(o.tiers) ? o.tiers.slice(0, 3).map(cleanTier).filter(Boolean) : [];
+    c.min = numOr(o.min, 0);
+    c.terms = TERMS.some(t => t[0] === o.terms) ? o.terms : 'Net 30';
+    c.active = o.active !== false;
+    c.baseItem = str(o.baseItem ?? 'Subscription', 100);
+    c.usageItem = str(o.usageItem ?? 'Usage overage', 100);
+    if (o.s) c.s = 1;
+    return c;
+  }
+  function migrate(raw) {
+    const base = emptyState();
+    const st = Object.assign(base, {
+      sample: !!raw.sample,
+      unit: str(raw.unit ?? base.unit, 40),
+      currency: str(raw.currency ?? base.currency, 4),
+      prefix: str(raw.prefix ?? base.prefix, 20),
+      nextNo: Math.max(1, Math.floor(numOr(raw.nextNo, base.nextNo))),
+      changePct: Math.max(0, numOr(raw.changePct, 50)),
+      dateFmt: DATE_FORMATS.some(f => f[0] === raw.dateFmt) ? raw.dateFmt : 'MDY',
+      month: isMonth(raw.month) ? raw.month : base.month
+    });
+    const seen = new Set();
+    st.customers = (raw.customers || []).slice(0, 2000).map(cleanCustomer).map(c => { while (seen.has(c.id)) c.id = uid('c'); seen.add(c.id); return c; });
+    st.batches = (Array.isArray(raw.batches) ? raw.batches : []).filter(b => b && typeof b === 'object').map(b => ({ id: safeId(b.id, 'b'), label: str(b.label, 160) || 'Usage file', added: str(b.added, 10), kind: b.kind === 'events' ? 'events' : 'period', additive: !!b.additive, rows: Math.max(0, Math.floor(numOr(b.rows, 0))), s: b.s ? 1 : undefined }));
+    const bIds = new Set(st.batches.map(b => b.id));
+    st.usage = raw.usage.filter(r => r && typeof r === 'object' && isMonth(r.month) && bIds.has(r.batch)).slice(0, 50000).map(r => ({ id: safeId(r.id, 'u'), batch: r.batch, name: str(r.name, 160), month: r.month, units: numOr(r.units, 0), from: str(r.from, 10), to: str(r.to, 10), n: Math.max(0, Math.floor(numOr(r.n, 1))) }));
+    st.matches = {};
+    if (raw.matches && typeof raw.matches === 'object') Object.keys(raw.matches).forEach(k => { if (typeof raw.matches[k] === 'string') st.matches[norm(k)] = raw.matches[k]; });
+    st.approvals = {};
+    if (raw.approvals && typeof raw.approvals === 'object') Object.keys(raw.approvals).forEach(m => {
+      if (!isMonth(m) || !raw.approvals[m] || typeof raw.approvals[m] !== 'object') return;
+      st.approvals[m] = {};
+      Object.keys(raw.approvals[m]).forEach(id => { st.approvals[m][id] = !!raw.approvals[m][id]; });
+    });
+    st.invoiceDates = {};
+    if (raw.invoiceDates && typeof raw.invoiceDates === 'object') Object.keys(raw.invoiceDates).forEach(m => { if (isMonth(m) && parseYMD(raw.invoiceDates[m])) st.invoiceDates[m] = raw.invoiceDates[m]; });
+    st.runs = raw.runs.filter(r => r && typeof r === 'object' && isMonth(r.month)).map(r => ({
+      id: safeId(r.id, 'r'), month: r.month, approvedOn: str(r.approvedOn, 10), invoiceDate: parseYMD(r.invoiceDate) ? r.invoiceDate : monthStart(addMonths(r.month, 1)),
+      items: (Array.isArray(r.items) ? r.items : []).filter(x => x && typeof x === 'object').map(x => ({ cid: str(x.cid, 40), name: str(x.name, 120), qbName: str(x.qbName, 120), plan: PLAN_LABEL[x.plan] ? x.plan : 'base', units: x.units == null ? null : numOr(x.units, 0), cents: Math.round(numOr(x.cents, 0)), usageCents: Math.round(numOr(x.usageCents, 0)), no: str(x.no, 40), n: x.n == null ? null : Math.floor(numOr(x.n, 0)) })),
+      cents: Math.round(numOr(r.cents, 0)), s: r.s ? 1 : undefined
+    })).sort((a, b) => b.month.localeCompare(a.month));
+    st.explain = {};
+    if (raw.explain && typeof raw.explain === 'object') Object.keys(raw.explain).forEach(m => { const v = validateAi(raw.explain[m]); if (isMonth(m) && v) st.explain[m] = Object.assign(v, { acceptedOn: str(raw.explain[m].acceptedOn, 10) }); });
+    return st;
+  }
+
+  /* ------------------------------------------------------------------
+     Billing engine: pure functions of the state
+     ------------------------------------------------------------------ */
+  function custIndex(st) {
+    const byNorm = new Map(), byId = new Map();
+    st.customers.forEach(c => {
+      byId.set(c.id, c);
+      [c.name, c.qbName].forEach(n => { const k = norm(n); if (k && !byNorm.has(k)) byNorm.set(k, c); });
+    });
+    return { byNorm, byId };
+  }
+  function matchName(raw, idx, st) {
+    const k = norm(raw);
+    const m = st.matches[k];
+    if (m === 'ignore') return { cust: null, ignored: true, manual: true };
+    if (m && idx.byId.has(m)) return { cust: idx.byId.get(m), manual: true };
+    return { cust: idx.byNorm.get(k) || null };
+  }
+  // Fold the files in the order they were added. For each customer and month, the newest
+  // file with rows for them sets the units, unless that file was added with "Add to it".
+  function usageFold(st, idx) {
+    const res = new Map(), names = new Map(), byBatch = new Map();
+    st.usage.forEach(r => { if (!byBatch.has(r.batch)) byBatch.set(r.batch, []); byBatch.get(r.batch).push(r); });
+    st.batches.forEach(b => {
+      const sums = new Map();
+      (byBatch.get(b.id) || []).forEach(r => {
+        const m = matchName(r.name, idx, st);
+        if (m.ignored) return;
+        const k = m.cust ? 'c:' + m.cust.id : 'n:' + norm(r.name);
+        if (!m.cust) names.set(k, r.name.trim());
+        const kk = k + '|' + r.month;
+        sums.set(kk, (sums.get(kk) || 0) + num0(r.units));
+      });
+      sums.forEach((u, kk) => {
+        const cur = res.get(kk);
+        if (b.additive && cur) { cur.units = round3(cur.units + u); cur.batches.push(b.id); }
+        else res.set(kk, { units: round3(u), batches: [b.id] });
+      });
+    });
+    return { res, names };
+  }
+  function splitKey(kk) { const i = kk.lastIndexOf('|'); return [kk.slice(0, i), kk.slice(i + 1)]; }
+  function runFor(st, M) { return st.runs.find(r => r.month === M) || null; }
+  function prevApproved(st, cid, M) {
+    const runs = st.runs.filter(r => r.month < M).sort((a, b) => b.month.localeCompare(a.month));
+    for (const r of runs) { const it = r.items.find(x => x.cid === cid); if (it) return { month: r.month, cents: it.cents, units: it.units }; }
+    return null;
+  }
+  function validTiers(c) {
+    return (c.tiers || []).filter(t => t && t.from != null && t.from >= 1 && t.rate != null && isFinite(t.rate) && (t.to == null || t.to >= t.from))
+      .map(t => ({ from: t.from, to: t.to, rate: t.rate })).sort((a, b) => a.from - b.from);
+  }
+  function tierProblems(c) {
+    const out = [];
+    (c.tiers || []).forEach((t, i) => {
+      if (t.from == null) out.push('Tier ' + (i + 1) + ' needs a starting unit.');
+      else if (t.rate == null) out.push('Tier ' + (i + 1) + ' needs a rate.');
+      else if (t.to != null && t.to < t.from) out.push('Tier ' + (i + 1) + ' ends before it starts.');
+    });
+    const v = validTiers(c);
+    for (let i = 1; i < v.length; i++) if (v[i - 1].to == null || v[i].from <= v[i - 1].to) { out.push('Tiers overlap: each unit is charged once, in the first tier that holds it.'); break; }
+    return out;
+  }
+  function computeInvoice(c, units, M) {
+    const lines = [];
+    const unit = unitName();
+    const mLabel = monthLabel(M);
+    const u = Math.max(0, num0(units));
+    const inc = c.plan === 'flat' ? 0 : Math.max(0, num0(c.included));
+    let usageCents = 0;
+    if (c.plan !== 'usage') {
+      const base = num0(c.base);
+      let desc = 'Monthly subscription, ' + mLabel;
+      if (c.plan === 'base' && inc > 0) desc += ', includes ' + fmtNum(inc) + ' ' + unit;
+      lines.push({ kind: 'base', item: c.baseItem || 'Subscription', desc, qty: 1, rate: base, cents: toCents(base), text: 'Base fee' });
+    }
+    if (c.plan !== 'flat') {
+      const item = c.usageItem || 'Usage overage';
+      const tiers = validTiers(c);
+      const billable = Math.max(0, round3(u - inc));
+      if (tiers.length) {
+        let prevTo = 0, tiered = 0;
+        tiers.forEach((t, ti) => {
+          const tierNo = ti + 1;
+          const top = t.to == null ? Infinity : t.to;
+          const lo = Math.max(t.from - 1, inc, prevTo);
+          const hi = Math.min(u, top);
+          const q = Math.max(0, round3(hi - lo));
+          prevTo = Math.max(prevTo, top);
+          if (q > 0) {
+            const cents = lineCents(q, t.rate);
+            usageCents += cents; tiered += q;
+            const range = fmtNum(t.from) + (t.to == null ? ' and up' : ' to ' + fmtNum(t.to));
+            lines.push({ kind: 'tier', item, desc: unit + ' ' + range + ', ' + mLabel, qty: q, rate: t.rate, cents, text: 'Tier ' + tierNo + ': ' + fmtNum(q) + ' × ' + rateMoney(t.rate) });
+          }
+        });
+        const gap = round3(billable - tiered);
+        if (gap > 0) {
+          const cents = lineCents(gap, num0(c.rate));
+          usageCents += cents;
+          lines.push({ kind: 'over', item, desc: fmtNum(gap) + ' ' + unit + ' outside the tiers, ' + mLabel, qty: gap, rate: num0(c.rate), cents, text: fmtNum(gap) + ' outside tiers × ' + rateMoney(c.rate) });
+        }
+      } else if (billable > 0) {
+        const rate = num0(c.rate);
+        const cents = lineCents(billable, rate);
+        usageCents += cents;
+        const desc = fmtNum(u) + ' ' + unit + ' used' + (inc > 0 ? ', ' + fmtNum(billable) + ' over ' + fmtNum(inc) + ' included' : '') + ', ' + mLabel;
+        lines.push({ kind: 'over', item, desc, qty: billable, rate, cents, text: fmtNum(billable) + ' over × ' + rateMoney(rate) });
+      }
+    }
+    const sub = lines.reduce((s, l) => s + l.cents, 0);
+    const minC = toCents(num0(c.min));
+    let topup = 0;
+    if (minC > 0 && sub < minC) {
+      topup = minC - sub;
+      lines.push({ kind: 'min', item: c.plan === 'flat' ? (c.baseItem || 'Subscription') : (c.usageItem || 'Usage overage'), desc: 'Top-up to the ' + money(minC) + ' monthly minimum, ' + mLabel, qty: 1, rate: topup / 100, cents: topup, text: 'Top-up to ' + money(minC) + ' minimum' });
+    }
+    if (!lines.length) {
+      lines.push({ kind: 'over', item: c.usageItem || 'Usage overage', desc: fmtNum(u) + ' ' + unit + ' used' + (inc > 0 ? ', within ' + fmtNum(inc) + ' included' : '') + ', ' + mLabel, qty: 0, rate: num0(c.rate), cents: 0, text: 'No billable ' + unit });
+    }
+    const total = lines.reduce((s, l) => s + l.cents, 0);
+    return { lines, usageCents, topup, total, units: u, inc };
+  }
+  function invoiceDateFor(st, M) {
+    if (st.invoiceDates[M] && parseYMD(st.invoiceDates[M])) return st.invoiceDates[M];
+    const run = runFor(st, M);
+    if (run && parseYMD(run.invoiceDate)) return run.invoiceDate;
+    return monthStart(addMonths(M, 1));
+  }
+  function buildRun(st) {
+    const M = st.month;
+    const idx = custIndex(st);
+    const { res: fold, names } = usageFold(st, idx);
+    const run = runFor(st, M);
+    // The newest file with any row for the billing month.
+    let cover = null;
+    for (let i = st.batches.length - 1; i >= 0 && !cover; i--) {
+      const b = st.batches[i];
+      if (st.usage.some(r => r.batch === b.id && r.month === M)) cover = b;
+    }
+    const coverOther = new Map();
+    if (cover) st.usage.forEach(r => {
+      if (r.batch !== cover.id || r.month === M) return;
+      const m = matchName(r.name, idx, st);
+      if (!m.cust) return;
+      if (!coverOther.has(m.cust.id)) coverOther.set(m.cust.id, new Set());
+      coverOther.get(m.cust.id).add(r.month);
+    });
+    const limit = Math.max(0, num0(st.changePct));
+    const explicit = st.approvals[M] || {};
+    const active = st.customers.filter(c => c.active).slice().sort((a, b) => labelOf(a).localeCompare(labelOf(b), 'en', { sensitivity: 'base' }));
+    const invoices = active.map(c => {
+      const f = fold.get('c:' + c.id + '|' + M);
+      const has = !!f;
+      const units = has ? f.units : 0;
+      const inv = computeInvoice(c, units, M);
+      const flags = [];
+      if (c.plan !== 'flat' && !has) {
+        const other = coverOther.get(c.id);
+        if (other && other.size) flags.push({ kind: 'month', text: 'Usage in the newest file for ' + monthShort(M) + ' is dated ' + listText([...other].sort().map(monthShort)) + ', not ' + monthShort(M) + '. Check the export period.' });
+        else flags.push({ kind: 'nousage', text: 'No usage found for ' + monthLabel(M) + '.' });
+      }
+      const prev = prevApproved(st, c.id, M);
+      let change = null;
+      if (prev) {
+        if (prev.cents === 0) change = inv.total === 0 ? 0 : Infinity;
+        else change = (inv.total - prev.cents) / Math.abs(prev.cents);
+        if (change === Infinity) flags.push({ kind: 'change', text: 'Up from ' + money(0) + ' in ' + monthShort(prev.month) + '.' });
+        else if (Math.abs(change) * 100 > limit + 1e-9) flags.push({ kind: 'change', text: 'Total ' + (change > 0 ? 'up ' : 'down ') + pct(change) + ' vs ' + monthShort(prev.month) + ' (' + money(prev.cents) + ' to ' + money(inv.total) + ').' });
+      }
+      if (inv.total <= 0) flags.push({ kind: 'zero', text: inv.total === 0 ? 'Total is ' + money(0) + '.' : 'Total is negative.' });
+      const saved = run ? run.items.find(x => x.cid === c.id) || null : null;
+      const approved = Object.prototype.hasOwnProperty.call(explicit, c.id) ? !!explicit[c.id] : run ? !!saved : flags.length === 0;
+      return { c, has, units, inv, flags, prev, change, approved, saved, no: '', n: null };
+    });
+    let counter = Math.max(1, Math.floor(num0(st.nextNo)) || 1);
+    const used = new Set(run ? run.items.map(x => x.n).filter(n => n != null) : []);
+    invoices.forEach(i => {
+      if (!i.approved) return;
+      if (i.saved && i.saved.no) { i.no = i.saved.no; i.n = i.saved.n; return; }
+      while (used.has(counter)) counter++;
+      i.n = counter; i.no = (st.prefix || '') + counter; used.add(counter); counter++;
+    });
+    const unknown = [];
+    fold.forEach((v, kk) => {
+      const [k, m] = splitKey(kk);
+      if (m !== M || !k.startsWith('n:')) return;
+      unknown.push({ key: k.slice(2), name: names.get(k) || k.slice(2), units: v.units });
+    });
+    unknown.sort((a, b) => a.name.localeCompare(b.name));
+    const inactive = st.customers.filter(c => !c.active && fold.has('c:' + c.id + '|' + M)).map(c => ({ c, units: fold.get('c:' + c.id + '|' + M).units }));
+    const appr = invoices.filter(i => i.approved);
+    const sum = (list, f) => list.reduce((s, i) => s + f(i), 0);
+    return {
+      M, run, cover, fold, names, invoices, unknown, inactive, appr,
+      totalApproved: sum(appr, i => i.inv.total), totalAll: sum(invoices, i => i.inv.total),
+      usageApproved: sum(appr, i => i.inv.usageCents),
+      flagCount: sum(invoices, i => i.flags.length) + unknown.length,
+      flagged: invoices.filter(i => i.flags.length).length,
+      invoiceDate: invoiceDateFor(st, M)
+    };
+  }
+  function makeRun(st, R, approvedOn) {
+    return {
+      id: uid('r'), month: R.M, approvedOn: approvedOn || todayStr(), invoiceDate: R.invoiceDate,
+      items: R.appr.map(i => ({ cid: i.c.id, name: labelOf(i.c), qbName: qbNameOf(i.c), plan: i.c.plan, units: i.c.plan === 'flat' ? null : i.units, cents: i.inv.total, usageCents: i.inv.usageCents, no: i.no, n: i.n })),
+      cents: R.totalApproved
+    };
+  }
+
+  /* Exports */
+  function csvCell(v, isText) {
+    let s = String(v ?? '');
+    if (isText && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function qboRows(R) {
+    const f = state.dateFmt;
+    const rows = [];
+    const svc = fmtDate(monthEnd(R.M), f);
+    const memo = 'Billing period: ' + monthLabel(R.M);
+    R.appr.forEach(i => {
+      const due = addDays(R.invoiceDate, termsDays(i.c.terms));
+      i.inv.lines.forEach(l => {
+        rows.push([i.no, qbNameOf(i.c), fmtDate(R.invoiceDate, f), fmtDate(due, f), i.c.terms, memo, l.item, l.desc, plainNum(l.qty), fmtRate(l.rate), amt(l.cents), svc]);
+      });
+    });
+    return rows;
+  }
+  function qboCSV(R) {
+    const textCols = new Set([0, 1, 4, 5, 6, 7]);
+    return [QBO_HEADERS.join(',')].concat(qboRows(R).map(r => r.map((v, i) => csvCell(v, textCols.has(i))).join(','))).join('\n');
+  }
+  function summaryTSV(R) {
+    const cell = v => String(v ?? '').replace(/[\t\r\n]+/g, ' ');
+    const head = ['Invoice', 'Customer', 'Plan', unitName(), 'Base', 'Usage', 'Minimum top-up', 'Total', 'Approved', 'Flags'];
+    const rows = R.invoices.map(i => {
+      const base = i.inv.lines.filter(l => l.kind === 'base').reduce((s, l) => s + l.cents, 0);
+      return [i.no || '', qbNameOf(i.c), PLAN_LABEL[i.c.plan], i.c.plan === 'flat' ? '' : (i.has ? plainNum(i.units) : 'none'), amt(base), amt(i.inv.usageCents), amt(i.inv.topup), amt(i.inv.total), i.approved ? 'Yes' : 'No', i.flags.map(x => x.text).join(' ')];
+    });
+    R.unknown.forEach(u => rows.push(['', u.name, 'No plan', plainNum(u.units), '', '', '', '', 'No', 'Usage with no plan.']));
+    const lines = [head].concat(rows).map(r => r.map(cell).join('\t'));
+    lines.push(['', 'Approved total', '', '', '', amt(R.usageApproved), '', amt(R.totalApproved), R.appr.length + ' of ' + R.invoices.length, ''].map(cell).join('\t'));
+    const ex = state.explain[R.M];
+    if (ex) {
+      lines.push('');
+      lines.push('Notes for ' + monthLabel(R.M) + ' (written by Claude, accepted ' + (ex.acceptedOn || '') + '): ' + cell(ex.headline));
+      ex.changes.forEach(c => lines.push(cell(c.customer + ': ' + c.change + ' Check: ' + c.check)));
+    }
+    return lines.join('\n');
+  }
+
+  /* ------------------------------------------------------------------
+     Claude (optional)
+     ------------------------------------------------------------------ */
+  function aiData(R) {
+    return R.invoices.map(i => ({
+      customer: labelOf(i.c), plan: PLAN_LABEL[i.c.plan],
+      units: i.c.plan === 'flat' ? null : (i.has ? i.units : null),
+      total: i.inv.total / 100,
+      last_approved_month: i.prev ? monthLabel(i.prev.month) : null,
+      last_units: i.prev ? i.prev.units : null,
+      last_total: i.prev ? i.prev.cents / 100 : null,
+      change_percent: i.change == null || !isFinite(i.change) ? null : Math.round(i.change * 1000) / 10,
+      flags: i.flags.map(f => f.text)
+    }));
+  }
+  function buildPrompt(R) {
+    const lines = [
+      'You help a small software company check its monthly usage invoices before they are imported into QuickBooks Online.',
+      "Compare this month with each customer's last approved month and explain the biggest changes for a person to read.",
+      'Use only the figures below. Do not guess at causes you cannot see in the figures: say what the person should check instead.',
+      '',
+      'Billing month: ' + monthLabel(R.M) + '. Unit: ' + unitName() + '. Currency symbol: ' + (state.currency || 'none') + '.',
+      'Invoices (JSON): ' + JSON.stringify(aiData(R))
+    ];
+    if (R.unknown.length) lines.push('Usage with no matching customer plan (JSON): ' + JSON.stringify(R.unknown.map(u => ({ name: u.name, units: u.units }))));
+    lines.push('', 'Reply with JSON only, no other text, in exactly this shape:',
+      '{"headline": "one plain sentence about the month overall", "changes": [{"customer": "customer name", "change": "what changed, with the figures", "check": "what to check before approving"}]}',
+      'List at most 5 changes, biggest first. Leave out customers whose invoice barely changed.');
+    return lines.join('\n');
+  }
+  function validateAi(out) {
+    if (!out || typeof out !== 'object' || typeof out.headline !== 'string' || !out.headline.trim() || !Array.isArray(out.changes)) return null;
+    const changes = out.changes.filter(x => x && typeof x === 'object').map(x => ({
+      customer: str(x.customer, 160).trim(), change: str(x.change, 600).trim(), check: str(x.check, 600).trim()
+    })).filter(x => x.customer && (x.change || x.check)).slice(0, 6);
+    return { headline: out.headline.trim().slice(0, 600), changes };
+  }
+  async function ask(prompt) {
+    try {
+      if (typeof claudeSample.json === 'function') return await claudeSample.json(prompt, { modelTier: 'default' });
+      const r = await claudeSample(prompt, { modelTier: 'default' });
+      return JSON.parse(String(r.text).trim().replace(/^```(json)?|```$/g, ''));
+    } catch (e) {
+      if (e && e.code === 'not_granted') { claudeSample = null; safe('h-ai', renderAi); }
+      throw e;
+    }
+  }
+  async function askExplain() {
+    if (!claudeSample || aiBusy) return;
+    const token = ++aiToken;
+    const R = buildRun(state);
+    aiBusy = true; aiError = ''; aiDraft = null; aiDraftMonth = R.M;
+    safe('h-ai', renderAi);
+    try {
+      const out = await ask(buildPrompt(R));
+      if (token !== aiToken) return;
+      const v = validateAi(out);
+      if (!v) throw { code: 'bad_shape' };
+      aiDraft = v;
+    } catch (e) {
+      if (token !== aiToken) return;
+      aiError = e && e.code === 'rate_limited' ? 'Claude is busy: try again in a minute.' : "Claude couldn't answer: try again in a minute.";
+    }
+    aiBusy = false;
+    if (view === 'history') safe('h-ai', renderAi);
+  }
+  function initAI() {
+    (async () => {
+      try { claudeSample = (await self.claude?.use?.('sample')) || null; } catch (e) { claudeSample = null; }
+      try { if (view === 'history') renderAi(); } catch (e) { /* keep going */ }
+    })();
+  }
+
+  /* ------------------------------------------------------------------
+     Storage: hot snapshot, localStorage, private Claude storage
+     ------------------------------------------------------------------ */
+  function testLocal() {
+    try { localStorage.setItem(LS_KEY + '-test', '1'); localStorage.removeItem(LS_KEY + '-test'); return true; } catch (e) { return false; }
+  }
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (d && isState(d.state)) return d.state;
+      if (isState(d)) return d;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, at: Date.now(), state })); localOK = true; }
+    catch (e) { localOK = false; }
+  }
+  function changed() {
+    dirty = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 600);
+  }
+  function saveNow() {
+    clearTimeout(saveTimer); saveTimer = null;
+    saveLocal();
+    if (cloudRef) writeCloud();
+    storageStatus();
+  }
+  async function writeCloud() {
+    if (writing) { writeAgain = true; return; }
+    writing = true;
+    try { await cloudRef.set({ v: 1, at: Date.now(), state: JSON.parse(JSON.stringify(state)) }); cloudOK = true; }
+    catch (e) { cloudOK = false; }
+    writing = false;
+    storageStatus();
+    if (writeAgain) { writeAgain = false; writeCloud(); }
+  }
+  async function connectCloud() {
+    if (cloudTried) return;
+    cloudTried = true;
+    try {
+      const use = self.claude?.use;
+      const [db, user] = use ? await Promise.all([use('db'), use('user')]) : [null, null];
+      if (!db || !user) return;
+      const id = await user.id();
+      if (!id) return;
+      const ref = db.doc('data/users/' + id + '/' + SLUG);
+      const snap = await ref.get();
+      cloudRef = ref;
+      const d = snap && snap.exists ? snap.data() : null;
+      if (d && isState(d.state)) {
+        cloudOK = true;
+        if (!dirty) { state = migrate(clone(d.state)); saveLocal(); render(); }
+        else writeCloud();
+      } else if (dirty) {
+        writeCloud();
+      }
+      storageStatus();
+    } catch (e) { /* stay on browser storage */ }
+  }
+  function storageStatus() {
+    const el = $('save-status');
+    if (!el) return;
+    el.textContent = cloudOK ? 'Saved to your Claude account' : localOK ? 'Saved in this browser' : 'Not saved: copy your data before closing';
+  }
+
+  /* ------------------------------------------------------------------
+     Rendering
+     ------------------------------------------------------------------ */
+  function safe(boxId, fn) {
+    try { fn(); }
+    catch (e) {
+      const box = $(boxId);
+      if (box) box.innerHTML = '<p class="err">Something went wrong drawing this part. Your data is safe: use Copy data to keep a copy.</p>';
+    }
+  }
+  function render() {
+    renderTabs();
+    safe('sample-note', renderSampleNote);
+    if (view === 'plans') renderPlans();
+    else if (view === 'usage') renderUsage();
+    else if (view === 'invoices') renderInvoices();
+    else if (view === 'history') renderHistory();
+    storageStatus();
+  }
+  function renderKeep() {
+    const a = document.activeElement;
+    const id = a && a.id;
+    render();
+    if (id && $(id) && document.activeElement !== $(id)) { try { $(id).focus(); } catch (e) { /* ignore */ } }
+  }
+  function renderTabs() {
+    VIEWS.forEach(v => {
+      const t = $('tab-' + v);
+      if (v === view) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+      $('view-' + v).hidden = v !== view;
+    });
+    $('count-plans').textContent = state.customers.length ? String(state.customers.length) : '';
+    const R = buildRun(state);
+    $('count-invoices').textContent = R.invoices.length ? String(R.invoices.length) : '';
+    $('count-history').textContent = state.runs.length ? String(state.runs.length) : '';
+  }
+  function renderSampleNote() {
+    $('sample-note').innerHTML = state.sample
+      ? '<div class="samplenote"><span>Sample data: replace it with your own. The customers, usage and the saved run are made up.</span><button class="btn" type="button" id="clear-sample" data-act="clear-sample">Clear sample</button></div>'
+      : '';
+  }
+  function opt(value, label, sel) { return '<option value="' + esc(value) + '"' + (sel ? ' selected' : '') + '>' + esc(label) + '</option>'; }
+
+  /* Plans */
+  function renderPlans() {
+    const set = (id, v) => { const el = $(id); if (el && document.activeElement !== el) el.value = v; };
+    set('set-unit', state.unit);
+    set('set-currency', state.currency);
+    set('set-prefix', state.prefix);
+    set('set-next', String(state.nextNo));
+    renderSetPreview();
+    renderPlansGlance();
+    safe('plans-table', renderPlansTable);
+  }
+  function renderSetPreview() {
+    $('set-preview').textContent = 'Next invoice number: ' + (state.prefix || '') + state.nextNo + '. Invoices are numbered in customer name order when they are approved. Saving a billing run moves this number on.';
+  }
+  function renderPlansGlance() {
+    const cs = state.customers;
+    const n = t => cs.filter(c => c.plan === t).length;
+    $('plans-glance').innerHTML = cs.length
+      ? '<span><strong>' + esc(plural(cs.length, 'customer')) + '</strong></span><span>' + n('flat') + ' flat</span><span>' + n('base') + ' base plus usage</span><span>' + n('usage') + ' usage only</span><span>' + cs.filter(c => c.active).length + ' active</span>'
+      : '';
+  }
+  function renderPlansTable() {
+    const box = $('plans-table');
+    if (!state.customers.length) {
+      box.innerHTML = '<div class="empty"><p class="strong">No customers yet.</p><p class="quiet">Add each customer with their plan, or import a CSV with one row per customer.</p></div>';
+      return;
+    }
+    const cur = state.currency || '';
+    box.innerHTML = '<div class="tablewrap"><table class="plans stackw" id="plans-grid"><thead><tr>' +
+      '<th>Customer</th><th style="width:186px">Plan</th><th style="width:96px">Base fee (' + esc(cur) + ')</th><th style="width:104px">Included units</th><th style="width:100px">Overage rate (' + esc(cur) + ')</th><th style="width:96px">Minimum (' + esc(cur) + ')</th><th style="width:164px">Terms</th><th style="width:60px">Active</th><th style="width:140px"><span class="sr">Actions</span></th>' +
+      '</tr></thead><tbody>' + state.customers.map(planRow).join('') + '</tbody></table></div>';
+  }
+  function planRow(c) {
+    const id = c.id, open = openDetails.has(id);
+    const flat = c.plan === 'flat', usageOnly = c.plan === 'usage';
+    const tiersN = validTiers(c).length;
+    const inp = (f, val, label, extra) => '<input class="cell-in" id="pl-' + id + '-' + f + '" data-id="' + id + '" data-f="' + f + '" value="' + esc(val) + '" aria-label="' + esc(label + ', ' + labelOf(c)) + '" autocomplete="off" ' + (extra || '') + '>';
+    return '<tr id="pl-row-' + id + '" data-id="' + id + '" class="' + (open ? 'has-detail' : '') + '">' +
+      '<td class="w2" data-label="Customer">' + inp('name', c.name, 'Customer name', 'placeholder="Customer name"') + '</td>' +
+      '<td class="w2" data-label="Plan"><select class="cell-in" id="pl-' + id + '-plan" data-id="' + id + '" data-f="plan" aria-label="Plan type, ' + esc(labelOf(c)) + '">' + PLAN_TYPES.map(p => opt(p[0], p[1], c.plan === p[0])).join('') + '</select></td>' +
+      '<td data-label="Base fee">' + inp('base', usageOnly ? '' : fmtMoneyInput(c.base), 'Base fee', 'inputmode="decimal"' + (usageOnly ? ' disabled placeholder="None"' : '')) + '</td>' +
+      '<td data-label="Included units">' + inp('included', flat ? '' : fmtNum(c.included), 'Included units', 'inputmode="decimal"' + (flat ? ' disabled placeholder="None"' : '')) + '</td>' +
+      '<td data-label="Overage rate"><div class="ratecell">' + inp('rate', flat ? '' : fmtRate(c.rate), 'Overage rate per unit', 'inputmode="decimal"' + (flat ? ' disabled placeholder="None"' : '')) + (tiersN && !flat ? '<span class="tag" id="pl-' + id + '-tiertag">' + plural(tiersN, 'tier') + ' set</span>' : '') + '</div></td>' +
+      '<td data-label="Minimum">' + inp('min', fmtMoneyInput(c.min), 'Minimum charge', 'inputmode="decimal"') + '</td>' +
+      '<td data-label="Terms"><select class="cell-in" id="pl-' + id + '-terms" data-id="' + id + '" data-f="terms" aria-label="Payment terms, ' + esc(labelOf(c)) + '">' + TERMS.map(t => opt(t[0], t[0], c.terms === t[0])).join('') + '</select></td>' +
+      '<td data-label="Active"><label class="check"><input type="checkbox" id="pl-' + id + '-active" data-id="' + id + '" data-f="active"' + (c.active ? ' checked' : '') + '><span class="sr">Active, ' + esc(labelOf(c)) + '</span></label></td>' +
+      '<td class="acts"><button class="btn plain" type="button" id="pl-' + id + '-more" data-act="more" data-id="' + id + '" aria-expanded="' + open + '" aria-controls="pl-detail-' + id + '">' + (open ? 'Less' : 'More') + '</button><button class="btn plain" type="button" id="pl-' + id + '-del" data-act="del-customer" data-id="' + id + '">Delete</button></td>' +
+      '</tr>' + (open ? detailRow(c) : '');
+  }
+  function detailRow(c) {
+    const id = c.id, flat = c.plan === 'flat';
+    const tiers = c.tiers || [];
+    const probs = tierProblems(c);
+    const field = (f, label, val, extra) => '<label class="field" for="pl-' + id + '-' + f + '">' + esc(label) + '<input id="pl-' + id + '-' + f + '" data-id="' + id + '" data-f="' + f + '" value="' + esc(val) + '" autocomplete="off" ' + (extra || '') + '></label>';
+    let tierHtml;
+    if (flat) tierHtml = '<p class="tiernote">Flat plans have no usage line, so no tiers.</p>';
+    else {
+      tierHtml = '<p class="strong">Tiers (optional, up to 3)</p>' + tiers.map((t, i) => '<div class="tier">' +
+        '<label class="field" for="pl-' + id + '-t' + i + '-from">From unit<input id="pl-' + id + '-t' + i + '-from" data-id="' + id + '" data-f="tier" data-i="' + i + '" data-k="from" inputmode="numeric" value="' + esc(t.from == null ? '' : fmtNum(t.from)) + '" autocomplete="off"></label>' +
+        '<label class="field" for="pl-' + id + '-t' + i + '-to">To unit<input id="pl-' + id + '-t' + i + '-to" data-id="' + id + '" data-f="tier" data-i="' + i + '" data-k="to" inputmode="numeric" placeholder="and up" value="' + esc(t.to == null ? '' : fmtNum(t.to)) + '" autocomplete="off"></label>' +
+        '<label class="field" for="pl-' + id + '-t' + i + '-rate">Rate per unit<input id="pl-' + id + '-t' + i + '-rate" data-id="' + id + '" data-f="tier" data-i="' + i + '" data-k="rate" inputmode="decimal" value="' + esc(t.rate == null ? '' : fmtRate(t.rate)) + '" autocomplete="off"></label>' +
+        '<button class="btn plain" type="button" id="pl-' + id + '-t' + i + '-del" data-act="tier-del" data-id="' + id + '" data-i="' + i + '">Remove</button></div>').join('') +
+        '<div class="toolbar"><button class="btn" type="button" id="pl-' + id + '-tier-add" data-act="tier-add" data-id="' + id + '"' + (tiers.length >= 3 ? ' disabled' : '') + '>Add tier</button></div>' +
+        '<p class="tiernote' + (probs.length ? ' bad' : '') + '" id="pl-' + id + '-tiernote">' + esc(probs.length ? probs.join(' ') : 'Tiers count every unit in the month. Included units are free, each tier\'s rate applies to the units inside its range, and units above the included amount that fall outside every tier use the overage rate.') + '</p>';
+    }
+    return '<tr class="detail" id="pl-detail-' + id + '"><td class="full" colspan="9"><div class="detailgrid">' +
+      field('qbName', 'Name in QuickBooks', c.qbName, 'placeholder="' + esc(labelOf(c)) + '"') +
+      field('baseItem', 'Product or service for the base line', c.baseItem, flat || c.plan === 'base' ? '' : 'placeholder="Subscription"') +
+      field('usageItem', 'Product or service for the usage line', c.usageItem, flat ? 'disabled' : '') +
+      '<div class="tiers">' + tierHtml + '</div></div></td></tr>';
+  }
+
+  /* Usage */
+  function freshImport() { return { text: '', label: '', parsed: null, map: {}, kind: 'period', order: 'MDY', mode: 'replace', agg: null }; }
+  function renderUsage() {
+    const ta = $('us-text');
+    if (ta && document.activeElement !== ta && ta.value !== imp.text) ta.value = imp.text;
+    safe('us-map', renderImport);
+    safe('us-added', renderAdded);
+    const months = usageMonths();
+    if (!usageMonth || !months.includes(usageMonth)) usageMonth = months.includes(state.month) ? state.month : (months[0] || '');
+    safe('us-months', renderMonths);
+    safe('us-unknown', renderUnknown);
+    safe('us-rows', renderRows);
+    safe('us-files', renderFiles);
+  }
+  function usageMonths() { return [...new Set(state.usage.map(r => r.month))].sort().reverse(); }
+  function batchLabel(id) { const b = state.batches.find(x => x.id === id); return b ? b.label : 'Unknown file'; }
+  function renderAdded() {
+    const box = $('us-added');
+    if (!lastAdded) { box.innerHTML = ''; return; }
+    const ms = lastAdded.months;
+    const bill = ms.filter(m => m !== state.month).slice(-1)[0];
+    box.innerHTML = '<div class="notice" id="us-added-note"><p>Added ' + esc(plural(lastAdded.rows, 'row')) + ' from ' + esc(lastAdded.label) + ', covering ' + esc(listText(ms.map(monthLabel))) + '.</p>' +
+      (bill ? '<button class="btn" type="button" id="us-bill-month" data-act="bill-month" data-month="' + esc(bill) + '">Bill ' + esc(monthLabel(bill)) + '</button>' : '<a class="btn" href="#invoices" id="us-go-invoices">See the invoices</a>') + '</div>';
+  }
+  function renderMonths() {
+    const box = $('us-months');
+    const months = usageMonths();
+    if (!months.length) { box.innerHTML = '<div class="empty"><p class="strong">No usage loaded yet.</p><p class="quiet">Add your usage export above. Flat-fee customers don\'t need any.</p></div>'; return; }
+    const idx = custIndex(state);
+    const { res } = usageFold(state, idx);
+    const rowsH = months.map(m => {
+      let customers = 0, units = 0;
+      res.forEach((v, kk) => { const [, mm] = splitKey(kk); if (mm === m) { customers++; units += v.units; } });
+      const files = [...new Set(state.usage.filter(r => r.month === m).map(r => r.batch))].map(batchLabel);
+      const isBill = m === state.month;
+      return '<tr id="um-' + m + '"' + (m === usageMonth ? ' class="flash"' : '') + '><td data-label="Month"><span class="strong">' + esc(monthLabel(m)) + '</span>' + (isBill ? '<span class="sub">Billing month</span>' : '') + '</td>' +
+        '<td class="r num" data-label="Customers">' + customers + '</td><td class="r num" data-label="' + esc(unitName()) + '">' + esc(fmtNum(round3(units))) + '</td>' +
+        '<td data-label="Files">' + esc(files.join('; ')) + '</td>' +
+        '<td class="r"><button class="btn plain" type="button" id="um-' + m + '-show" data-act="usage-month" data-month="' + m + '"' + (m === usageMonth ? ' aria-pressed="true"' : '') + '>Show rows</button></td></tr>';
+    }).join('');
+    box.innerHTML = '<div class="viewhead"><h3>Months loaded</h3><p>Units per month after matching names to customers. If two files have rows for the same customer and month, the newer file is counted.</p></div>' +
+      '<div class="tablewrap"><table class="stack stack2" id="months-grid"><thead><tr><th>Month</th><th class="r">Customers</th><th class="r">' + esc(unitName()) + '</th><th>Files</th><th><span class="sr">Show</span></th></tr></thead><tbody>' + rowsH + '</tbody></table></div>';
+  }
+  function unknownNames() {
+    const idx = custIndex(state);
+    const map = new Map();
+    state.usage.forEach(r => {
+      const k = norm(r.name);
+      if (!k || idx.byNorm.has(k)) return;
+      if (!map.has(k)) map.set(k, { key: k, name: r.name.trim(), months: new Set(), units: 0 });
+      const e = map.get(k); e.months.add(r.month); e.units += num0(r.units);
+    });
+    return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }
+  function renderUnknown() {
+    const box = $('us-unknown');
+    const list = unknownNames();
+    if (!list.length) { box.innerHTML = ''; return; }
+    const custs = state.customers.slice().sort((a, b) => labelOf(a).localeCompare(labelOf(b)));
+    const open = list.filter(u => !state.matches[u.key]).length;
+    box.innerHTML = '<div class="viewhead"><h3>Names that don\'t match a plan</h3><p>' + (open ? '<span class="err">' + esc(plural(open, 'name')) + ' not matched.</span> ' : '') + 'Match each one to a customer, add it as a new customer, or mark it as not a customer.</p></div>' +
+      '<div class="tablewrap"><table class="stack stack2" id="unknown-grid"><thead><tr><th>Name in the file</th><th>Months</th><th class="r">' + esc(unitName()) + '</th><th style="width:30%">Match to</th><th><span class="sr">Add</span></th></tr></thead><tbody>' +
+      list.map(u => {
+        const sid = 'mt-' + slug(u.key);
+        const cur = state.matches[u.key] || '';
+        return '<tr><td data-label="Name in the file" class="strong">' + esc(u.name) + '</td><td data-label="Months">' + esc([...u.months].sort().map(monthShort).join(', ')) + '</td><td class="r num" data-label="' + esc(unitName()) + '">' + esc(fmtNum(round3(u.units))) + '</td>' +
+          '<td data-label="Match to"><label class="sr" for="' + sid + '">Match ' + esc(u.name) + ' to</label><select id="' + sid + '" data-match="' + esc(u.key) + '">' + opt('', 'Not matched', !cur) + custs.map(c => opt(c.id, labelOf(c), cur === c.id)).join('') + opt('ignore', 'Not a customer: leave it out', cur === 'ignore') + '</select></td>' +
+          '<td class="r"><button class="btn plain" type="button" id="' + sid + '-add" data-act="add-from-unknown" data-name="' + esc(u.name) + '">Add as customer</button></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function monthOptions(extra) {
+    const out = new Set();
+    const now = thisMonth();
+    for (let i = -24; i <= 3; i++) out.add(addMonths(now, i));
+    (extra || []).forEach(m => { if (isMonth(m)) out.add(m); });
+    return [...out].sort().reverse();
+  }
+  function renderRows() {
+    const box = $('us-rows');
+    if (!usageMonth) { box.innerHTML = ''; return; }
+    const idx = custIndex(state);
+    const { res } = usageFold(state, idx);
+    const rows = state.usage.filter(r => r.month === usageMonth);
+    const months = usageMonths();
+    const mOpts = monthOptions(months);
+    const order = new Map(state.batches.map((b, i) => [b.id, i]));
+    rows.sort((a, b) => a.name.localeCompare(b.name) || (order.get(a.batch) - order.get(b.batch)));
+    box.innerHTML = '<div class="viewhead"><h3><label for="us-month">Rows for</label></h3></div>' +
+      '<div class="toolbar"><select id="us-month" style="max-width:260px">' + months.map(m => opt(m, monthLabel(m), m === usageMonth)).join('') + '</select><span class="quiet">' + esc(plural(rows.length, 'row')) + '. Fix a units figure or a month here; the invoices update at once.</span></div>' +
+      '<div class="tablewrap"><table class="stack stack2" id="rows-grid"><thead><tr><th>Name in the file</th><th>Customer</th><th style="width:150px">' + esc(unitName()) + '</th><th style="width:190px">Month</th><th>Dates in the file</th><th>File</th><th><span class="sr">Delete</span></th></tr></thead><tbody>' +
+      rows.map(r => {
+        const m = matchName(r.name, idx, state);
+        const k = m.ignored ? null : (m.cust ? 'c:' + m.cust.id : 'n:' + norm(r.name)) + '|' + r.month;
+        const f = k ? res.get(k) : null;
+        const counted = !!(f && f.batches.includes(r.batch));
+        const who = m.ignored ? '<span class="quiet">Left out</span>' : m.cust ? esc(labelOf(m.cust)) + (m.manual ? '<span class="sub">Matched by hand</span>' : '') : '<span class="err">No plan</span>';
+        const dates = r.from || r.to ? fmtRange(r.from, r.to) : 'Set by hand';
+        return '<tr id="ur-' + r.id + '"' + (counted || m.ignored ? '' : ' class="muted"') + '><td data-label="Name in the file" class="strong">' + esc(r.name) + (r.n > 1 ? '<span class="sub">' + esc(plural(r.n, 'row')) + ' added up</span>' : '') + '</td>' +
+          '<td data-label="Customer">' + who + (!counted && !m.ignored ? '<span class="sub">Not counted: a newer file has this customer and month</span>' : '') + '</td>' +
+          '<td data-label="' + esc(unitName()) + '"><input class="cell-in unitin" id="ur-' + r.id + '-units" data-uf="units" data-id="' + r.id + '" inputmode="decimal" value="' + esc(fmtNum(r.units)) + '" aria-label="Units for ' + esc(r.name) + '" autocomplete="off"></td>' +
+          '<td data-label="Month"><select class="cell-in" id="ur-' + r.id + '-month" data-uf="month" data-id="' + r.id + '" aria-label="Month for ' + esc(r.name) + '">' + mOpts.map(x => opt(x, monthLabel(x), x === r.month)).join('') + '</select></td>' +
+          '<td data-label="Dates in the file">' + esc(dates) + '</td><td data-label="File">' + esc(batchLabel(r.batch)) + '</td>' +
+          '<td class="r"><button class="btn plain" type="button" id="ur-' + r.id + '-del" data-act="del-row" data-id="' + r.id + '">Delete</button></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function renderFiles() {
+    const box = $('us-files');
+    if (!state.batches.length) { box.innerHTML = ''; return; }
+    const list = state.batches.slice().reverse();
+    box.innerHTML = '<div class="viewhead"><h3>Files</h3><p>Newest first. Deleting a file removes its rows.</p></div>' +
+      '<div class="tablewrap"><table class="stack stack2" id="files-grid"><thead><tr><th>File</th><th>Added</th><th class="r">Rows</th><th>Covers</th><th>Counted as</th><th><span class="sr">Delete</span></th></tr></thead><tbody>' +
+      list.map(b => {
+        const rows = state.usage.filter(r => r.batch === b.id);
+        const ms = [...new Set(rows.map(r => r.month))].sort();
+        return '<tr id="bf-' + b.id + '"><td data-label="File" class="strong">' + esc(b.label) + '</td><td data-label="Added">' + esc(b.added) + '</td><td class="r num" data-label="Rows">' + rows.length + '</td>' +
+          '<td data-label="Covers" id="bf-' + b.id + '-covers">' + esc(listText(ms.map(monthLabel)) || 'Nothing') + '</td><td data-label="Counted as">' + (b.additive ? 'Added to earlier files' : 'Replaces earlier files') + '</td>' +
+          '<td class="r"><button class="btn plain" type="button" id="bf-' + b.id + '-del" data-act="del-batch" data-id="' + b.id + '">Delete</button></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  /* Usage import: parsing and mapping */
+  function parseCSV(text) {
+    text = String(text || '').replace(/^\uFEFF/, '');
+    const firstLine = text.split(/\r?\n/).find(l => l.trim()) || '';
+    const counts = { ',': 0, ';': 0, '\t': 0 };
+    let q = false;
+    for (const ch of firstLine) { if (ch === '"') q = !q; else if (!q && ch in counts) counts[ch]++; }
+    const delim = counts['\t'] > counts[','] && counts['\t'] >= counts[';'] ? '\t' : counts[';'] > counts[','] ? ';' : ',';
+    const rows = [];
+    let row = [], cell = '', inQ = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQ) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else inQ = false; }
+        else cell += ch;
+      } else if (ch === '"' && cell.trim() === '') { inQ = true; cell = ''; }
+      else if (ch === delim) { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') {
+        if (ch === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    const clean = rows.map(r => r.map(c => c.trim())).filter(r => r.some(c => c !== ''));
+    if (!clean.length) return { headers: [], rows: [] };
+    const headers = clean[0].map((h, i) => h || 'Column ' + (i + 1));
+    return { headers, rows: clean.slice(1) };
+  }
+  function hnorm(h) { return String(h || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function guessColumns(headers, fields) {
+    const hs = headers.map(hnorm);
+    const used = new Set();
+    const map = {};
+    // exact names first, then names that contain a hint
+    fields.forEach(([key, hints]) => {
+      const i = hs.findIndex((h, j) => !used.has(j) && hints.includes(h));
+      if (i >= 0) { map[key] = i; used.add(i); }
+    });
+    fields.forEach(([key, hints]) => {
+      if (map[key] != null) return;
+      const i = hs.findIndex((h, j) => !used.has(j) && hints.some(x => x.length > 3 && h.includes(x)));
+      if (i >= 0) { map[key] = i; used.add(i); }
+    });
+    fields.forEach(([key]) => { if (map[key] == null) map[key] = -1; });
+    return map;
+  }
+  const USAGE_FIELDS = [
+    ['customer', ['customer', 'customername', 'account', 'accountname', 'client', 'clientname', 'company', 'organization', 'organisation', 'org', 'tenant', 'workspace', 'name']],
+    ['start', ['periodstart', 'start', 'startdate', 'from', 'fromdate', 'periodfrom', 'begin']],
+    ['end', ['periodend', 'end', 'enddate', 'to', 'todate', 'periodto', 'until']],
+    ['month', ['month', 'billingmonth', 'period', 'billingperiod', 'usagemonth']],
+    ['date', ['date', 'timestamp', 'time', 'datetime', 'createdat', 'created', 'eventdate', 'eventtime', 'occurredat', 'day', 'usagedate']],
+    ['units', ['units', 'unit', 'quantity', 'qty', 'usage', 'count', 'calls', 'apicalls', 'requests', 'events', 'volume', 'total', 'totalunits', 'amount']]
+  ];
+  function guessKind(map) { return map.start >= 0 || map.end >= 0 || map.month >= 0 ? 'period' : map.date >= 0 ? 'events' : 'period'; }
+  function monthIdx(s) {
+    const k = String(s || '').toLowerCase().slice(0, 3);
+    const i = MONTHS.findIndex(m => m.toLowerCase().slice(0, 3) === k);
+    return i >= 0 ? i + 1 : 0;
+  }
+  function mkDate(y, mo, d) {
+    if (y < 100) y += 2000;
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    const dt = new Date(y, mo - 1, d, 12);
+    if (dt.getMonth() !== mo - 1) return null;
+    return y + '-' + pad(mo) + '-' + pad(d);
+  }
+  function parseDate(v, order) {
+    const s = String(v ?? '').trim();
+    if (!s) return null;
+    let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:$|[T\s])/.exec(s);
+    if (m) return mkDate(+m[1], +m[2], +m[3]);
+    m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?:$|[T\s,])/.exec(s);
+    if (m) return order === 'DMY' ? mkDate(+m[3], +m[2], +m[1]) : mkDate(+m[3], +m[1], +m[2]);
+    m = /^(\d{1,2})[\s-]+([A-Za-z]{3,})\.?,?[\s-]+(\d{4})/.exec(s);
+    if (m && monthIdx(m[2])) return mkDate(+m[3], monthIdx(m[2]), +m[1]);
+    m = /^([A-Za-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})/.exec(s);
+    if (m && monthIdx(m[1])) return mkDate(+m[3], monthIdx(m[1]), +m[2]);
+    return null;
+  }
+  function parseMonth(v, order) {
+    const s = String(v ?? '').trim();
+    if (!s) return null;
+    let m = /^(\d{4})[-/.](\d{1,2})$/.exec(s);
+    if (m && +m[2] >= 1 && +m[2] <= 12) return monthKey(+m[1], +m[2]);
+    m = /^(\d{1,2})[-/.](\d{4})$/.exec(s);
+    if (m && +m[1] >= 1 && +m[1] <= 12) return monthKey(+m[2], +m[1]);
+    m = /^([A-Za-z]{3,})\.?[\s-]+(\d{4})$/.exec(s);
+    if (m && monthIdx(m[1])) return monthKey(+m[2], monthIdx(m[1]));
+    const d = parseDate(s, order);
+    return d ? d.slice(0, 7) : null;
+  }
+  function guessOrder(parsed, map) {
+    const cols = ['date', 'start', 'end', 'month'].map(k => map[k]).filter(i => i >= 0);
+    let mdy = 0, dmy = 0, slashes = false;
+    parsed.rows.forEach(r => cols.forEach(i => {
+      const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/.exec(String(r[i] || '').trim());
+      if (!m) return;
+      slashes = true;
+      if (+m[1] > 12) dmy++;
+      if (+m[2] > 12) mdy++;
+    }));
+    return { order: dmy > mdy ? 'DMY' : 'MDY', slashes };
+  }
+  // Which calendar month holds most of a period's days (a tie goes to the later month).
+  function majorityMonth(s, e) {
+    const a = parseYMD(s), b = parseYMD(e);
+    if (!a || !b) return (s || e).slice(0, 7);
+    const days = new Map();
+    const d = new Date(a);
+    for (let i = 0; i < 800 && d <= b; i++) { const k = dateStr(d).slice(0, 7); days.set(k, (days.get(k) || 0) + 1); d.setDate(d.getDate() + 1); }
+    let best = '', most = -1;
+    [...days.keys()].sort().forEach(k => { if (days.get(k) >= most) { most = days.get(k); best = k; } });
+    return best;
+  }
+  function impAggregate() {
+    const p = imp.parsed, map = imp.map;
+    imp.agg = null;
+    if (!p || !p.headers.length) return;
+    const out = new Map(), skipped = [];
+    let spans = 0, used = 0;
+    if (map.customer < 0) { imp.agg = { error: 'Choose the column that holds the customer name.' }; return; }
+    if (map.units === -1) { imp.agg = { error: 'Choose the column that holds the units, or count each row as 1.' }; return; }
+    if (imp.kind === 'events' && map.date < 0) { imp.agg = { error: 'Choose the column that holds each event\'s date.' }; return; }
+    if (imp.kind === 'period' && map.start < 0 && map.end < 0 && map.month < 0) { imp.agg = { error: 'Choose a month column, or the period start and end columns.' }; return; }
+    p.rows.forEach((r, i) => {
+      const line = i + 2;
+      const name = String(r[map.customer] ?? '').trim().replace(/\s+/g, ' ').slice(0, 160);
+      if (!name) { skipped.push(line + ' (no customer name)'); return; }
+      const units = map.units === -2 ? 1 : parseNum(r[map.units]);
+      if (units == null) { skipped.push(line + ' (units not a number)'); return; }
+      let month = null, from = '', to = '';
+      if (imp.kind === 'events') {
+        const d = parseDate(r[map.date], imp.order);
+        if (!d) { skipped.push(line + ' (no date it can read)'); return; }
+        month = d.slice(0, 7); from = to = d;
+      } else {
+        const s = map.start >= 0 ? parseDate(r[map.start], imp.order) : null;
+        const e = map.end >= 0 ? parseDate(r[map.end], imp.order) : null;
+        if (s && e) {
+          if (e < s) { skipped.push(line + ' (period ends before it starts)'); return; }
+          month = majorityMonth(s, e);
+          if (s.slice(0, 7) !== e.slice(0, 7)) spans++;
+          from = s; to = e;
+        } else if (s || e) { month = (s || e).slice(0, 7); from = s || ''; to = e || ''; }
+        if (!month && map.month >= 0) month = parseMonth(r[map.month], imp.order);
+        if (!month) { skipped.push(line + ' (no period or month it can read)'); return; }
+      }
+      used++;
+      const k = norm(name) + '|' + month;
+      if (!out.has(k)) out.set(k, { name, month, units: 0, from, to, n: 0 });
+      const a = out.get(k);
+      a.units = round3(a.units + units); a.n++;
+      if (from && (!a.from || from < a.from)) a.from = from;
+      if (to && (!a.to || to > a.to)) a.to = to;
+    });
+    const rows = [...out.values()].sort((a, b) => a.month.localeCompare(b.month) || a.name.localeCompare(b.name));
+    const months = new Map();
+    rows.forEach(r => { if (!months.has(r.month)) months.set(r.month, { customers: 0, units: 0 }); const m = months.get(r.month); m.customers++; m.units = round3(m.units + r.units); });
+    imp.agg = { rows, skipped, spans, used, months };
+  }
+  function impParse() {
+    const text = $('us-text').value;
+    imp.text = text;
+    if (!text.trim()) { imp.parsed = null; imp.agg = null; safe('us-map', renderImport); return; }
+    const parsed = parseCSV(text);
+    const same = imp.parsed && imp.parsed.headers.join('\u0001') === parsed.headers.join('\u0001');
+    imp.parsed = parsed;
+    if (!same) {
+      imp.map = guessColumns(parsed.headers, USAGE_FIELDS);
+      imp.kind = guessKind(imp.map);
+      const g = guessOrder(parsed, imp.map);
+      imp.order = g.order;
+    }
+    if (!imp.label) imp.label = 'Pasted usage, ' + todayStr();
+    impAggregate();
+    safe('us-map', renderImport);
+  }
+  function renderImport() {
+    const mapBox = $('us-map'), prev = $('us-preview');
+    const p = imp.parsed;
+    if (!p || !p.headers.length) { mapBox.innerHTML = ''; prev.innerHTML = ''; return; }
+    const sel = (role, label, allowNone, extraOpt) => {
+      const v = imp.map[role];
+      return '<label class="field" for="us-map-' + role + '">' + esc(label) + '<select id="us-map-' + role + '" data-map="' + role + '">' +
+        (allowNone ? opt(-1, 'None', v === -1) : opt(-1, 'Choose a column', v === -1)) + (extraOpt || '') +
+        p.headers.map((h, i) => opt(i, h, v === i)).join('') + '</select></label>';
+    };
+    const g = guessOrder(p, imp.map);
+    let html = '<fieldset class="radios row" id="us-kind"><legend>Each row is</legend>' +
+      '<label><input type="radio" name="us-kind" id="us-kind-period" value="period"' + (imp.kind === 'period' ? ' checked' : '') + '> A total for a month or period</label>' +
+      '<label><input type="radio" name="us-kind" id="us-kind-events" value="events"' + (imp.kind === 'events' ? ' checked' : '') + '> One event with a date</label></fieldset>' +
+      '<div class="mapgrid">' + sel('customer', 'Customer column', false) +
+      sel('units', 'Units column', false, opt(-2, 'Count each row as 1', imp.map.units === -2));
+    if (imp.kind === 'events') html += sel('date', 'Date column', false);
+    else html += sel('month', 'Month column', true) + sel('start', 'Period start column', true) + sel('end', 'Period end column', true);
+    if (g.slashes) html += '<label class="field" for="us-order">Dates are written<select id="us-order">' + opt('MDY', 'Month/day/year', imp.order === 'MDY') + opt('DMY', 'Day/month/year', imp.order === 'DMY') + '</select></label>';
+    html += '</div>';
+    mapBox.innerHTML = html;
+    renderImportPreview();
+  }
+  function renderImportPreview() {
+    const prev = $('us-preview');
+    const a = imp.agg;
+    if (!a) { prev.innerHTML = ''; return; }
+    if (a.error) { prev.innerHTML = '<p class="err" id="us-error">' + esc(a.error) + '</p>'; return; }
+    const idx = custIndex(state);
+    const u = unitName();
+    const ms = [...a.months.keys()].sort().reverse();
+    let html = '<p class="covers" id="us-covers">' + (ms.length
+      ? 'This file covers ' + listText(ms.map(m => '<strong>' + esc(monthLabel(m)) + '</strong> (' + esc(plural(a.months.get(m).customers, 'customer')) + ', ' + esc(fmtNum(a.months.get(m).units)) + ' ' + esc(u) + ')')) + '.'
+      : 'No rows it can use yet.') + '</p>';
+    if (a.skipped.length) html += '<p class="err" id="us-skipped">' + esc(plural(a.skipped.length, 'row')) + ' left out: line ' + esc(a.skipped.slice(0, 6).join(', line ')) + (a.skipped.length > 6 ? ', and more' : '') + '.</p>';
+    if (a.spans) html += '<p class="quiet">' + esc(plural(a.spans, 'period')) + ' cross' + (a.spans === 1 ? 'es' : '') + ' into another month. Each is counted in the month that holds most of its days.</p>';
+    if (imp.kind === 'events') html += '<p class="quiet">' + esc(plural(a.used, 'event')) + ' added up into ' + esc(plural(a.rows.length, 'customer-month')) + '. Times are read as the date written in the file; time zones aren\'t converted.</p>';
+    if (a.rows.length) {
+      html += '<div class="tablewrap"><table class="preview stack" id="us-preview-grid"><thead><tr><th>Name in the file</th><th>Month</th><th class="r">' + esc(u) + '</th><th class="r">Rows</th><th>Customer</th></tr></thead><tbody>' +
+        a.rows.slice(0, 12).map(r => { const m = matchName(r.name, idx, state); return '<tr><td data-label="Name in the file">' + esc(r.name) + '</td><td data-label="Month">' + esc(monthLabel(r.month)) + '</td><td class="r num" data-label="' + esc(u) + '">' + esc(fmtNum(r.units)) + '</td><td class="r num" data-label="Rows">' + r.n + '</td><td data-label="Customer">' + (m.ignored ? 'Left out' : m.cust ? esc(labelOf(m.cust)) : '<span class="err">No plan</span>') + '</td></tr>'; }).join('') +
+        '</tbody></table></div>' + (a.rows.length > 12 ? '<p class="quiet">And ' + (a.rows.length - 12) + ' more.</p>' : '');
+      html += '<fieldset class="radios" id="us-mode"><legend>If a customer and month are already loaded</legend>' +
+        '<label><input type="radio" name="us-mode" id="us-mode-replace" value="replace"' + (imp.mode !== 'add' ? ' checked' : '') + '> Use this file\'s figure</label>' +
+        '<label><input type="radio" name="us-mode" id="us-mode-add" value="add"' + (imp.mode === 'add' ? ' checked' : '') + '> Add this file\'s units to it</label></fieldset>';
+    }
+    html += '<div class="toolbar"><button class="btn primary" type="submit" id="us-add"' + (a.rows.length ? '' : ' disabled') + '>Add this usage</button><button class="btn plain" type="button" id="us-clear" data-act="us-clear">Clear</button></div>';
+    prev.innerHTML = html;
+  }
+  function addUsage() {
+    const a = imp.agg;
+    if (!a || a.error || !a.rows.length) return;
+    const b = { id: uid('b'), label: imp.label || 'Pasted usage, ' + todayStr(), added: todayStr(), kind: imp.kind, additive: imp.mode === 'add', rows: a.used };
+    state.batches.push(b);
+    a.rows.forEach(r => state.usage.push({ id: uid('u'), batch: b.id, name: r.name, month: r.month, units: r.units, from: r.from, to: r.to, n: r.n }));
+    const months = [...a.months.keys()].sort();
+    lastAdded = { label: b.label, rows: a.used, months };
+    usageMonth = months[months.length - 1];
+    imp = freshImport();
+    $('us-text').value = '';
+    $('us-file').value = '';
+    changed();
+    render();
+    toast('Added usage for ' + listText(months.map(monthLabel)) + '.');
+  }
+  function readFile(file, cb) {
+    if (!file) return;
+    const r = new FileReader();
+    r.onload = () => cb(String(r.result || ''), file.name);
+    r.onerror = () => toast("That file couldn't be read.");
+    r.readAsText(file);
+  }
+
+  /* Invoices */
+  function renderInvoices() {
+    safe('inv-controls', renderInvControls);
+    renderInvBody();
+  }
+  function billMonths() {
+    const s = new Set(state.usage.map(r => r.month));
+    state.runs.forEach(r => s.add(r.month));
+    s.add(lastMonth()); s.add(thisMonth()); s.add(state.month);
+    return [...s].filter(isMonth).sort().reverse();
+  }
+  function renderInvControls() {
+    const R = buildRun(state);
+    $('inv-controls').innerHTML =
+      '<label class="field" for="bill-month">Billing month<select id="bill-month">' + billMonths().map(m => opt(m, monthLabel(m) + (runFor(state, m) ? ' (saved)' : ''), m === state.month)).join('') + '</select></label>' +
+      '<label class="field" for="inv-date">Invoice date<input type="date" id="inv-date" value="' + esc(R.invoiceDate) + '"></label>' +
+      '<label class="field" for="change-pct">Flag changes over (%)<input id="change-pct" inputmode="decimal" value="' + esc(plainNum(state.changePct)) + '" autocomplete="off"></label>';
+  }
+  function renderInvBody() {
+    const R = buildRun(state);
+    safe('inv-banner', () => renderInvBanner(R));
+    safe('inv-figures', () => renderFigures(R));
+    safe('inv-nf', () => renderNoPlan(R));
+    safe('inv-table', () => renderInvTable(R));
+    safe('inv-export', () => renderExport(R));
+    safe('inv-how-body', renderHow);
+    renderTabs();
+  }
+  function renderInvBanner(R) {
+    const box = $('inv-banner');
+    if (!R.run) { box.innerHTML = ''; return; }
+    const run = R.run;
+    const diffs = [];
+    run.items.forEach(it => {
+      const i = R.invoices.find(x => x.c.id === it.cid);
+      if (!i) diffs.push(it.name + ' (no longer active)');
+      else if (i.inv.total !== it.cents) diffs.push(labelOf(i.c) + ' (' + money(it.cents) + ' saved, ' + money(i.inv.total) + ' now)');
+    });
+    const notIn = R.invoices.filter(i => !i.saved).map(i => labelOf(i.c));
+    box.innerHTML = '<div class="notice" id="run-banner"><p><span class="strong">You saved ' + esc(monthLabel(run.month)) + ' on ' + esc(run.approvedOn) + ':</span> ' + esc(plural(run.items.length, 'invoice')) + ', ' + esc(money(run.cents)) + '. The invoice numbers below are the saved ones. ' +
+      (diffs.length ? '<span class="err">' + esc(plural(diffs.length, 'invoice')) + ' now differ' + (diffs.length === 1 ? 's' : '') + ' from what was saved, because plans or usage changed: ' + esc(listText(diffs)) + '.</span> ' : 'Nothing has changed since.') +
+      (notIn.length ? ' Not in the saved run: ' + esc(listText(notIn)) + '.' : '') + '</p></div>';
+  }
+  function renderFigures(R) {
+    const box = $('inv-figures');
+    if (!state.customers.length) {
+      box.innerHTML = '<div class="empty" id="inv-empty"><p class="strong">No customers yet.</p><p class="quiet">Add your customers and plans on the Plans tab, then add a usage file on the Usage tab.</p><div class="toolbar"><a class="btn primary" href="#plans" id="go-plans">Go to Plans</a><button class="btn" type="button" id="load-sample" data-act="load-sample">Load the sample</button></div></div>';
+      return;
+    }
+    const share = R.totalApproved > 0 ? R.usageApproved / R.totalApproved : 0;
+    box.innerHTML = '<div class="figs">' +
+      '<div class="fig"><div class="n" id="fig-invoices">' + R.invoices.length + '</div><div class="l">Invoices</div><div class="s" id="fig-invoices-sub">' + R.appr.length + ' approved</div></div>' +
+      '<div class="fig"><div class="n" id="fig-total">' + esc(money(R.totalApproved)) + '</div><div class="l">Total billed</div><div class="s" id="fig-total-sub">Approved invoices. All: ' + esc(money(R.totalAll)) + '</div></div>' +
+      '<div class="fig"><div class="n" id="fig-overage">' + (R.totalApproved > 0 ? pct(share) : '0.0%') + '</div><div class="l">Overage share</div><div class="s">Usage charges ' + esc(money(R.usageApproved)) + '</div></div>' +
+      '<div class="fig"><div class="n" id="fig-flags">' + R.flagCount + '</div><div class="l">Flags</div><div class="s" id="fig-flags-sub">' + (R.flagCount ? esc(plural(R.flagged, 'invoice')) + (R.unknown.length ? ', ' + esc(plural(R.unknown.length, 'name')) + ' with no plan' : '') : 'Nothing to check') + '</div></div>' +
+      '</div>';
+  }
+  function renderNoPlan(R) {
+    const box = $('inv-nf');
+    let html = '';
+    if (R.unknown.length) {
+      html += '<div class="panel flagbox" id="nf-box"><h3>Usage with no plan</h3><p>' + esc(plural(R.unknown.length, 'name')) + ' in the ' + esc(monthLabel(R.M)) + ' usage ' + (R.unknown.length === 1 ? "doesn't" : "don't") + ' match a customer on the Plans tab, so ' + (R.unknown.length === 1 ? "it isn't" : "they aren't") + ' invoiced.</p>' +
+        '<div class="tablewrap"><table class="stack"><thead><tr><th>Name in the file</th><th class="r">' + esc(unitName()) + '</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' +
+        R.unknown.map(u => '<tr id="nf-' + slug(u.key) + '"><td class="strong" data-label="Name in the file">' + esc(u.name) + '</td><td class="r num" data-label="' + esc(unitName()) + '">' + esc(fmtNum(u.units)) + '</td><td class="r"><div class="toolbar" style="justify-content:flex-end"><a class="btn plain" href="#usage" id="nf-' + slug(u.key) + '-match">Match it on Usage</a><button class="btn" type="button" id="nf-' + slug(u.key) + '-add" data-act="add-from-unknown" data-name="' + esc(u.name) + '">Add a plan</button></div></td></tr>').join('') +
+        '</tbody></table></div></div>';
+    }
+    if (R.inactive.length) html += '<p class="quiet" id="nf-inactive">Usage for inactive customers, not invoiced: ' + esc(listText(R.inactive.map(x => labelOf(x.c) + ' (' + fmtNum(x.units) + ')'))) + '.</p>';
+    box.innerHTML = html;
+  }
+  function renderInvTable(R) {
+    const box = $('inv-table');
+    if (!state.customers.length) { box.innerHTML = ''; return; }
+    if (!R.invoices.length) { box.innerHTML = '<div class="empty"><p class="strong">No active customers.</p><p class="quiet">Switch a customer to active on the Plans tab.</p></div>'; return; }
+    const allOn = R.invoices.every(i => i.approved);
+    const u = unitName();
+    box.innerHTML = '<div class="tablewrap"><table class="stack" id="inv-grid"><thead><tr>' +
+      '<th style="width:64px"><label class="check"><input type="checkbox" id="ap-all"' + (allOn ? ' checked' : '') + '><span>All</span></label></th><th style="width:100px">Invoice</th><th style="width:19%">Customer</th><th class="r" style="width:100px">' + esc(u) + '</th><th style="width:30%">How it\'s worked out</th><th class="r" style="width:116px">Total</th><th>Check</th>' +
+      '</tr></thead><tbody>' + R.invoices.map(i => invRow(i, R)).join('') + '</tbody></table></div>';
+  }
+  function invRow(i, R) {
+    const c = i.c, id = c.id;
+    const u = unitName();
+    const unitsCell = c.plan === 'flat' ? '<span class="quiet">Flat fee</span>' : i.has ? esc(fmtNum(i.units)) + (i.inv.inc > 0 ? '<span class="sub">' + esc(fmtNum(i.inv.inc)) + ' included</span>' : '') : '<span class="quiet">None</span>';
+    const lines = i.inv.lines.map(l => '<li class="' + (l.kind === 'min' ? 'min' : '') + '"><span>' + esc(l.text) + '</span><span>' + esc(money(l.cents)) + '</span></li>').join('');
+    const flags = i.flags.length ? '<ul class="flags">' + i.flags.map(f => '<li class="flag" data-kind="' + f.kind + '">' + esc(f.text) + '</li>').join('') + '</ul>' : '<span class="okflag">No flags</span>';
+    const prevTxt = i.prev ? '<span class="sub">' + esc(monthAbbr(i.prev.month)) + ': ' + esc(money(i.prev.cents)) + '</span>' : '';
+    return '<tr id="inv-' + id + '" data-cid="' + id + '" data-flags="' + i.flags.length + '">' +
+      '<td data-label="Approve"><label class="check"><input type="checkbox" id="ap-' + id + '" data-ap="' + id + '"' + (i.approved ? ' checked' : '') + '><span class="sr">Approve the invoice for ' + esc(labelOf(c)) + '</span></label></td>' +
+      '<td data-label="Invoice"><span class="invno" id="inv-' + id + '-no">' + esc(i.no || '—') + '</span>' + (i.approved ? '' : '<span class="sub">Not approved</span>') + '</td>' +
+      '<td data-label="Customer"><span class="strong">' + esc(labelOf(c)) + '</span>' + (c.qbName && c.qbName.trim() !== c.name.trim() ? '<span class="sub">In QuickBooks: ' + esc(c.qbName) + '</span>' : '') + '<span class="sub">' + esc(PLAN_LABEL[c.plan]) + ' · ' + esc(c.terms) + '</span></td>' +
+      '<td class="r num" data-label="' + esc(u) + '" id="inv-' + id + '-units">' + unitsCell + '</td>' +
+      '<td data-label="How it\'s worked out" class="full"><ul class="lines" id="inv-' + id + '-lines">' + lines + '</ul></td>' +
+      '<td class="r" data-label="Total"><span class="total" id="inv-' + id + '-total">' + esc(money(i.inv.total)) + '</span>' + prevTxt + '</td>' +
+      '<td data-label="Check" class="full" id="inv-' + id + '-flags">' + flags + '</td></tr>';
+  }
+  function renderExport(R) {
+    const box = $('inv-export');
+    if (!state.customers.length) { box.innerHTML = ''; return; }
+    const rows = qboRows(R);
+    const nums = R.appr.map(i => i.no);
+    const head = QBO_HEADERS;
+    const preview = rows.slice(0, 30);
+    box.innerHTML = '<div class="panel" id="export-panel"><h3>QuickBooks import file</h3>' +
+      '<p>' + (R.appr.length ? esc(plural(R.appr.length, 'approved invoice')) + ', ' + esc(plural(rows.length, 'line')) + ', ' + esc(money(R.totalApproved)) + (nums.length ? ', numbered ' + esc(nums[0]) + (nums.length > 1 ? ' to ' + esc(nums[nums.length - 1]) : '') : '') + '.' : 'Approve at least one invoice to build the file.') + '</p>' +
+      '<p class="quiet">One row per invoice line, with the headers QuickBooks Online\'s invoice import reads: InvoiceNo, Customer, InvoiceDate, DueDate, Terms, Memo, Item(Product/Service), ItemDescription, ItemQuantity, ItemRate, ItemAmount and ServiceDate. The import lets you map these columns, so check them against your QuickBooks import screen before you import. Paste the copied text into a text editor or spreadsheet and save it as a .csv file. Customer names and products or services must match the ones in your QuickBooks.</p>' +
+      '<div class="exportbar"><label class="field" for="date-fmt">Dates in the file<select id="date-fmt">' + DATE_FORMATS.map(f => opt(f[0], f[1], state.dateFmt === f[0])).join('') + '</select></label>' +
+      '<button class="btn primary" type="button" id="copy-qbo" data-act="copy-qbo"' + (R.appr.length ? '' : ' disabled') + '>Copy QuickBooks import CSV</button>' +
+      '<button class="btn" type="button" id="copy-summary" data-act="copy-summary">Copy as a summary table</button>' +
+      '<button class="btn" type="button" id="save-run" data-act="save-run"' + (R.appr.length ? '' : ' disabled') + '>' + (R.run ? 'Save this billing run again' : 'Save this billing run') + '</button></div>' +
+      '<p class="quiet small">It doesn\'t connect to QuickBooks or send invoices. You import the file yourself and check it there.</p>' +
+      (rows.length ? '<details id="qbo-preview"><summary>Preview the file (' + esc(plural(rows.length, 'line')) + ')</summary><div class="inner"><div class="tablewrap"><table class="preview" id="qbo-grid"><thead><tr>' + head.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+        preview.map(r => '<tr>' + r.map(v => '<td>' + esc(v) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' + (rows.length > preview.length ? '<p class="quiet">And ' + (rows.length - preview.length) + ' more lines.</p>' : '') + '</div></details>' : '') +
+      '</div>';
+  }
+  function renderHow() {
+    const cur = state.currency || '';
+    $('inv-how-body').innerHTML = '<ul class="how">' +
+      '<li><span class="strong">Units</span> are the customer\'s usage for the billing month, after matching names on the Usage tab. If two files have rows for the same customer and month, the newer file is counted, unless it was added with "Add this file\'s units to it".</li>' +
+      '<li><span class="strong">Base fee</span> is the plan\'s monthly fee. Usage-only plans have none.</li>' +
+      '<li><span class="strong">Overage</span> = (units − included units) × overage rate, when units are above the included amount.</li>' +
+      '<li><span class="strong">Tiers</span>, when set, count every unit in the month: included units are free, each tier\'s rate applies to the units inside its range, and units above the included amount outside every tier use the overage rate. Example: 132,400 units with tiers 1 to 25,000 at ' + esc(cur) + '0.04, 25,001 to 100,000 at ' + esc(cur) + '0.03 and 100,001 and up at ' + esc(cur) + '0.02 = 25,000 × 0.04 + 75,000 × 0.03 + 32,400 × 0.02 = ' + esc(cur) + '3,898.00.</li>' +
+      '<li><span class="strong">Each line is rounded to the cent</span>, then the lines are added up. If they come to less than the minimum charge, a top-up line brings the total up to the minimum.</li>' +
+      '<li><span class="strong">Due date</span> = invoice date + payment terms (Net 15, 30 or 60 days; due on receipt is the invoice date). The service date on every line is the last day of the billing month.</li>' +
+      '<li><span class="strong">Total billed</span> adds up approved invoices only. <span class="strong">Overage share</span> = overage and tier lines ÷ total billed, for approved invoices. Minimum top-ups are not counted as overage.</li>' +
+      '<li><span class="strong">Flags.</span> Wrong month: the newest file with any usage for the billing month has this customer\'s usage only in another month. No usage: a usage plan has nothing for the month. Change: the total moved by more than the % you set vs the customer\'s total in the latest saved run before this month. Zero: the total is ' + esc(cur) + '0.00 or less. Names with no plan are counted as flags too.</li>' +
+      '<li><span class="strong">Approval.</span> Invoices with no flags start approved. Flagged ones start unapproved until you tick them. Approved invoices are numbered in customer name order from the next invoice number on the Plans tab.</li>' +
+      '</ul>';
+  }
+
+  /* History */
+  function renderHistory() {
+    const R = buildRun(state);
+    safe('h-save', () => renderSavePanel(R));
+    safe('h-compare', () => renderCompare(R));
+    safe('h-ai', renderAi);
+    safe('h-runs', renderRuns);
+  }
+  function renderSavePanel(R) {
+    const nums = R.appr.map(i => i.no);
+    $('h-save').innerHTML = '<div class="panel" id="save-panel"><h3>Save this billing run</h3><p>' + esc(monthLabel(R.M)) + ': ' + esc(plural(R.appr.length, 'approved invoice')) + ', ' + esc(money(R.totalApproved)) + (nums.length ? ', numbered ' + esc(nums[0]) + (nums.length > 1 ? ' to ' + esc(nums[nums.length - 1]) : '') : '') + '.' +
+      (R.run ? ' You saved this month on ' + esc(R.run.approvedOn) + '. Saving again replaces it.' : ' Saving keeps each customer\'s units and total with today\'s date as the approval date, and moves the next invoice number on.') + '</p>' +
+      '<div class="toolbar"><button class="btn primary" type="button" id="save-run-h" data-act="save-run"' + (R.appr.length ? '' : ' disabled') + '>Save this billing run</button><a class="btn plain" href="#invoices" id="h-go-invoices">Check the invoices first</a></div></div>';
+  }
+  function barData(R) {
+    const months = [];
+    for (let k = -5; k <= 0; k++) months.push(addMonths(R.M, k));
+    const runs = new Map(state.runs.map(r => [r.month, r]));
+    return { months, at: (c, m) => {
+      const run = runs.get(m);
+      if (run) { const it = run.items.find(x => x.cid === c.id); if (it && it.units != null) return { v: it.units, saved: true }; }
+      if (m === R.M && !run) { const i = R.invoices.find(x => x.c.id === c.id); if (i && i.has) return { v: i.units, saved: false }; }
+      const f = R.fold.get('c:' + c.id + '|' + m);
+      return f ? { v: f.units, saved: false } : null;
+    } };
+  }
+  function renderCompare(R) {
+    const box = $('h-compare');
+    if (!R.invoices.length) { box.innerHTML = ''; return; }
+    const bd = barData(R);
+    const u = unitName();
+    const rows = R.invoices.map(i => {
+      const c = i.c;
+      let bars;
+      if (c.plan === 'flat') bars = '<span class="quiet">Flat fee: no usage</span>';
+      else {
+        const vals = bd.months.map(m => bd.at(c, m));
+        const max = Math.max(1, ...vals.map(v => v ? v.v : 0));
+        bars = '<div class="bars" id="hb-' + c.id + '" aria-hidden="true">' + vals.map((v, k) => {
+          const m = bd.months[k];
+          const cls = 'bar' + (!v ? ' none' : '') + (v && !v.saved ? ' loaded' : '') + (m === R.M ? ' cur' : '');
+          const h = v ? Math.max(4, Math.round((v.v / max) * 100)) : 0;
+          return '<span class="' + cls + '" title="' + esc(monthLabel(m) + ': ' + (v ? fmtNum(v.v) + ' ' + u + (v.saved ? ', saved run' : ', loaded usage') : 'no data')) + '"><i style="height:' + h + '%"></i></span>';
+        }).join('') + '</div><div class="barlabels" aria-hidden="true">' + bd.months.map(m => '<span>' + esc(monthAbbr(m)) + '</span>').join('') + '</div>' +
+          '<span class="sr">' + esc(bd.months.map((m, k) => { const v = vals[k]; return monthShort(m) + ': ' + (v ? fmtNum(v.v) : 'none'); }).join('; ')) + '</span>';
+      }
+      const last = i.prev ? esc(monthShort(i.prev.month)) + '<span class="sub">' + (i.prev.units != null ? esc(fmtNum(i.prev.units)) + ' ' + esc(u) + ', ' : '') + esc(money(i.prev.cents)) + '</span>' : '<span class="quiet">None saved</span>';
+      const now = (c.plan === 'flat' ? '' : (i.has ? esc(fmtNum(i.units)) + ' ' + esc(u) + ', ' : 'No usage, ')) + esc(money(i.inv.total));
+      const flagged = i.flags.some(f => f.kind === 'change');
+      const ch = i.change == null ? '<span class="quiet">—</span>' : i.change === Infinity ? '<span class="up">New charge</span>' : '<span class="' + (flagged ? 'up' : '') + '">' + (i.change > 0 ? '+' : i.change < 0 ? '−' : '') + esc(pct(i.change)) + '</span>';
+      return '<tr id="hr-' + c.id + '"><td data-label="Customer" class="strong full">' + esc(labelOf(c)) + '</td><td data-label="' + esc(u) + ', last 6 months" class="full">' + bars + '</td><td data-label="Last approved">' + last + '</td><td data-label="' + esc(monthShort(R.M)) + '">' + now + '</td><td class="r full" data-label="Change in total" id="hr-' + c.id + '-change">' + ch + '</td></tr>';
+    }).join('');
+    const big = R.invoices.filter(i => i.prev && i.inv.total !== i.prev.cents).sort((a, b) => Math.abs(b.inv.total - b.prev.cents) - Math.abs(a.inv.total - a.prev.cents)).slice(0, 3);
+    const bigHtml = big.length ? '<ul class="changes" id="big-changes">' + big.map(i => '<li><span class="strong">' + esc(labelOf(i.c)) + '</span>: ' + esc(money(i.prev.cents)) + ' in ' + esc(monthShort(i.prev.month)) + ' to ' + esc(money(i.inv.total)) + (i.change !== Infinity ? ' (' + (i.change > 0 ? '+' : '−') + esc(pct(i.change)) + ')' : '') + (i.c.plan !== 'flat' && i.prev.units != null ? ', ' + esc(u) + ' ' + esc(fmtNum(i.prev.units)) + ' to ' + (i.has ? esc(fmtNum(i.units)) : 'none') : '') + '.</li>').join('') + '</ul>' : '<p class="quiet" id="big-changes">No totals changed vs the last approved month.</p>';
+    box.innerHTML = '<div class="viewhead"><h3>' + esc(monthLabel(R.M)) + ' vs last approved month</h3><p>Units for the last six months. A month in a saved run is solid; a month that is only loaded on the Usage tab is an outline. The billing month is in blue.</p></div>' +
+      '<p class="legend"><span><i class="lg-saved"></i>Saved run</span><span><i class="lg-loaded"></i>Loaded usage, not saved</span><span><i class="' + (R.run ? 'lg-cur' : 'lg-cur-open') + '"></i>' + esc(monthShort(R.M)) + (R.run ? ', saved' : ', not saved yet') + '</span></p>' +
+      '<div class="tablewrap"><table class="stack stack2" id="compare-grid"><thead><tr><th style="width:20%">Customer</th><th style="width:270px">' + esc(u) + ', last 6 months</th><th>Last approved</th><th>' + esc(monthShort(R.M)) + '</th><th class="r">Change in total</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="panel"><h3>Biggest changes in total</h3>' + bigHtml + '</div>';
+  }
+  function renderAi() {
+    const box = $('h-ai');
+    if (!box) return;
+    const R = buildRun(state);
+    if (!R.invoices.length) { box.innerHTML = ''; return; }
+    const accepted = state.explain[R.M];
+    let html = '<div class="panel" id="ai-panel"><h3>Explain this month</h3>';
+    if (accepted) {
+      html += '<div class="ai-box" id="ai-accepted"><p class="drafttag">Written by Claude and accepted on ' + esc(accepted.acceptedOn || '') + '. Check it before you use it.</p>' + aiBody(accepted) +
+        '<div class="dlg-actions"><button class="btn" type="button" id="ai-copy" data-act="ai-copy">Copy explanation</button><button class="btn plain" type="button" id="ai-remove" data-act="ai-remove">Remove</button></div></div>';
+    }
+    if (claudeSample) {
+      html += '<p class="quiet">Claude reads the figures below and writes a short summary of the biggest changes vs last month, for you to read. It doesn\'t change any invoice.</p>' +
+        '<div class="toolbar"><button class="btn primary" type="button" id="ai-explain" data-act="ai-explain"' + (aiBusy ? ' disabled' : '') + '>' + (aiBusy ? 'Asking Claude…' : 'Ask Claude to explain this month') + '</button>' + (aiBusy ? '<button class="btn plain" type="button" id="ai-cancel" data-act="ai-cancel">Cancel</button>' : '') + '</div>';
+      if (aiError) html += '<p class="err" id="ai-error" role="alert">' + esc(aiError) + '</p>';
+      if (aiDraft && aiDraftMonth === R.M) {
+        html += '<div class="ai-box" id="ai-draft"><p class="drafttag">Draft by Claude: check it before you use it.</p>' + aiBody(aiDraft) +
+          '<div class="dlg-actions"><button class="btn" type="button" id="ai-discard" data-act="ai-discard">Discard</button><button class="btn primary" type="button" id="ai-accept" data-act="ai-accept">Accept</button></div></div>';
+      }
+      html += '<details id="ai-sends"><summary>What this sends to Claude</summary><div class="inner"><pre class="msg" id="ai-prompt">' + esc(buildPrompt(R)) + '</pre></div></details>';
+    } else if (!accepted) {
+      html += '<p class="quiet" id="ai-off">The biggest changes are listed above. When this page runs inside Claude, a button here asks Claude to explain the month in plain words.</p>';
+    }
+    html += '</div>';
+    box.innerHTML = html;
+  }
+  function aiBody(x) {
+    return '<p class="strong" id="' + (x.acceptedOn ? 'ai-acc-headline' : 'ai-headline') + '">' + esc(x.headline) + '</p>' +
+      (x.changes.length ? '<ul class="changes">' + x.changes.map(c => '<li><span class="strong">' + esc(c.customer) + '</span>: ' + esc(c.change) + (c.check ? ' <span class="quiet">Check: ' + esc(c.check) + '</span>' : '') + '</li>').join('') + '</ul>' : '');
+  }
+  function explainText(m) {
+    const x = state.explain[m];
+    if (!x) return '';
+    return [monthLabel(m) + ': ' + x.headline].concat(x.changes.map(c => '- ' + c.customer + ': ' + c.change + (c.check ? ' Check: ' + c.check : ''))).join('\n') + '\n(Written by Claude, accepted ' + (x.acceptedOn || '') + '.)';
+  }
+  function renderRuns() {
+    const box = $('h-runs');
+    const runs = state.runs.slice().sort((a, b) => b.month.localeCompare(a.month));
+    if (!runs.length) { box.innerHTML = '<div class="viewhead"><h3>Saved runs</h3></div><div class="empty"><p class="strong">No saved runs yet.</p><p class="quiet">Save a billing run after you copy the QuickBooks file. The next month\'s change check uses it.</p></div>'; return; }
+    box.innerHTML = '<div class="viewhead"><h3>Saved runs</h3></div><div class="tablewrap"><table class="stack stack2" id="runs-grid"><thead><tr><th>Month</th><th>Approved on</th><th class="r">Invoices</th><th class="r">Total</th><th>Numbers</th><th><span class="sr">Actions</span></th></tr></thead><tbody>' +
+      runs.map(r => {
+        const nums = r.items.map(x => x.no).filter(Boolean);
+        return '<tr id="run-' + r.id + '"><td data-label="Month" class="strong">' + esc(monthLabel(r.month)) + '</td><td data-label="Approved on">' + esc(r.approvedOn) + '</td><td class="r num" data-label="Invoices">' + r.items.length + '</td><td class="r num" data-label="Total" id="run-' + r.id + '-total">' + esc(money(r.cents)) + '</td>' +
+          '<td data-label="Numbers">' + esc(nums.length ? nums[0] + (nums.length > 1 ? ' to ' + nums[nums.length - 1] : '') : '') + '</td>' +
+          '<td class="r"><div class="toolbar" style="justify-content:flex-end"><button class="btn" type="button" id="run-' + r.id + '-open" data-act="reopen-run" data-id="' + r.id + '">Re-open</button><button class="btn plain" type="button" id="run-' + r.id + '-del" data-act="del-run" data-id="' + r.id + '">Delete</button></div></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  /* ------------------------------------------------------------------
+     Actions
+     ------------------------------------------------------------------ */
+  function withUndo(msg, fn) {
+    const before = clone(state);
+    fn();
+    changed();
+    render();
+    toast(msg, () => { state = before; changed(); render(); });
+  }
+  function saveRun() {
+    const R = buildRun(state);
+    if (!R.appr.length) { toast('Approve at least one invoice first.'); return; }
+    const doSave = () => {
+      const before = clone(state);
+      const run = makeRun(state, R, todayStr());
+      if (R.run) run.id = R.run.id;
+      state.runs = state.runs.filter(r => r.month !== R.M).concat([run]).sort((a, b) => b.month.localeCompare(a.month));
+      const maxN = Math.max(0, ...R.appr.map(i => i.n || 0));
+      if (maxN + 1 > state.nextNo) state.nextNo = maxN + 1;
+      delete state.approvals[R.M];
+      changed();
+      render();
+      toast('Saved the ' + monthLabel(R.M) + ' run: ' + plural(run.items.length, 'invoice') + ', ' + money(run.cents) + '. Next invoice number: ' + (state.prefix || '') + state.nextNo + '.', () => { state = before; changed(); render(); });
+    };
+    if (R.run) askConfirm('Replace the saved run?', 'You saved ' + monthLabel(R.M) + ' on ' + R.run.approvedOn + '. Saving again replaces it with the ' + plural(R.appr.length, 'invoice') + ' approved now.', 'Replace it', doSave);
+    else doSave();
+  }
+  function clearSample() {
+    withUndo('Cleared the sample data.', () => {
+      const keepC = state.customers.filter(c => !c.s);
+      const gone = new Set(state.customers.filter(c => c.s).map(c => c.id));
+      const goneB = new Set(state.batches.filter(b => b.s).map(b => b.id));
+      state.customers = keepC;
+      state.batches = state.batches.filter(b => !b.s);
+      state.usage = state.usage.filter(r => !goneB.has(r.batch));
+      state.runs = state.runs.filter(r => !r.s);
+      Object.keys(state.matches).forEach(k => { if (gone.has(state.matches[k])) delete state.matches[k]; });
+      Object.keys(state.approvals).forEach(m => Object.keys(state.approvals[m]).forEach(id => { if (gone.has(id)) delete state.approvals[m][id]; }));
+      state.explain = {};
+      state.sample = false;
+      if (!state.customers.length) { state.unit = 'units'; state.nextNo = 1001; }
+      lastAdded = null;
+    });
+  }
+  function addCustomer(name) {
+    const c = newCustomer(name);
+    state.customers.push(c);
+    changed();
+    if (view !== 'plans') { location.hash = 'plans'; }
+    render();
+    const el = $('pl-' + c.id + '-name');
+    if (el) { el.focus(); if (name) el.select(); try { el.scrollIntoView({ block: 'center' }); } catch (e) { /* ignore */ } }
+    const row = $('pl-row-' + c.id);
+    if (row) { row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 1600); }
+    return c;
+  }
+
+  function onClick(e) {
+    const t = e.target.closest('[data-act]');
+    if (!t) return;
+    const act = t.dataset.act, id = t.dataset.id;
+    if (act === 'copy-data') copyText(JSON.stringify({ app: SLUG, v: 1, at: Date.now(), state }, null, 1), 'Data');
+    else if (act === 'paste-open') { $('paste-text').value = ''; $('paste-error').textContent = ''; pasteStep(false); openDialog('paste-dialog'); setTimeout(() => $('paste-text').focus(), 30); }
+    else if (act === 'paste-back') pasteStep(false);
+    else if (act === 'paste-replace') {
+      if (!pasteParsed) return;
+      const before = clone(state);
+      state = migrate(pasteParsed);
+      pasteParsed = null;
+      closeDialog('paste-dialog');
+      changed();
+      render();
+      toast('Replaced your data.', () => { state = before; changed(); render(); });
+    }
+    else if (act === 'dialog-close') closeDialog(t.dataset.dialog);
+    else if (act === 'confirm-ok') { const fn = confirmFn; confirmFn = null; closeDialog('confirm-dialog'); if (fn) fn(); }
+    else if (act === 'undo') { const fn = undoFn; undoFn = null; hideToast(); if (fn) fn(); }
+    else if (act === 'clear-sample') clearSample();
+    else if (act === 'load-sample') { const before = clone(state); state = sampleState(); changed(); render(); toast('Loaded the sample.', () => { state = before; changed(); render(); }); }
+    else if (act === 'add-customer') addCustomer('');
+    else if (act === 'more') { if (openDetails.has(id)) openDetails.delete(id); else openDetails.add(id); renderKeep(); }
+    else if (act === 'del-customer') {
+      const c = state.customers.find(x => x.id === id);
+      if (!c) return;
+      withUndo('Deleted ' + labelOf(c) + '.', () => { state.customers = state.customers.filter(x => x.id !== id); });
+    }
+    else if (act === 'tier-add') {
+      const c = state.customers.find(x => x.id === id);
+      if (!c || (c.tiers || []).length >= 3) return;
+      const last = c.tiers[c.tiers.length - 1];
+      const from = last ? (last.to != null ? last.to + 1 : null) : Math.max(1, Math.floor(num0(c.included)) + 1);
+      c.tiers.push({ from, to: null, rate: null });
+      changed();
+      render();
+      const el = $('pl-' + id + '-t' + (c.tiers.length - 1) + (from == null ? '-from' : '-to'));
+      if (el) el.focus();
+    }
+    else if (act === 'tier-del') {
+      const c = state.customers.find(x => x.id === id);
+      if (!c) return;
+      c.tiers.splice(+t.dataset.i, 1);
+      changed();
+      render();
+      const el = $('pl-' + id + '-tier-add'); if (el) el.focus();
+    }
+    else if (act === 'plans-import-open') openPlanImport();
+    else if (act === 'plans-template') copyText(PLAN_FIELDS.map(f => f[1]).join(',') + '\nExample customer,,Base plus usage,199,20000,0.005,,0,Net 30,Yes,Subscription,Usage overage', 'Template');
+    else if (act === 'us-clear') { imp = freshImport(); $('us-text').value = ''; $('us-file').value = ''; safe('us-map', renderImport); }
+    else if (act === 'usage-month') { usageMonth = t.dataset.month; render(); const el = $('us-month'); if (el) el.focus(); }
+    else if (act === 'bill-month') { state.month = t.dataset.month; lastAdded = null; changed(); location.hash = 'invoices'; render(); }
+    else if (act === 'del-row') {
+      const r = state.usage.find(x => x.id === id);
+      if (!r) return;
+      withUndo('Deleted the row for ' + r.name + '.', () => { state.usage = state.usage.filter(x => x.id !== id); });
+    }
+    else if (act === 'del-batch') {
+      const b = state.batches.find(x => x.id === id);
+      if (!b) return;
+      withUndo('Deleted ' + b.label + '.', () => { state.batches = state.batches.filter(x => x.id !== id); state.usage = state.usage.filter(r => r.batch !== id); lastAdded = null; });
+    }
+    else if (act === 'add-from-unknown') {
+      const name = t.dataset.name || '';
+      const k = norm(name);
+      if (state.matches[k]) delete state.matches[k];
+      addCustomer(name);
+    }
+    else if (act === 'copy-qbo') { const R = buildRun(state); if (R.appr.length) copyText(qboCSV(R), 'QuickBooks import CSV'); }
+    else if (act === 'copy-summary') copyText(summaryTSV(buildRun(state)), 'Summary table');
+    else if (act === 'save-run') saveRun();
+    else if (act === 'reopen-run') {
+      const r = state.runs.find(x => x.id === id);
+      if (!r) return;
+      state.month = r.month;
+      delete state.approvals[r.month];
+      delete state.invoiceDates[r.month];
+      changed();
+      if (view === 'invoices') render(); else location.hash = 'invoices';
+      toast('Re-opened the ' + monthLabel(r.month) + ' run.');
+    }
+    else if (act === 'del-run') {
+      const r = state.runs.find(x => x.id === id);
+      if (!r) return;
+      withUndo('Deleted the ' + monthLabel(r.month) + ' run.', () => { state.runs = state.runs.filter(x => x.id !== id); });
+    }
+    else if (act === 'ai-explain') askExplain();
+    else if (act === 'ai-cancel') { aiToken++; aiBusy = false; aiError = ''; safe('h-ai', renderAi); }
+    else if (act === 'ai-discard') { aiDraft = null; safe('h-ai', renderAi); }
+    else if (act === 'ai-accept') {
+      if (!aiDraft) return;
+      state.explain[aiDraftMonth] = Object.assign(clone(aiDraft), { acceptedOn: todayStr() });
+      aiDraft = null;
+      changed();
+      safe('h-ai', renderAi);
+      toast('Kept the explanation for ' + monthLabel(aiDraftMonth) + '.');
+    }
+    else if (act === 'ai-copy') copyText(explainText(state.month), 'Explanation');
+    else if (act === 'ai-remove') {
+      const m = state.month;
+      withUndo('Removed the explanation.', () => { delete state.explain[m]; });
+    }
+  }
+
+  function setPlanField(c, f, raw, el) {
+    if (f === 'name' || f === 'qbName' || f === 'baseItem' || f === 'usageItem') { c[f] = String(raw).slice(0, 120); return true; }
+    if (f === 'base' || f === 'min' || f === 'rate' || f === 'included') {
+      const n = String(raw).trim() === '' ? 0 : parseNum(raw);
+      const bad = n == null || (f === 'included' && n < 0);
+      if (el) el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      if (bad) return false;
+      c[f] = n;
+      return true;
+    }
+    return false;
+  }
+  function onInput(e) {
+    const t = e.target;
+    if (t.dataset.f && t.dataset.id && t.tagName === 'INPUT' && t.type !== 'checkbox') {
+      const c = state.customers.find(x => x.id === t.dataset.id);
+      if (!c) return;
+      if (t.dataset.f === 'tier') {
+        const tier = c.tiers[+t.dataset.i];
+        if (!tier) return;
+        const k = t.dataset.k;
+        const s = String(t.value).trim();
+        const n = s === '' ? null : parseNum(s);
+        const bad = s !== '' && (n == null || n < 0);
+        t.setAttribute('aria-invalid', bad ? 'true' : 'false');
+        if (bad) return;
+        tier[k] = n == null ? null : (k === 'rate' ? n : Math.floor(n));
+        if (k === 'from' && tier.from != null) tier.from = Math.max(1, tier.from);
+        const note = $('pl-' + c.id + '-tiernote');
+        if (note) { const p = tierProblems(c); note.textContent = p.length ? p.join(' ') : 'Tiers count every unit in the month. Included units are free, each tier\'s rate applies to the units inside its range, and units above the included amount that fall outside every tier use the overage rate.'; note.className = 'tiernote' + (p.length ? ' bad' : ''); }
+        changed();
+        renderTabs();
+        return;
+      }
+      if (setPlanField(c, t.dataset.f, t.value, t)) { changed(); renderPlansGlance(); renderTabs(); }
+      return;
+    }
+    if (t.dataset.s) {
+      const k = t.dataset.s;
+      if (k === 'nextNo') {
+        const n = parseNum(t.value);
+        const bad = n == null || n < 1;
+        t.setAttribute('aria-invalid', bad ? 'true' : 'false');
+        if (bad) return;
+        state.nextNo = Math.floor(n);
+      } else state[k] = String(t.value).slice(0, k === 'currency' ? 4 : 40);
+      changed();
+      renderSetPreview();
+      return;
+    }
+    if (t.id === 'change-pct') {
+      const n = parseNum(t.value);
+      const bad = n == null || n < 0;
+      t.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      if (bad) return;
+      state.changePct = n;
+      changed();
+      renderInvBody();
+      return;
+    }
+    if (t.id === 'us-text') { clearTimeout(impTimer); impTimer = setTimeout(impParse, 200); return; }
+    if (t.dataset.uf === 'units') {
+      const r = state.usage.find(x => x.id === t.dataset.id);
+      if (!r) return;
+      const n = parseNum(t.value);
+      t.setAttribute('aria-invalid', n == null ? 'true' : 'false');
+      if (n == null) return;
+      r.units = n;
+      changed();
+      safe('us-months', renderMonths);
+      renderTabs();
+      return;
+    }
+    if (t.id === 'pi-text') { planParse(); return; }
+    if (t.id === 'paste-text') { $('paste-error').textContent = ''; pasteStep(false); }
+  }
+  function onChange(e) {
+    const t = e.target;
+    if (t.dataset.f && t.dataset.id) {
+      const c = state.customers.find(x => x.id === t.dataset.id);
+      if (!c) return;
+      const f = t.dataset.f;
+      if (f === 'plan') { c.plan = PLAN_LABEL[t.value] ? t.value : 'base'; changed(); renderKeep(); return; }
+      if (f === 'terms') { c.terms = t.value; changed(); return; }
+      if (f === 'active') { c.active = t.checked; changed(); renderTabs(); renderPlansGlance(); return; }
+      // text inputs: tidy the shown value once the person leaves the field
+      if (t.getAttribute('aria-invalid') === 'true') return;
+      if (f === 'base' || f === 'min') t.value = fmtMoneyInput(c[f]);
+      else if (f === 'rate') t.value = fmtRate(c.rate);
+      else if (f === 'included') t.value = fmtNum(c.included);
+      else if (f === 'tier') {
+        const tier = c.tiers[+t.dataset.i];
+        if (tier) { const v = tier[t.dataset.k]; t.value = v == null ? '' : (t.dataset.k === 'rate' ? fmtRate(v) : fmtNum(v)); }
+        const tag = $('pl-' + c.id + '-tiertag');
+        if (!tag) { /* the tag appears on the next full draw */ }
+      }
+      return;
+    }
+    if (t.id === 'bill-month') { state.month = isMonth(t.value) ? t.value : state.month; changed(); renderKeep(); return; }
+    if (t.id === 'inv-date') { if (parseYMD(t.value)) { state.invoiceDates[state.month] = t.value; changed(); renderInvBody(); } return; }
+    if (t.id === 'date-fmt') { state.dateFmt = t.value; changed(); renderInvBody(); const el = $('date-fmt'); if (el) el.focus(); return; }
+    if (t.id === 'change-pct') { t.value = plainNum(state.changePct); t.setAttribute('aria-invalid', 'false'); return; }
+    if (t.dataset.ap) {
+      const m = state.month;
+      if (!state.approvals[m]) state.approvals[m] = {};
+      state.approvals[m][t.dataset.ap] = t.checked;
+      changed();
+      renderInvBody();
+      const el = $('ap-' + t.dataset.ap); if (el) el.focus();
+      return;
+    }
+    if (t.id === 'ap-all') {
+      const R = buildRun(state);
+      const m = state.month;
+      state.approvals[m] = {};
+      R.invoices.forEach(i => { state.approvals[m][i.c.id] = t.checked; });
+      changed();
+      renderInvBody();
+      const el = $('ap-all'); if (el) el.focus();
+      return;
+    }
+    if (t.id === 'us-file') { readFile(t.files && t.files[0], (text, name) => { imp = freshImport(); imp.label = name; $('us-text').value = text; impParse(); }); return; }
+    if (t.dataset.map) { imp.map[t.dataset.map] = +t.value; impAggregate(); safe('us-map', renderImport); const el = $('us-map-' + t.dataset.map); if (el) el.focus(); return; }
+    if (t.name === 'us-kind') { imp.kind = t.value; impAggregate(); safe('us-map', renderImport); const el = $('us-kind-' + t.value); if (el) el.focus(); return; }
+    if (t.id === 'us-order') { imp.order = t.value; impAggregate(); safe('us-map', renderImport); const el = $('us-order'); if (el) el.focus(); return; }
+    if (t.name === 'us-mode') { imp.mode = t.value; return; }
+    if (t.dataset.uf === 'units') { const r = state.usage.find(x => x.id === t.dataset.id); if (r && t.getAttribute('aria-invalid') !== 'true') t.value = fmtNum(r.units); renderKeep(); return; }
+    if (t.dataset.uf === 'month') {
+      const r = state.usage.find(x => x.id === t.dataset.id);
+      if (!r || !isMonth(t.value)) return;
+      const before = clone(state);
+      const from = r.month;
+      r.month = t.value; r.from = ''; r.to = '';
+      changed();
+      render();
+      toast('Moved ' + r.name + ' from ' + monthLabel(from) + ' to ' + monthLabel(t.value) + '.', () => { state = before; changed(); render(); });
+      return;
+    }
+    if (t.dataset.match != null) {
+      const k = t.dataset.match;
+      if (t.value) state.matches[k] = t.value; else delete state.matches[k];
+      changed();
+      renderKeep();
+      return;
+    }
+    if (t.id === 'us-month') { usageMonth = t.value; renderKeep(); return; }
+    if (t.id === 'pi-file') { readFile(t.files && t.files[0], text => { $('pi-text').value = text; planImp.parsed = null; planParse(); }); return; }
+    if (t.dataset.pmap) { planImp.map[t.dataset.pmap] = +t.value; renderPlanImport(); const el = $('pi-map-' + t.dataset.pmap); if (el) el.focus(); return; }
+  }
+  function onSubmit(e) {
+    e.preventDefault();
+    const id = e.target.id;
+    if (id === 'us-form') addUsage();
+    else if (id === 'pi-form') doPlanImport();
+    else if (id === 'paste-form') pasteCheck();
+  }
+
+  /* Plans CSV import */
+  const PLAN_FIELDS = [
+    ['name', 'Customer', ['customer', 'customername', 'name', 'client', 'clientname', 'account', 'company']],
+    ['qbName', 'Name in QuickBooks', ['nameinquickbooks', 'quickbooksname', 'qbname', 'qbcustomer', 'qbocustomer', 'quickbookscustomer', 'displayname']],
+    ['plan', 'Plan', ['plan', 'plantype', 'type', 'pricing', 'billingtype']],
+    ['base', 'Base fee', ['basefee', 'base', 'monthlyfee', 'fee', 'subscription', 'flatfee', 'price']],
+    ['included', 'Included units', ['includedunits', 'included', 'allowance', 'freeunits']],
+    ['rate', 'Overage rate', ['overagerate', 'rate', 'perunit', 'unitprice', 'priceperunit', 'overage']],
+    ['tiers', 'Tiers', ['tiers', 'tiering', 'tierpricing', 'tier']],
+    ['min', 'Minimum charge', ['minimumcharge', 'minimum', 'min', 'monthlyminimum']],
+    ['terms', 'Payment terms', ['paymentterms', 'terms']],
+    ['active', 'Active', ['active', 'status', 'enabled']],
+    ['baseItem', 'Base item', ['baseitem', 'baseproduct', 'baseservice', 'subscriptionitem']],
+    ['usageItem', 'Usage item', ['usageitem', 'usageproduct', 'overageitem', 'usageservice']]
+  ];
+  function openPlanImport() {
+    $('pi-text').value = '';
+    $('pi-file').value = '';
+    planImp = { parsed: null, map: {} };
+    $('pi-mode-add').checked = true;
+    renderPlanImport();
+    openDialog('plans-dialog');
+    setTimeout(() => $('pi-text').focus(), 30);
+  }
+  function planParse() {
+    const text = $('pi-text').value;
+    if (!text.trim()) { planImp.parsed = null; renderPlanImport(); return; }
+    const parsed = parseCSV(text);
+    const same = planImp.parsed && planImp.parsed.headers.join('\u0001') === parsed.headers.join('\u0001');
+    planImp.parsed = parsed;
+    if (!same) planImp.map = guessColumns(parsed.headers, PLAN_FIELDS.map(f => [f[0], f[2]]));
+    renderPlanImport();
+  }
+  function parsePlanType(s) {
+    const k = hnorm(s);
+    if (!k) return null;
+    if (k.startsWith('flat') || k === 'fixed' || k === 'subscription') return 'flat';
+    if (k.startsWith('usage') || k === 'metered' || k === 'payasyougo' || k === 'tiered') return 'usage';
+    if (k.includes('base') || k.includes('hybrid') || k.includes('plus')) return 'base';
+    return null;
+  }
+  function parseTerms(s) {
+    const k = hnorm(s);
+    if (!k) return null;
+    if (k.includes('receipt') || k === '0' || k === 'net0' || k === 'immediate') return 'Due on receipt';
+    const m = /(\d+)/.exec(k);
+    if (m && ['15', '30', '60'].includes(m[1])) return 'Net ' + m[1];
+    return null;
+  }
+  function parseTiers(s) {
+    const out = [];
+    String(s || '').split(/[;|]/).forEach(seg => {
+      const m = /([\d,.]+)\s*(?:(?:-|–|—|to)\s*([\d,.]+)|\+|and up)?\s*(?:@|at|x)\s*\$?\s*([\d.]+)/i.exec(seg.trim());
+      if (!m) return;
+      const from = parseNum(m[1]), to = m[2] ? parseNum(m[2]) : null, rate = parseNum(m[3]);
+      if (from == null || rate == null) return;
+      out.push({ from: Math.max(1, Math.floor(from)), to: to == null ? null : Math.floor(to), rate });
+    });
+    return out.slice(0, 3);
+  }
+  function planRecords() {
+    const p = planImp.parsed, map = planImp.map;
+    if (!p) return [];
+    const get = (r, k) => map[k] >= 0 ? String(r[map[k]] ?? '').trim() : '';
+    return p.rows.map(r => {
+      const rec = {};
+      const name = get(r, 'name').replace(/\s+/g, ' ');
+      if (!name) return null;
+      rec.name = name.slice(0, 120);
+      if (get(r, 'qbName')) rec.qbName = get(r, 'qbName').slice(0, 120);
+      const pt = parsePlanType(get(r, 'plan')); if (pt) rec.plan = pt;
+      ['base', 'included', 'rate', 'min'].forEach(k => { const n = parseNum(get(r, k)); if (n != null) rec[k] = k === 'included' ? Math.max(0, n) : n; });
+      const tiers = parseTiers(get(r, 'tiers')); if (tiers.length) rec.tiers = tiers;
+      const tm = parseTerms(get(r, 'terms')); if (tm) rec.terms = tm;
+      const a = hnorm(get(r, 'active')); if (a) rec.active = !['no', 'false', '0', 'inactive', 'off', 'paused', 'cancelled', 'canceled'].includes(a);
+      if (get(r, 'baseItem')) rec.baseItem = get(r, 'baseItem').slice(0, 100);
+      if (get(r, 'usageItem')) rec.usageItem = get(r, 'usageItem').slice(0, 100);
+      if (!rec.plan) rec.plan = rec.tiers || (rec.rate && !rec.base) ? (rec.base ? 'base' : 'usage') : (rec.rate || rec.included ? 'base' : 'flat');
+      return rec;
+    }).filter(Boolean);
+  }
+  function renderPlanImport() {
+    const p = planImp.parsed;
+    const mapBox = $('pi-map'), prev = $('pi-preview');
+    if (!p || !p.headers.length) { mapBox.innerHTML = ''; prev.innerHTML = ''; $('pi-go').disabled = true; return; }
+    mapBox.innerHTML = '<p class="strong">Columns</p><div class="mapgrid">' + PLAN_FIELDS.map(f => '<label class="field" for="pi-map-' + f[0] + '">' + esc(f[1]) + '<select id="pi-map-' + f[0] + '" data-pmap="' + f[0] + '">' + opt(-1, f[0] === 'name' ? 'Choose a column' : 'None', planImp.map[f[0]] === -1) + p.headers.map((h, i) => opt(i, h, planImp.map[f[0]] === i)).join('') + '</select></label>').join('') + '</div>';
+    const recs = planRecords();
+    const cur = state.currency || '';
+    if (planImp.map.name < 0) { prev.innerHTML = '<p class="err">Choose the column that holds the customer name.</p>'; $('pi-go').disabled = true; return; }
+    const existing = new Set(state.customers.map(c => norm(c.name)));
+    prev.innerHTML = '<p id="pi-count">' + esc(plural(recs.length, 'customer')) + ' found' + (recs.length ? ', ' + recs.filter(r => existing.has(norm(r.name))).length + ' already on the list' : '') + '.</p>' +
+      (recs.length ? '<div class="tablewrap"><table class="preview"><thead><tr><th>Customer</th><th>Plan</th><th class="r">Base</th><th class="r">Included</th><th class="r">Rate</th><th>Tiers</th><th>Terms</th></tr></thead><tbody>' +
+        recs.slice(0, 8).map(r => '<tr><td>' + esc(r.name) + (existing.has(norm(r.name)) ? ' <span class="quiet">(update)</span>' : '') + '</td><td>' + esc(PLAN_LABEL[r.plan]) + '</td><td class="r">' + (r.base != null ? esc(cur + fmtMoneyInput(r.base)) : '') + '</td><td class="r">' + (r.included != null ? esc(fmtNum(r.included)) : '') + '</td><td class="r">' + (r.rate != null ? esc(cur + fmtRate(r.rate)) : '') + '</td><td>' + (r.tiers ? esc(plural(r.tiers.length, 'tier')) : '') + '</td><td>' + esc(r.terms || '') + '</td></tr>').join('') +
+        '</tbody></table></div>' : '');
+    $('pi-go').disabled = !recs.length;
+  }
+  function doPlanImport() {
+    const recs = planRecords();
+    if (!recs.length) return;
+    const replace = $('pi-mode-replace').checked;
+    const before = clone(state);
+    let added = 0, updated = 0;
+    if (replace) state.customers = [];
+    recs.forEach(rec => {
+      const ex = state.customers.find(c => norm(c.name) === norm(rec.name));
+      if (ex) { Object.assign(ex, rec); updated++; }
+      else { state.customers.push(Object.assign(newCustomer(rec.name), rec)); added++; }
+    });
+    closeDialog('plans-dialog');
+    changed();
+    render();
+    toast('Imported: ' + added + ' added, ' + updated + ' updated.', () => { state = before; changed(); render(); });
+  }
+
+  /* Paste data */
+  function pasteStep(confirming) {
+    $('paste-confirm').hidden = !confirming;
+    $('paste-actions').hidden = confirming;
+    if (!confirming) pasteParsed = null;
+  }
+  function pasteCheck() {
+    const raw = $('paste-text').value.trim();
+    const err = $('paste-error');
+    if (!raw) { err.textContent = 'Paste the data first.'; return; }
+    let d;
+    try { d = JSON.parse(raw); } catch (e) { err.textContent = "That isn't data copied from Meter to Invoice. Copy it again with Copy data."; return; }
+    const st = d && isState(d.state) ? d.state : isState(d) ? d : null;
+    if (!st) { err.textContent = "That data doesn't hold customers, usage and runs. Copy it again with Copy data."; return; }
+    err.textContent = '';
+    pasteParsed = st;
+    $('paste-confirm-text').textContent = 'This replaces your ' + plural(state.customers.length, 'customer') + ', ' + plural(state.usage.length, 'usage row') + ' and ' + plural(state.runs.length, 'saved run') + ' with ' + plural(st.customers.length, 'customer') + ', ' + plural(st.usage.length, 'usage row') + ' and ' + plural(st.runs.length, 'saved run') + '.';
+    pasteStep(true);
+    setTimeout(() => $('paste-replace').focus(), 30);
+  }
+
+  /* Copy, toast and dialogs */
+  function copyText(text, label) {
+    try {
+      const p = navigator.clipboard.writeText(text);
+      Promise.resolve(p).then(() => toast(label + ' copied.'), () => copyFallback(text));
+    } catch (e) { copyFallback(text); }
+  }
+  function copyFallback(text) {
+    const t = $('copy-text');
+    t.value = text;
+    openDialog('copy-dialog');
+    setTimeout(() => { try { t.focus(); t.select(); } catch (e) { /* ignore */ } }, 30);
+  }
+  function toast(msg, undo) {
+    const t = $('toast');
+    undoFn = undo || null;
+    t.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button class="btn" type="button" id="toast-undo" data-act="undo">Undo</button>' : '');
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, undo ? 10000 : 3500);
+  }
+  function hideToast() { $('toast').classList.remove('show'); undoFn = null; }
+  function openDialog(id) { const d = $(id); try { if (!d.open) d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  function closeDialog(id) { const d = $(id); try { d.close(); } catch (e) { d.removeAttribute('open'); } }
+  function askConfirm(title, text, okLabel, fn) {
+    $('cf-title').textContent = title;
+    $('cf-text').textContent = text;
+    $('cf-ok').textContent = okLabel;
+    confirmFn = fn;
+    openDialog('confirm-dialog');
+    setTimeout(() => $('cf-ok').focus(), 30);
+  }
+
+  /* Hash routing */
+  function onHash() {
+    const h = String(location.hash || '').replace(/^#/, '');
+    view = VIEWS.includes(h) ? h : 'invoices';
+    render();
+  }
+
+  /* Drag and drop onto the usage file area */
+  function setupDrop() {
+    const z = $('us-drop');
+    ['dragenter', 'dragover'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => z.addEventListener(ev, e => { e.preventDefault(); z.classList.remove('over'); }));
+    z.addEventListener('drop', e => {
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      readFile(f, (text, name) => { imp = freshImport(); imp.label = name; $('us-text').value = text; impParse(); });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     Start
+     ------------------------------------------------------------------ */
+  function start(data) {
+    let s = null;
+    if (data && isState(data)) s = data;
+    else if (data && isState(data.state)) s = data.state;
+    if (!s) s = loadLocal();
+    try { state = s ? migrate(clone(s)) : sampleState(); } catch (e) { state = sampleState(); }
+    localOK = testLocal();
+    if (!started) {
+      started = true;
+      document.addEventListener('click', onClick);
+      document.addEventListener('input', onInput);
+      document.addEventListener('change', onChange);
+      document.addEventListener('submit', onSubmit);
+      window.addEventListener('hashchange', onHash);
+      try { setupDrop(); } catch (e) { /* drop is optional */ }
+    }
+    onHash();
+    setTimeout(connectCloud, 0);
+    initAI();
+  }
+
+  try { self.claude?.hot?.snapshot?.(() => state); } catch (e) { /* ignore */ }
+  try {
+    self.claude?.hot?.ready ? self.claude.hot.ready(start) : start(self.claude?.hot?.data ?? {});
+  } catch (e) {
+    start({});
+  }
+}
+</script>
+</body>
+</html>

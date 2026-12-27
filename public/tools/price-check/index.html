@@ -1,0 +1,2831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price Check</title>
+<meta name="description" content="Price Check is a free tool that checks vendor invoices against the prices you agreed: price increases, surcharges nobody approved, duplicate invoices, quantities over the PO and math errors, with dispute emails drafted.">
+<link rel="canonical" href="https://www.tier4intelligence.com/tools/price-check/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Price Check is a working tool for accounts payable that checks vendor invoices against the prices you agreed. You enter or import your price list, allowed charges, invoice lines and optional PO lines, and it flags price increases, unapproved surcharges, duplicate invoices, quantities above the PO and math errors, with the money at stake and a dispute email for each invoice. It looks like a plain ruled spreadsheet with large figures and one amber accent. Also called an invoice audit, two-way match, AP exception checker or vendor overcharge finder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #e7e4df;
+  --panel: #ffffff;
+  --ink: #111111;
+  --quiet: #5b5752;
+  --rule: #cfcac2;
+  --soft: #f4f2ee;
+  --accent: #b45309;
+  --on-accent: #ffffff;
+  --font: "Schibsted Grotesk", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #171513;
+    --panel: #211e1b;
+    --ink: #f2efea;
+    --quiet: #a49d94;
+    --rule: #3a3530;
+    --soft: #2a2622;
+    --accent: #f59e0b;
+    --on-accent: #111111;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #171513;
+  --panel: #211e1b;
+  --ink: #f2efea;
+  --quiet: #a49d94;
+  --rule: #3a3530;
+  --soft: #2a2622;
+  --accent: #f59e0b;
+  --on-accent: #111111;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font);
+}
+a { color: inherit; text-underline-offset: 3px; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.05; font-weight: 800; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.vh {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+@media (max-width: 599px) { .wrap { padding-left: 16px; padding-right: 16px; } }
+
+/* Top bar */
+.top { background: var(--panel); border-bottom: 1px solid var(--rule); }
+.top-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; padding-top: 20px; padding-bottom: 14px; }
+.brand h1 { font-size: 36px; letter-spacing: -0.02em; }
+.purpose { color: var(--quiet); margin-top: 6px; max-width: 60ch; }
+.data-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.status { font-size: 14px; color: var(--quiet); }
+.data-btns { display: flex; gap: 8px; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs a {
+  display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px;
+  color: var(--quiet); font-weight: 600; text-decoration: none;
+  border-bottom: 3px solid transparent; white-space: nowrap;
+}
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.count { font-size: 13px; font-weight: 600; line-height: 1.4; padding: 0 7px; border: 1px solid var(--rule); border-radius: 999px; color: var(--quiet); }
+.count:empty { display: none; }
+
+main { padding-top: 24px; padding-bottom: 32px; display: grid; gap: 16px; }
+.view { display: grid; gap: 16px; }
+.view-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.view-head h2 { font-size: 32px; letter-spacing: -0.02em; }
+.lede { color: var(--quiet); margin-top: 6px; max-width: 70ch; }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; }
+@media (max-width: 599px) { .panel { padding: 14px; } }
+.panel > h3, .panel summary h3 { font-size: 22px; }
+.panel > h3 + .how, .panel > h3 + p { margin-top: 6px; }
+.section-body { margin-top: 12px; }
+.how { font-size: 14px; color: var(--quiet); }
+.how b { font-weight: 600; color: var(--ink); }
+.note { font-size: 15px; color: var(--quiet); }
+.empty { color: var(--quiet); padding: 8px 0; }
+.error { color: var(--ink); font-weight: 600; }
+.error:empty { display: none; }
+.sub { display: block; font-size: 14px; color: var(--quiet); }
+.num { text-align: right; white-space: nowrap; }
+.legal { font-weight: 600; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); }
+
+/* Buttons and fields */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--panel); color: var(--ink); font-weight: 600; font-size: 16px; line-height: 1.2;
+  cursor: pointer; text-align: center; text-decoration: none;
+}
+.btn:hover { border-color: var(--ink); }
+.btn:disabled { opacity: 0.55; cursor: default; border-color: var(--rule); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { border-color: var(--ink); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.field-label { display: block; font-weight: 600; margin-bottom: 4px; }
+.text-in, select.text-in, textarea {
+  width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--panel); color: var(--ink); font-size: 16px;
+}
+textarea { line-height: 1.5; resize: vertical; }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.file-input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+.inline-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inline-field input { width: 96px; }
+.radio { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.radio input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
+fieldset.mode { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
+fieldset.mode legend { font-weight: 600; float: left; margin-right: 12px; }
+
+/* Sample note */
+.sample-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 10px 14px; border: 1px dashed var(--quiet); border-radius: 10px; background: var(--soft);
+}
+.sample-note span { font-weight: 600; }
+
+/* Figures */
+.figures { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.fig { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.fig-label { font-weight: 600; line-height: 1.3; }
+.fig-num { font-size: 40px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.fig-main .fig-num { color: var(--accent); }
+.fig .how { margin-top: auto; padding-top: 4px; }
+@media (max-width: 599px) {
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .fig-main { order: -1; grid-column: 1 / -1; }
+  .fig-main .fig-num { font-size: 36px; }
+  .fig { padding: 12px; }
+  .fig-num { font-size: 26px; }
+  .fig .how { font-size: 13px; }
+}
+.summary { font-size: 17px; }
+.summary b { font-weight: 800; }
+
+/* Ruled tables */
+.table-wrap { overflow-x: auto; }
+table.ruled { width: 100%; border-collapse: collapse; }
+table.ruled th { text-align: left; font-size: 14px; font-weight: 600; color: var(--quiet); padding: 10px 10px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+table.ruled td { padding: 10px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.ruled th:first-child, table.ruled td:first-child { padding-left: 0; }
+table.ruled th:last-child, table.ruled td:last-child { padding-right: 0; }
+table.ruled tr:last-child td { border-bottom: 0; }
+table.ruled tr.total td { font-weight: 800; }
+table.ruled th.num { text-align: right; }
+.tag {
+  display: inline-block; font-size: 13px; font-weight: 600; line-height: 1.4; padding: 1px 8px;
+  border: 1px solid var(--rule); border-radius: 999px; color: var(--quiet); white-space: nowrap; vertical-align: 1px;
+}
+.tag.hot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tag.ink { border-color: var(--ink); color: var(--ink); }
+@media (max-width: 639px) {
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; }
+  table.stack thead { display: none; }
+  table.stack tr { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  table.stack tr:last-child { border-bottom: 0; }
+  table.stack td, table.stack td:first-child, table.stack td:last-child {
+    border: 0; padding: 3px 0; display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); gap: 10px; text-align: left;
+  }
+  table.stack td::before { content: attr(data-label); color: var(--quiet); font-size: 14px; font-weight: 600; }
+  table.stack .num { text-align: left; white-space: normal; }
+}
+@media (max-width: 799px) {
+  table.stack-md, table.stack-md tbody, table.stack-md tr, table.stack-md td { display: block; }
+  table.stack-md thead { display: none; }
+  table.stack-md tr { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  table.stack-md tr:last-child { border-bottom: 0; }
+  table.stack-md td, table.stack-md td:first-child, table.stack-md td:last-child {
+    border: 0; padding: 3px 0; display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr); gap: 10px; text-align: left;
+  }
+  table.stack-md td::before { content: attr(data-label); color: var(--quiet); font-size: 14px; font-weight: 600; }
+  table.stack-md .num { text-align: left; white-space: normal; }
+}
+
+/* Editable grids */
+table.grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.grid th { text-align: left; font-size: 14px; font-weight: 600; color: var(--quiet); padding: 8px 6px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+table.grid th.num { text-align: right; }
+table.grid td { padding: 4px 2px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.grid tr:last-child td { border-bottom: 0; }
+.cell {
+  display: block; width: 100%; height: 44px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: var(--ink); font-size: 16px;
+}
+.cell.num { text-align: right; }
+select.cell { padding: 0 2px; }
+input[type="date"].cell { padding: 0 4px; }
+.cell:hover { border-color: var(--rule); }
+.cell:focus-visible, .cell:focus { outline: 3px solid var(--accent); outline-offset: -2px; background: var(--panel); }
+.cell[aria-invalid="true"] { border-color: var(--accent); }
+.cell::placeholder { color: var(--quiet); opacity: 0.8; }
+.hint { display: block; font-size: 13px; color: var(--quiet); padding: 0 7px 2px; line-height: 1.35; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; padding: 0 10px;
+  border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--quiet); cursor: pointer; font-weight: 600;
+}
+.icon-btn:hover { border-color: var(--rule); color: var(--ink); }
+.icon-btn svg { width: 18px; height: 18px; flex: none; }
+.del-text { display: none; }
+td.c-del { width: 52px; }
+.chk { padding: 6px 8px !important; font-size: 14px; line-height: 1.35; }
+.chk .flag { display: block; font-weight: 800; color: var(--ink); }
+.chk .flag.hot { color: var(--accent); }
+.chk .flag.warn { color: var(--ink); }
+.chk .ok { display: block; color: var(--quiet); }
+.chk .sub { font-size: 13px; }
+.chk > span + span { margin-top: 2px; }
+
+/* Column widths on wide screens */
+.w-vendor { width: 18%; } .w-item { width: 10%; } .w-unit { width: 66px; } .w-price { width: 10%; }
+.w-date { width: 140px; } .w-tol { width: 84px; } .w-del { width: 52px; }
+.w-type { width: 124px; } .w-qty { width: 84px; } .w-money { width: 112px; } .w-check { width: 23%; }
+.w-rule { width: 30%; } .w-limit { width: 150px; } .w-name { width: 22%; }
+.limit-wrap { display: flex; align-items: center; gap: 4px; }
+.limit-wrap .cell { flex: 1 1 auto; }
+.limit-sfx { color: var(--quiet); font-size: 15px; padding-right: 4px; white-space: nowrap; }
+
+@media (max-width: 999px) {
+  table.grid, table.grid tbody { display: block; }
+  table.grid thead { display: none; }
+  table.grid tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+  table.grid tr:last-child { border-bottom: 0; }
+  table.grid td, table.grid tr:last-child td { display: block; padding: 0; border: 0; width: auto; }
+  table.grid td::before { content: attr(data-label); display: block; font-size: 13px; font-weight: 600; color: var(--quiet); margin: 0 0 2px; }
+  table.grid td.wide { grid-column: 1 / -1; }
+  table.grid td.c-del { grid-column: 1 / -1; display: flex; justify-content: flex-end; width: auto; }
+  table.grid td.c-del::before { display: none; }
+  table.grid td.chk { padding: 0 !important; }
+  table.grid td.chk:empty { display: none; }
+  .cell { border-color: var(--rule); }
+  .del-text { display: inline; }
+  .icon-btn { border-color: var(--rule); }
+}
+@media (min-width: 640px) and (max-width: 999px) {
+  table.grid tr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  table.grid td.span2 { grid-column: span 2; }
+  table.grid td.c-del { grid-column: span 1; grid-column-end: -1; align-self: end; }
+  table.lines td.l-desc { grid-column: span 2; }
+}
+@media (max-width: 639px) {
+  table.lines tr { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+  table.lines td.l-type, table.lines td.l-item { grid-column: span 3; }
+  table.lines td.l-desc { grid-column: 1 / -1; }
+  table.lines td.l-qty, table.lines td.l-price, table.lines td.l-total { grid-column: span 2; }
+  table.lines td.chk { grid-column: span 5; }
+  table.lines td.c-del { grid-column: span 1; justify-content: flex-end; align-self: start; }
+  table.lines .del-text { display: none; }
+}
+
+/* Invoices */
+.inv { display: grid; gap: 10px; }
+.inv-tools { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.sort-field { display: flex; align-items: center; gap: 8px; }
+.sort-field label { font-weight: 600; }
+.sort-field select { width: auto; }
+.inv-lines { display: grid; gap: 10px; }
+.inv-lines > summary { display: none; }
+.inv-lines:not([open]) > summary, .inv-lines > summary.show { display: flex; }
+@media (max-width: 639px) { .inv-lines > summary { display: flex; } }
+.inv-lines > summary {
+  align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none;
+  font-weight: 600; border-top: 1px solid var(--rule); padding-top: 4px;
+}
+.inv-lines > summary::-webkit-details-marker { display: none; }
+.inv-lines > summary::before { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg); margin: 0 4px; flex: none; }
+.inv-lines[open] > summary::before { transform: rotate(45deg); }
+  .inv-lines > summary .how { font-weight: 400; }
+.inv.flash { outline: 3px solid var(--accent); outline-offset: 2px; }
+.inv-head { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; justify-content: space-between; }
+.inv-fields { flex: 1 1 660px; display: grid; gap: 8px 10px; grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr) minmax(150px, 1.1fr) repeat(2, minmax(0, 1fr)); }
+.inv-fields label { display: block; font-size: 14px; font-weight: 600; color: var(--quiet); }
+.inv-fields .text-in { margin-top: 2px; }
+.inv-side { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+@media (max-width: 799px) {
+  .inv-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inv-fields .f-vendor { grid-column: 1 / -1; }
+}
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 12px; border-radius: 999px; border: 1px solid var(--rule); font-weight: 600; font-size: 15px; color: var(--quiet); text-decoration: none; }
+.chip.hot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.chip.settled { border-color: var(--ink); color: var(--ink); }
+a.chip:hover { border-color: var(--ink); }
+.inv-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.inv-notes { display: grid; gap: 4px; }
+.inv-notes p { font-size: 15px; }
+.inv-notes .flag { font-weight: 800; }
+.inv-notes .flag.hot { color: var(--accent); }
+
+/* Import */
+.import { display: grid; gap: 12px; }
+.map-grid { display: grid; gap: 10px 16px; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
+.map-item label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+.bad { color: var(--quiet); font-style: italic; }
+.preview td, .preview th { font-size: 15px; }
+.drop-hint { font-size: 14px; color: var(--quiet); }
+.import.over { outline: 3px dashed var(--accent); outline-offset: 2px; }
+
+/* Exceptions queue */
+.filters { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end; }
+.filters label { display: block; font-weight: 600; font-size: 15px; }
+.filters select { width: auto; min-width: 180px; margin-top: 2px; }
+.q { display: grid; gap: 12px; }
+.q.settled { background: var(--soft); }
+.q-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: flex-start; justify-content: space-between; }
+.q-head h3 { font-size: 22px; }
+.q-head .sub { margin-top: 4px; }
+.q-stake { text-align: right; }
+.q-stake .big { display: block; font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; color: var(--accent); }
+.q.settled .q-stake .big { color: var(--ink); }
+.q-stake .sub { margin-top: 2px; }
+@media (max-width: 599px) { .q-stake { text-align: left; } }
+.q-actions { display: grid; gap: 10px 12px; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) auto; align-items: end; }
+.q-actions label { display: block; font-weight: 600; font-size: 15px; }
+.q-actions .text-in { margin-top: 2px; }
+.q-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 799px) { .q-actions { grid-template-columns: minmax(0, 1fr); } }
+.amt-hot { font-weight: 800; color: var(--ink); }
+.not-counted { color: var(--quiet); font-size: 14px; display: block; }
+details.panel > summary { cursor: pointer; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; }
+details.panel > summary::-webkit-details-marker { display: none; }
+details.panel > summary::before { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg); margin: 0 4px; flex: none; }
+details.panel[open] > summary::before { transform: rotate(45deg); }
+details.panel > summary h3 { font-size: 20px; }
+details.panel > summary .sub { flex-basis: 100%; padding-left: 21px; }
+.how-list { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.how-list li { font-size: 15px; }
+
+/* Vendors */
+.bar-row {
+  display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) minmax(0, 220px); gap: 6px 14px; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--rule);
+}
+.bar-row:last-child { border-bottom: 0; }
+.bar-name { font-weight: 600; }
+.bar-track { height: 14px; background: var(--soft); border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+.bar-val { font-size: 15px; }
+.bar-val strong { font-weight: 800; }
+@media (max-width: 639px) { .bar-row { grid-template-columns: minmax(0, 1fr); } }
+.creep-list { display: grid; gap: 0; margin-top: 8px; }
+.creep { padding: 14px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 6px; }
+.creep:last-child { border-bottom: 0; padding-bottom: 0; }
+.creep-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.creep-head strong { font-weight: 800; font-size: 17px; }
+.creep-head .sub { display: inline; }
+.spark { width: 100%; height: 150px; }
+.spark svg { display: block; width: 100%; height: 150px; overflow: visible; }
+.spark .axis { stroke: var(--rule); stroke-width: 1; }
+.spark .agreed { stroke: var(--quiet); stroke-dasharray: 6 5; fill: none; stroke-width: 2; }
+.spark .billed { stroke: var(--ink); fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.spark.hot .billed { stroke: var(--accent); }
+.spark .pt { fill: var(--panel); stroke: var(--ink); stroke-width: 2.5; }
+.spark.hot .pt { stroke: var(--accent); }
+.spark text { fill: var(--quiet); font-size: 13px; font-family: var(--font); }
+.spark text.val { fill: var(--ink); font-weight: 600; }
+.steps { font-size: 14px; color: var(--quiet); }
+.steady-head { font-size: 17px; }
+.steady { list-style: none; margin: 6px 0 0; padding: 0; }
+.steady li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+.steady li:last-child { border-bottom: 0; }
+.steady .sub { display: inline; margin-left: 8px; }
+.steps b { color: var(--ink); font-weight: 600; }
+
+/* Claude drafts */
+.draft { border: 1px solid var(--ink); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; background: var(--soft); }
+.draft-label { font-weight: 800; }
+.draft-text { white-space: pre-wrap; max-height: 360px; overflow: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; margin: 0; font: inherit; }
+.busy { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--quiet); }
+
+/* Dialog and toast */
+dialog {
+  border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); color: var(--ink);
+  width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0;
+}
+dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+.dlg-in { display: grid; gap: 12px; padding: 20px; }
+.dlg-in h2 { font-size: 24px; }
+.dlg-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.two-fields { display: grid; gap: 10px 12px; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20;
+  display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px);
+  background: var(--ink); color: var(--page); border-radius: 10px; padding: 8px 8px 8px 16px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+}
+.toast span { padding: 6px 0; }
+.toast .btn { background: var(--page); color: var(--ink); border-color: var(--page); min-height: 40px; }
+
+/* Footer */
+.foot { padding-top: 20px; padding-bottom: 32px; border-top: 1px solid var(--rule); color: var(--quiet); font-size: 14px; display: grid; gap: 6px; }
+.foot a { color: var(--ink); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div class="brand">
+      <h1>Price Check</h1>
+      <p class="purpose">Check every vendor invoice against the price you agreed, before you pay it.</p>
+    </div>
+    <div class="data-tools">
+      <p id="save-status" class="status" role="status" aria-live="polite">Saved in this browser</p>
+      <div class="data-btns">
+        <button type="button" class="btn" id="copy-data">Copy data</button>
+        <button type="button" class="btn" id="paste-data">Paste data</button>
+      </div>
+    </div>
+  </div>
+  <nav class="wrap tabs" aria-label="Views">
+    <a href="#prices" id="tab-prices">Prices</a>
+    <a href="#invoices" id="tab-invoices">Invoices</a>
+    <a href="#exceptions" id="tab-exceptions">Exceptions <span class="count" id="count-exceptions"></span></a>
+    <a href="#vendors" id="tab-vendors">Vendors</a>
+  </nav>
+</header>
+
+<main class="wrap" id="main">
+  <div class="sample-note" id="sample-note" hidden>
+    <span>Sample data: replace it with your own</span>
+    <button type="button" class="btn" id="clear-sample">Clear sample</button>
+  </div>
+  <section class="view" id="view-prices" aria-labelledby="h-prices" hidden></section>
+  <section class="view" id="view-invoices" aria-labelledby="h-invoices" hidden></section>
+  <section class="view" id="view-exceptions" aria-labelledby="h-exceptions" hidden></section>
+  <section class="view" id="view-vendors" aria-labelledby="h-vendors" hidden></section>
+</main>
+
+<footer class="wrap foot">
+  <p><a href="https://tier4intelligence.com" target="_blank" rel="noopener">Made by Tier 4 Intelligence</a></p>
+  <p>Your data stays in this browser. Nothing you enter is sent anywhere.</p>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<datalist id="vendor-list"></datalist>
+<datalist id="item-list"></datalist>
+
+<script>
+{
+  // ---------------------------------------------------------------
+  // Constants
+  // ---------------------------------------------------------------
+  const SLUG = 'price-check';
+  const LS_KEY = 't4-price-check-v1';
+  const VIEWS = ['prices', 'invoices', 'exceptions', 'vendors'];
+  const DEFAULT_VIEW = 'invoices';
+
+  const LINE_TYPES = [
+    { id: 'item', label: 'Item' },
+    { id: 'surcharge', label: 'Surcharge' },
+    { id: 'freight', label: 'Freight' },
+    { id: 'tax', label: 'Tax' },
+    { id: 'other', label: 'Other' },
+  ];
+  const TYPE = Object.fromEntries(LINE_TYPES.map(t => [t.id, t]));
+
+  const RULES = [
+    { id: 'none', label: 'Not allowed' },
+    { id: 'pct', label: 'Allowed up to a % of the subtotal' },
+    { id: 'fixed', label: 'Allowed up to a fixed amount' },
+    { id: 'any', label: 'Allowed' },
+  ];
+  const RULE = Object.fromEntries(RULES.map(r => [r.id, r]));
+
+  const STATUSES = [
+    { id: 'open', label: 'Open' },
+    { id: 'disputed', label: 'Disputed' },
+    { id: 'approved', label: 'Approved anyway' },
+    { id: 'resolved', label: 'Resolved' },
+  ];
+  const STATUS = Object.fromEntries(STATUSES.map(s => [s.id, s]));
+  const LIVE_STATUS = new Set(['open', 'disputed']);
+
+  const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
+    january: 1, february: 2, march: 3, april: 4, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 };
+  const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  // Words that mean the same thing when matching a charge line to an allowed charge.
+  const WORD_SYN = {
+    shipping: ['freight'], delivery: ['freight'], carriage: ['freight'], haulage: ['freight'], postage: ['freight'],
+    fsc: ['fuel', 'surcharge'], surcharges: ['surcharge'], charges: ['charge'],
+  };
+
+  const IMPORTS = {
+    prices: {
+      title: 'Import your price list',
+      what: 'One row per agreed price, with a header row.',
+      fields: [
+        { id: 'vendor', label: 'Vendor', req: true, syn: ['vendor', 'supplier', 'vendor name', 'supplier name', 'seller', 'carrier'] },
+        { id: 'item', label: 'Item or SKU', syn: ['item', 'sku', 'item code', 'item number', 'item no', 'part', 'part number', 'part no', 'product code', 'code', 'article', 'material', 'catalog number', 'catalogue number', 'item id'] },
+        { id: 'desc', label: 'Description', syn: ['description', 'item description', 'product', 'product name', 'name', 'desc', 'details', 'item name'] },
+        { id: 'unit', label: 'Unit', syn: ['unit', 'uom', 'unit of measure', 'units', 'pack', 'per'] },
+        { id: 'price', label: 'Agreed unit price', req: true, syn: ['agreed price', 'agreed unit price', 'contract price', 'unit price', 'price', 'rate', 'net price', 'cost', 'unit cost', 'agreed rate', 'contract rate'] },
+        { id: 'from', label: 'Valid from', syn: ['valid from', 'from', 'start', 'start date', 'effective', 'effective date', 'effective from', 'begin', 'begins'] },
+        { id: 'to', label: 'Valid to', syn: ['valid to', 'to', 'end', 'end date', 'until', 'expires', 'expiry', 'valid until', 'effective to', 'expiration', 'expiry date'] },
+        { id: 'tol', label: 'Tolerance %', syn: ['tolerance', 'tolerance %', 'tol', 'variance', 'allowed variance', 'tolerance pct'] },
+      ],
+    },
+    lines: {
+      title: 'Import invoice lines',
+      what: 'One row per invoice line, with a header row. Rows next to each other with the same vendor, invoice number and date become one invoice. Rows with no vendor and no invoice number are added to the invoice above them.',
+      fields: [
+        { id: 'vendor', label: 'Vendor', req: true, syn: ['vendor', 'supplier', 'vendor name', 'supplier name', 'seller', 'carrier', 'payee'] },
+        { id: 'invoice', label: 'Invoice number', req: true, syn: ['invoice', 'invoice number', 'invoice no', 'invoice #', 'invoice num', 'inv', 'inv no', 'inv #', 'invoice id', 'bill number', 'document number', 'doc no', 'reference', 'invoice ref'] },
+        { id: 'date', label: 'Invoice date', syn: ['invoice date', 'date', 'bill date', 'document date', 'inv date', 'issued', 'issue date'] },
+        { id: 'po', label: 'PO number', syn: ['po', 'po number', 'po no', 'po #', 'purchase order', 'purchase order number', 'order number', 'order no'] },
+        { id: 'type', label: 'Line type', syn: ['type', 'line type', 'charge type', 'category', 'kind'] },
+        { id: 'item', label: 'Item or SKU', syn: ['item', 'sku', 'item code', 'item number', 'item no', 'part', 'part number', 'part no', 'product code', 'code', 'article', 'material', 'item id'] },
+        { id: 'desc', label: 'Description', syn: ['description', 'item description', 'product', 'product name', 'name', 'desc', 'details', 'line description', 'memo'] },
+        { id: 'qty', label: 'Quantity', syn: ['quantity', 'qty', 'units', 'qty billed', 'quantity billed', 'count', 'quantity invoiced'] },
+        { id: 'price', label: 'Unit price', syn: ['unit price', 'price', 'rate', 'unit cost', 'price each', 'each', 'unit rate'] },
+        { id: 'total', label: 'Line total', syn: ['line total', 'amount', 'total', 'extended', 'extended price', 'ext price', 'line amount', 'net amount', 'value', 'ext', 'extended amount'] },
+        { id: 'invTotal', label: 'Invoice total', syn: ['invoice total', 'invoice amount', 'total due', 'amount due', 'invoice value', 'grand total', 'balance due', 'invoice total amount'] },
+        { id: 'entry', label: 'Entry ID (optional)', syn: ['entry', 'entry id', 'voucher', 'voucher number', 'voucher no', 'document id', 'batch', 'copy', 'receipt id'] },
+      ],
+    },
+    po: {
+      title: 'Import purchase order lines',
+      what: 'One row per PO line, with a header row.',
+      fields: [
+        { id: 'po', label: 'PO number', req: true, syn: ['po', 'po number', 'po no', 'po #', 'purchase order', 'purchase order number', 'order number', 'order no'] },
+        { id: 'item', label: 'Item or SKU', req: true, syn: ['item', 'sku', 'item code', 'item number', 'item no', 'part', 'part number', 'part no', 'product code', 'code', 'article', 'material', 'item id'] },
+        { id: 'qty', label: 'Quantity', req: true, syn: ['quantity', 'qty', 'units', 'qty ordered', 'quantity ordered', 'order qty', 'ordered'] },
+        { id: 'price', label: 'Unit price', syn: ['unit price', 'price', 'rate', 'unit cost', 'po price', 'price each'] },
+      ],
+    },
+  };
+  const NUM_FIELDS = new Set(['price', 'qty', 'total', 'invTotal', 'tol', 'limit']);
+  const DATE_FIELDS = new Set(['date', 'from', 'to']);
+
+  // ---------------------------------------------------------------
+  // Sample data (fictional vendors). Every figure is checked in test.js.
+  // ---------------------------------------------------------------
+  const SAMPLE_PRICES = [
+    ['Ashgrove Packaging', 'BX-1210', 'Corrugated box 12 x 10 x 8 in', 'each', 1.24, '2026-01-01', '2026-12-31', null],
+    ['Ashgrove Packaging', 'BX-1812', 'Corrugated box 18 x 12 x 12 in', 'each', 1.86, '2026-01-01', '2026-06-30', null],
+    ['Ashgrove Packaging', 'BX-1812', 'Corrugated box 18 x 12 x 12 in', 'each', 1.92, '2026-07-01', '2026-12-31', null],
+    ['Ashgrove Packaging', 'TP-48', 'Packing tape 48 mm x 100 m', 'roll', 2.15, '2026-01-01', '2026-12-31', null],
+    ['Ashgrove Packaging', 'SW-18', 'Stretch wrap 18 in x 1500 ft', 'roll', 21.50, '2026-01-01', '2026-12-31', null],
+    ['Ashgrove Packaging', 'VF-200', 'Kraft void fill paper roll', 'roll', 38.00, '2026-01-01', '2026-12-31', null],
+    ['Kestrel Freight Lines', 'LTL-1', 'Pallet, zone 1', 'pallet', 92.00, '2026-01-01', '2026-12-31', 0],
+    ['Kestrel Freight Lines', 'LTL-2', 'Pallet, zone 2', 'pallet', 118.00, '2026-01-01', '2026-12-31', 0],
+    ['Millbrook Janitorial Supply', 'MJ-TT2', 'Paper towel rolls, case of 12', 'case', 34.80, '2026-01-01', '2026-12-31', null],
+    ['Millbrook Janitorial Supply', 'MJ-LN33', 'Trash liners 33 gal, case of 250', 'case', 27.40, '2026-01-01', '2026-12-31', null],
+    ['Millbrook Janitorial Supply', 'MJ-HS1', 'Hand soap refill 1 L, case of 6', 'case', 41.00, '2026-01-01', '2026-12-31', null],
+    ['Millbrook Janitorial Supply', 'MJ-GLM', 'Nitrile gloves, medium, box of 100', 'box', 8.90, '2026-01-01', '2026-12-31', 3],
+    ['Quillon Office Supply', 'QO-PPR', 'Copy paper, letter, case of 10 reams', 'case', 46.50, '2026-01-01', '2026-12-31', null],
+    ['Quillon Office Supply', 'QO-TN26', 'Toner cartridge 26A', 'each', 78.00, '2026-01-01', '2026-12-31', null],
+    ['Quillon Office Supply', 'QO-PEN', 'Gel pens, black, box of 12', 'box', 9.60, '2026-01-01', '2026-12-31', null],
+  ];
+  const SAMPLE_CHARGES = [
+    ['Ashgrove Packaging', 'Freight', 'fixed', 60],
+    ['Kestrel Freight Lines', 'Fuel surcharge', 'none', null],
+    ['Kestrel Freight Lines', 'Liftgate', 'fixed', 45],
+    ['Millbrook Janitorial Supply', 'Freight', 'pct', 5],
+    ['Quillon Office Supply', 'Delivery', 'fixed', 15],
+  ];
+  const BOX = 'Corrugated box 12 x 10 x 8 in', BOX2 = 'Corrugated box 18 x 12 x 12 in';
+  const MJ_LINES = [
+    ['item', 'MJ-TT2', 'Paper towel rolls, case of 12', 10, 34.80, 348.00],
+    ['item', 'MJ-LN33', 'Trash liners 33 gal, case of 250', 6, 27.40, 164.40],
+    ['item', 'MJ-GLM', 'Nitrile gloves, medium, box of 100', 20, 8.90, 178.00],
+    ['freight', '', 'Freight', null, null, 30.00],
+    ['tax', '', 'Sales tax 8.25%', null, null, 56.96],
+  ];
+  const QO_LINES = [
+    ['item', 'QO-PPR', 'Copy paper, letter, case of 10 reams', 10, 46.50, 465.00],
+    ['item', 'QO-TN26', 'Toner cartridge 26A', 2, 78.00, 156.00],
+    ['freight', '', 'Delivery', null, null, 12.00],
+  ];
+  // [vendor, invoice number, date, PO, invoice total, lines[type, item, description, qty, unit price, line total]]
+  const SAMPLE_INVOICES = [
+    ['Ashgrove Packaging', 'AG-30411', '2026-06-08', '4500-1182', 1037.00, [
+      ['item', 'BX-1210', BOX, 500, 1.24, 620.00],
+      ['item', 'BX-1812', BOX2, 200, 1.86, 372.00],
+      ['freight', '', 'Freight', null, null, 45.00]]],
+    ['Ashgrove Packaging', 'AG-30587', '2026-07-09', '4500-1207', 824.80, [
+      ['item', 'BX-1210', BOX, 500, 1.25, 625.00],
+      ['item', 'TP-48', 'Packing tape 48 mm x 100 m', 72, 2.15, 154.80],
+      ['freight', '', 'Freight', null, null, 45.00]]],
+    ['Millbrook Janitorial Supply', 'MJS-5520', '2026-08-03', '7710-045', 777.36, MJ_LINES],
+    ['Ashgrove Packaging', 'AG-30761', '2026-08-10', '4500-1233', 1077.00, [
+      ['item', 'BX-1210', BOX, 600, 1.29, 774.00],
+      ['item', 'SW-18', 'Stretch wrap 18 in x 1500 ft', 12, 21.50, 258.00],
+      ['freight', '', 'Freight', null, null, 45.00]]],
+    ['Kestrel Freight Lines', 'KFL-88702', '2026-08-18', '', 868.48, [
+      ['item', 'LTL-1', 'Pallet, zone 1', 8, 92.00, 736.00],
+      ['surcharge', '', 'Fuel surcharge 18%', null, null, 132.48]]],
+    ['Quillon Office Supply', 'QOS-10077', '2026-08-20', '3300-118', 633.00, QO_LINES],
+    ['Millbrook Janitorial Supply', 'MJS-5520', '2026-08-03', '7710-045', 777.36, MJ_LINES],
+    ['Quillon Office Supply', 'QOS-10142', '2026-09-04', '', 633.00, QO_LINES],
+    ['Ashgrove Packaging', 'AG-30940', '2026-09-09', '4500-1260', 1227.00, [
+      ['item', 'BX-1210', BOX, 600, 1.33, 798.00],
+      ['item', 'BX-1812', BOX2, 200, 1.92, 384.00],
+      ['freight', '', 'Freight', null, null, 45.00]]],
+    ['Millbrook Janitorial Supply', 'MJS-5691', '2026-09-15', '7710-052', 785.20, [
+      ['item', 'MJ-TT2', 'Paper towel rolls, case of 12', 12, 34.80, 417.60],
+      ['item', 'MJ-HS1', 'Hand soap refill 1 L, case of 6', 4, 41.00, 164.00],
+      ['item', 'MJ-LN33', 'Trash liners 33 gal, case of 250', 6, 27.10, 162.60],
+      ['freight', '', 'Freight', null, null, 41.00]]],
+    ['Kestrel Freight Lines', 'KFL-89155', '2026-09-22', '', 555.00, [
+      ['item', 'LTL-2', 'Pallet, zone 2', 3, 118.00, 354.00],
+      ['item', 'LTL-3', 'Pallet, zone 3', 1, 141.00, 141.00],
+      ['surcharge', '', 'Liftgate service', null, null, 60.00]]],
+    ['Quillon Office Supply', 'QOS-10219', '2026-10-02', '3300-131', 627.00, [
+      ['item', 'QO-PPR', 'Copy paper, letter, case of 10 reams', 8, 46.50, 372.00],
+      ['item', 'QO-TN26', 'Toner cartridge 26A', 3, 78.00, 243.00],
+      ['freight', '', 'Delivery', null, null, 12.00]]],
+  ];
+  const SAMPLE_PO = [
+    ['4500-1182', 'BX-1210', 500, 1.24], ['4500-1182', 'BX-1812', 200, 1.86],
+    ['4500-1207', 'BX-1210', 500, 1.24], ['4500-1207', 'TP-48', 72, 2.15],
+    ['4500-1233', 'BX-1210', 600, 1.24], ['4500-1233', 'SW-18', 10, 21.50],
+    ['7710-045', 'MJ-TT2', 10, 34.80], ['7710-045', 'MJ-LN33', 6, 27.40], ['7710-045', 'MJ-GLM', 20, 8.90],
+    ['7710-052', 'MJ-TT2', 12, 34.80], ['7710-052', 'MJ-HS1', 4, 41.00], ['7710-052', 'MJ-LN33', 6, 27.40],
+    ['3300-118', 'QO-PPR', 10, 46.50], ['3300-118', 'QO-TN26', 2, 78.00],
+  ];
+
+  // ---------------------------------------------------------------
+  // Small helpers
+  // ---------------------------------------------------------------
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  let idSeq = 0;
+  function newId(prefix) { idSeq += 1; return prefix + Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 6) + idSeq.toString(36); }
+  function plural(n, one, many) { return n === 1 ? one : (many || one + 's'); }
+  function round2(n) { return Math.round((n + (n >= 0 ? 1e-9 : -1e-9)) * 100) / 100; }
+  function sum(list, f) { return list.reduce((t, x) => t + (f(x) || 0), 0); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function todayStr() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function isYmd(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function ymdParts(s) { const [y, m, d] = s.split('-').map(Number); return { y, m, d }; }
+  function dayNum(s) { const { y, m, d } = ymdParts(s); return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function fmtDate(s) { if (!isYmd(s)) return ''; const { y, m, d } = ymdParts(s); return `${d} ${MONTH_SHORT[m - 1]} ${y}`; }
+  function fmtShort(s) { if (!isYmd(s)) return ''; const { m, d } = ymdParts(s); return `${d} ${MONTH_SHORT[m - 1]}`; }
+  function sym() { return state.currency || ''; }
+  function money(n) {
+    if (n == null || !isFinite(n)) return '';
+    const v = round2(n);
+    const s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (v < 0 ? '\u2212' : '') + sym() + s;
+  }
+  function unitMoney(n) {
+    if (n == null || !isFinite(n)) return '';
+    const s = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+    return (n < 0 ? '\u2212' : '') + sym() + s;
+  }
+  function fmtQty(n) { return n == null ? '' : Number(n).toLocaleString('en-US', { maximumFractionDigits: 3 }); }
+  function plainNum(n, f) {
+    if (n == null || !isFinite(n)) return '';
+    if (f === 'qty' || f === 'tol' || (f === 'limit' && Number.isInteger(n))) return String(Number(n.toFixed(4)));
+    const s = n.toFixed(4).replace(/0{1,2}$/, '').replace(/(\.\d\d)0+$/, '$1');
+    return /\.\d$/.test(s) ? s + '0' : (/\./.test(s) ? s : n.toFixed(2));
+  }
+  function pctText(n) { return (n > 0 ? '+' : '') + n.toFixed(1) + '%'; }
+  function str(v, max = 200) { return typeof v === 'string' ? v.slice(0, max) : (typeof v === 'number' && isFinite(v) ? String(v) : ''); }
+  function numOrNull(v) { if (typeof v === 'number') return isFinite(v) ? v : null; if (typeof v === 'string') return parseNum(v); return null; }
+
+  function parseNum(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    let s = String(v ?? '').replace(/\u00a0/g, ' ').trim();
+    if (!s) return null;
+    let neg = false;
+    s = s.replace(/[\u2212\u2013\u2014]/g, '-');
+    if (/^\(.*\)$/.test(s)) { neg = !neg; s = s.slice(1, -1).trim(); }
+    if (/-$/.test(s) && !/^-/.test(s)) { neg = !neg; s = s.slice(0, -1).trim(); }
+    s = s.replace(/^(USD|EUR|GBP|CAD|AUD|NZD|CHF|US\$|CA\$|A\$)\s*/i, '').replace(/\s*(USD|EUR|GBP|CAD|AUD|NZD|CHF)$/i, '');
+    s = s.replace(/[$\u20ac\u00a3\u00a5\u20b9%\s]/g, '');
+    if (/^-/.test(s)) { neg = !neg; s = s.slice(1); }
+    if (/^\(.*\)$/.test(s)) { neg = !neg; s = s.slice(1, -1); }
+    s = s.replace(/,(?=\d{3}(\D|$))/g, '');
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return null;
+    const n = parseFloat(s);
+    if (!isFinite(n)) return null;
+    return neg ? -n : n;
+  }
+  function makeYmd(y, m, d) {
+    if (!(y >= 1900 && y <= 2200 && m >= 1 && m <= 12 && d >= 1)) return '';
+    const last = new Date(y, m, 0).getDate();
+    if (d > last) return '';
+    return y + '-' + pad2(m) + '-' + pad2(d);
+  }
+  function parseDate(v, order = 'mdy') {
+    if (v == null) return '';
+    if (typeof v === 'number') v = String(v);
+    const s = String(v).trim().replace(/\s+/g, ' ');
+    if (!s) return '';
+    let m;
+    if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) return makeYmd(+m[1], +m[2], +m[3]);
+    if ((m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})$/))) {
+      const a = +m[1], b = +m[2];
+      let y = +m[3]; if (y < 100) y += 2000;
+      return order === 'dmy' || a > 12 ? makeYmd(y, b, a) : makeYmd(y, a, b);
+    }
+    if ((m = s.match(/^(\d{1,2})(?:st|nd|rd|th)?[ \-.]([A-Za-z]{3,9})\.?,?[ \-.](\d{2,4})$/))) {
+      let y = +m[3]; if (y < 100) y += 2000;
+      return makeYmd(y, MONTHS[m[2].toLowerCase()] || 0, +m[1]);
+    }
+    if ((m = s.match(/^([A-Za-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{2,4})$/))) {
+      let y = +m[3]; if (y < 100) y += 2000;
+      return makeYmd(y, MONTHS[m[1].toLowerCase()] || 0, +m[2]);
+    }
+    if (/^\d{5}$/.test(s)) { // spreadsheet serial day number
+      const n = +s;
+      if (n > 20000 && n < 80000) { const d = new Date(Date.UTC(1899, 11, 30) + n * 86400000); return makeYmd(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); }
+    }
+    return '';
+  }
+  function detectDateOrder(values) {
+    let dmy = false, mdy = false;
+    for (const v of values) {
+      const m = String(v || '').trim().match(/^(\d{1,2})[-/.](\d{1,2})[-/.]\d{2,4}$/);
+      if (!m) continue;
+      if (+m[1] > 12) dmy = true;
+      if (+m[2] > 12) mdy = true;
+    }
+    return dmy && !mdy ? 'dmy' : 'mdy';
+  }
+
+  function normText(s) { return String(s ?? '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function normCode(s) { return String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function normVendor(s) {
+    let t = normText(s).replace(/^the /, '');
+    let prev;
+    do { prev = t; t = t.replace(/ (inc|incorporated|llc|ltd|limited|co|corp|corporation|company|plc|gmbh|pty|lp|llp|sa|ag|bv)$/, '').trim(); } while (t !== prev);
+    return t;
+  }
+  function inferType(text) {
+    const t = ' ' + normText(text) + ' ';
+    if (/ (fuel|fsc|surcharge|accessorial|liftgate|lift gate|admin fee|environmental fee|energy charge) /.test(t)) return 'surcharge';
+    if (/ (freight|shipping|delivery|carriage|postage|handling) /.test(t)) return 'freight';
+    if (/ (tax|vat|gst|hst|pst) /.test(t)) return 'tax';
+    if (/ (discount|credit|rebate) /.test(t)) return 'other';
+    return 'item';
+  }
+  const TYPE_WORDS = {
+    item: 'item', items: 'item', product: 'item', goods: 'item', material: 'item', materials: 'item', service: 'item', labor: 'item', labour: 'item', part: 'item', merchandise: 'item',
+    surcharge: 'surcharge', fee: 'surcharge', fuel: 'surcharge', fsc: 'surcharge', accessorial: 'surcharge',
+    freight: 'freight', shipping: 'freight', delivery: 'freight', carriage: 'freight', postage: 'freight',
+    tax: 'tax', vat: 'tax', gst: 'tax', hst: 'tax', duty: 'tax',
+    other: 'other', discount: 'other', credit: 'other', rebate: 'other', adjustment: 'other',
+  };
+  function parseType(v, desc) {
+    const words = normText(v).split(' ').filter(Boolean);
+    for (const w of words) if (TYPE_WORDS[w]) return TYPE_WORDS[w];
+    return inferType(desc || v);
+  }
+
+  // Quote-aware CSV reader: commas, tabs or semicolons, quoted fields with commas, quotes and line breaks.
+  function parseCsv(text) {
+    text = String(text || '').replace(/^\uFEFF/, '');
+    const first = text.split(/\r?\n/).find(l => l.trim()) || '';
+    let inQ = false; const cnt = { ',': 0, '\t': 0, ';': 0 };
+    for (const ch of first) { if (ch === '"') inQ = !inQ; else if (!inQ && ch in cnt) cnt[ch]++; }
+    const delim = cnt['\t'] > 0 && cnt['\t'] >= cnt[','] ? '\t' : cnt[';'] > cnt[','] ? ';' : ',';
+    const rows = []; let row = [], field = '', q = false, i = 0;
+    while (i < text.length) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i += 2; continue; } q = false; i++; continue; }
+        field += c; i++; continue;
+      }
+      if (c === '"' && field.trim() === '') { q = true; field = ''; i++; continue; }
+      if (c === delim) { row.push(field); field = ''; i++; continue; }
+      if (c === '\r') { i++; continue; }
+      if (c === '\n') { row.push(field); rows.push(row); row = []; field = ''; i++; continue; }
+      field += c; i++;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows.map(r => r.map(x => x.trim())).filter(r => r.some(x => x !== ''));
+  }
+  function csvCell(v) {
+    let s = v == null ? '' : String(v);
+    if (/^[=+@\t\r]/.test(s)) s = "'" + s;
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toCsv(rows) { return rows.map(r => r.map(csvCell).join(',')).join('\n'); }
+
+  // ---------------------------------------------------------------
+  // State
+  // ---------------------------------------------------------------
+  function freshState() {
+    return { v: 1, tolerance: 1, currency: '$', prices: [], charges: [], invoices: [], poLines: [], reviews: {}, sender: { name: '', company: '' } };
+  }
+  function sampleRows() {
+    const prices = SAMPLE_PRICES.map((p, i) => ({ id: 'p-s' + (i + 1), vendor: p[0], item: p[1], desc: p[2], unit: p[3], price: p[4], from: p[5], to: p[6], tol: p[7], sample: true }));
+    const charges = SAMPLE_CHARGES.map((c, i) => ({ id: 'c-s' + (i + 1), vendor: c[0], name: c[1], rule: c[2], limit: c[3], sample: true }));
+    const invoices = SAMPLE_INVOICES.map((v, i) => ({
+      id: 'i-s' + (i + 1), vendor: v[0], number: v[1], date: v[2], po: v[3], total: v[4], sample: true,
+      lines: v[5].map((l, j) => ({ id: `l-s${i + 1}-${j + 1}`, type: l[0], item: l[1], desc: l[2], qty: l[3], price: l[4], total: l[5] })),
+    }));
+    const poLines = SAMPLE_PO.map((o, i) => ({ id: 'o-s' + (i + 1), po: o[0], item: o[1], qty: o[2], price: o[3], sample: true }));
+    return { prices, charges, invoices, poLines };
+  }
+  function sampleState() {
+    const s = freshState();
+    Object.assign(s, sampleRows());
+    return s;
+  }
+  function uniqueId(v, prefix, seen) {
+    let id = typeof v === 'string' && /^[A-Za-z0-9-]{1,48}$/.test(v) ? v : newId(prefix);
+    while (seen.has(id)) id = newId(prefix);
+    seen.add(id);
+    return id;
+  }
+  function ymdOr(v) { return isYmd(v) ? v : ''; }
+  function cleanPrice(x, seen) {
+    if (!x || typeof x !== 'object') return null;
+    const tol = numOrNull(x.tol);
+    return { id: uniqueId(x.id, 'p', seen), vendor: str(x.vendor, 120), item: str(x.item, 60), desc: str(x.desc, 200), unit: str(x.unit, 30), price: numOrNull(x.price), from: ymdOr(x.from), to: ymdOr(x.to), tol: tol != null && tol >= 0 && tol <= 1000 ? tol : null, sample: x.sample === true };
+  }
+  function cleanCharge(x, seen) {
+    if (!x || typeof x !== 'object') return null;
+    return { id: uniqueId(x.id, 'c', seen), vendor: str(x.vendor, 120), name: str(x.name, 80), rule: RULE[x.rule] ? x.rule : 'none', limit: numOrNull(x.limit), sample: x.sample === true };
+  }
+  function cleanLine(x, seen) {
+    if (!x || typeof x !== 'object') return null;
+    return { id: uniqueId(x.id, 'l', seen), type: TYPE[x.type] ? x.type : 'item', item: str(x.item, 60), desc: str(x.desc, 200), qty: numOrNull(x.qty), price: numOrNull(x.price), total: numOrNull(x.total) };
+  }
+  function cleanInvoice(x, seen, lineSeen) {
+    if (!x || typeof x !== 'object') return null;
+    const lines = Array.isArray(x.lines) ? x.lines.slice(0, 500).map(l => cleanLine(l, lineSeen)).filter(Boolean) : [];
+    return { id: uniqueId(x.id, 'i', seen), vendor: str(x.vendor, 120), number: str(x.number, 60), date: ymdOr(x.date), po: str(x.po, 60), total: numOrNull(x.total), sample: x.sample === true, lines };
+  }
+  function cleanPo(x, seen) {
+    if (!x || typeof x !== 'object') return null;
+    return { id: uniqueId(x.id, 'o', seen), po: str(x.po, 60), item: str(x.item, 60), qty: numOrNull(x.qty), price: numOrNull(x.price), sample: x.sample === true };
+  }
+  function migrate(raw) {
+    const s = freshState();
+    if (!raw || typeof raw !== 'object') return s;
+    const ps = new Set(), cs = new Set(), is = new Set(), ls = new Set(), os = new Set();
+    s.prices = Array.isArray(raw.prices) ? raw.prices.slice(0, 20000).map(x => cleanPrice(x, ps)).filter(Boolean) : [];
+    s.charges = Array.isArray(raw.charges) ? raw.charges.slice(0, 2000).map(x => cleanCharge(x, cs)).filter(Boolean) : [];
+    s.invoices = Array.isArray(raw.invoices) ? raw.invoices.slice(0, 5000).map(x => cleanInvoice(x, is, ls)).filter(Boolean) : [];
+    s.poLines = Array.isArray(raw.poLines) ? raw.poLines.slice(0, 20000).map(x => cleanPo(x, os)).filter(Boolean) : [];
+    const t = numOrNull(raw.tolerance);
+    s.tolerance = t != null && t >= 0 && t <= 100 ? t : 1;
+    s.currency = typeof raw.currency === 'string' ? raw.currency.slice(0, 4) : '$';
+    const ids = new Set(s.invoices.map(i => i.id));
+    if (raw.reviews && typeof raw.reviews === 'object') {
+      for (const [k, v] of Object.entries(raw.reviews)) {
+        if (!ids.has(k) || !v || typeof v !== 'object') continue;
+        const rv = { status: STATUS[v.status] ? v.status : 'open', note: str(v.note, 500) };
+        if (v.email && typeof v.email === 'object' && typeof v.email.body === 'string') rv.email = { subject: str(v.email.subject, 300), body: v.email.body.slice(0, 20000) };
+        s.reviews[k] = rv;
+      }
+    }
+    const snd = raw.sender && typeof raw.sender === 'object' ? raw.sender : {};
+    s.sender = { name: str(snd.name, 80), company: str(snd.company, 120) };
+    return s;
+  }
+
+  let state = freshState();
+  const ui = {
+    import: null, poOpen: false, howOpen: false, filterStatus: 'all', filterVendor: 'all', invSort: 'newest', invOpen: {},
+    scrollTo: null, flash: null,
+    read: { text: '', busy: false, job: 0, draft: null, error: '' },
+    email: { invId: null, busy: false, job: 0, draft: null, error: '' },
+  };
+  let view = '';
+  let aiOn = false;
+  let sample = null;
+  let R = null; // cached check results
+
+  // ---------------------------------------------------------------
+  // Saving: browser storage, then the person's Claude account
+  // ---------------------------------------------------------------
+  let lsOk = false;
+  let cloudRef = null, cloudOk = false, writing = false, pendingWrite = false;
+  let saveTimer = null, dirty = false;
+
+  function probeStorage() {
+    try { const k = LS_KEY + '-probe'; localStorage.setItem(k, '1'); localStorage.removeItem(k); lsOk = true; } catch { lsOk = false; }
+  }
+  function loadLocal() {
+    try { const v = localStorage.getItem(LS_KEY); return v ? JSON.parse(v) : null; } catch { return null; }
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); lsOk = true; } catch { lsOk = false; }
+  }
+  function updateStatus() {
+    const el = $('#save-status');
+    if (el) el.textContent = cloudRef && cloudOk ? 'Saved to your Claude account' : lsOk ? 'Saved in this browser' : 'Not saved: copy your data before closing';
+  }
+  function changed() {
+    dirty = true;
+    R = null;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 600);
+  }
+  function saveNow() {
+    saveLocal();
+    if (cloudRef) cloudWrite();
+    updateStatus();
+  }
+  async function cloudWrite() {
+    if (writing) { pendingWrite = true; return; }
+    writing = true;
+    try { await cloudRef.set({ v: 1, at: Date.now(), state: clone(state) }); cloudOk = true; } catch { cloudOk = false; }
+    writing = false;
+    updateStatus();
+    if (pendingWrite) { pendingWrite = false; cloudWrite(); }
+  }
+  async function initCloud() {
+    try {
+      const use = self.claude?.use;
+      const [db, user] = use ? await Promise.all([use('db'), use('user')]) : [null, null];
+      if (!db || !user) return;
+      const id = await user.id();
+      if (!id) return;
+      const ref = db.doc(`data/users/${id}/${SLUG}`);
+      const snap = await ref.get();
+      if (!dirty && snap && snap.exists && snap.data()?.state) {
+        state = migrate(clone(snap.data().state));
+        R = null;
+        saveLocal();
+        render();
+      }
+      cloudRef = ref; cloudOk = true;
+      updateStatus();
+      if (dirty) changed();
+    } catch { /* stay on browser storage */ }
+  }
+
+  // ---------------------------------------------------------------
+  // Checks: pure functions over the state
+  // ---------------------------------------------------------------
+  function lineAmount(l) {
+    if (l.total != null) return l.total;
+    if (l.qty != null && l.price != null) return round2(l.qty * l.price);
+    return 0;
+  }
+  function invoiceSum(inv) { return round2(sum(inv.lines, lineAmount)); }
+  function lineLabel(l) {
+    const d = l.desc || (l.type !== 'item' ? TYPE[l.type].label : '') || 'Line';
+    return l.item ? `${d} (${l.item})` : d;
+  }
+  function validOn(row, date) { return (!row.from || !date || row.from <= date) && (!row.to || !date || row.to >= date); }
+  function findAgreed(rows, line, date) {
+    const code = normCode(line.item), desc = normText(line.desc);
+    let cands = code ? rows.filter(r => normCode(r.item) === code) : [];
+    if (!cands.length && desc) cands = rows.filter(r => r.desc && normText(r.desc) === desc && (!code || !normCode(r.item)));
+    cands = cands.filter(r => r.price != null);
+    if (!cands.length) return { status: 'none' };
+    const valid = cands.filter(r => validOn(r, date));
+    if (!valid.length) return { status: 'expired', rows: cands };
+    valid.sort((a, b) => (b.from || '').localeCompare(a.from || ''));
+    return { status: 'ok', row: valid[0] };
+  }
+  function canonWords(s) {
+    const out = [];
+    for (const w of normText(s).split(' ')) { if (!w) continue; if (WORD_SYN[w]) out.push(...WORD_SYN[w]); else out.push(w); }
+    return out;
+  }
+  function chargeScore(charge, line) {
+    const cw = canonWords(charge.name);
+    if (!cw.length) return 0;
+    const lw = canonWords(line.item + ' ' + line.desc);
+    const set = new Set(lw);
+    if (cw.every(w => set.has(w))) return 10 + cw.length;
+    if (lw.join('').includes(cw.join(''))) return 5 + cw.length;
+    if (line.type === 'freight' && cw.includes('freight')) return 1;
+    return 0;
+  }
+  function chargeLimitText(c) {
+    if (c.rule === 'pct') return `${fmtQty(c.limit || 0)}% of the items subtotal`;
+    if (c.rule === 'fixed') return money(c.limit || 0);
+    return '';
+  }
+
+  function runChecks(st) {
+    const tolG = st.tolerance;
+    const group = (list, keyFn) => { const m = new Map(); for (const x of list) { const k = keyFn(x); if (!k) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
+    const priceByVendor = group(st.prices, p => normVendor(p.vendor));
+    const chargesByVendor = group(st.charges, c => normVendor(c.vendor));
+    const poAgg = new Map(); // po|item -> { qty, price }
+    const poKeys = new Set();
+    for (const o of st.poLines) {
+      const pk = normCode(o.po), ik = normCode(o.item);
+      if (!pk || !ik) continue;
+      poKeys.add(pk);
+      const k = pk + '|' + ik;
+      const a = poAgg.get(k) || { qty: 0, price: null };
+      a.qty += o.qty || 0;
+      if (a.price == null && o.price != null) a.price = o.price;
+      poAgg.set(k, a);
+    }
+    const priceUse = new Map(), chargeUse = new Map();
+    const res = new Map();
+    const invs = st.invoices;
+    invs.forEach((inv, idx) => {
+      const s = invoiceSum(inv);
+      res.set(inv.id, {
+        inv, idx, vkey: normVendor(inv.vendor), nkey: normCode(inv.number), sum: s, total: inv.total != null ? inv.total : s,
+        dupOf: null, possOf: null, exc: [], below: [], notes: new Map(), invNotes: [], counted: 0, needs: 0,
+        status: st.reviews[inv.id]?.status || 'open',
+      });
+    });
+
+    // Exact duplicates: same vendor and invoice number. The later copy is flagged.
+    const seen = new Map();
+    for (const inv of invs) {
+      const r = res.get(inv.id);
+      if (!r.vkey || !r.nkey) continue;
+      const k = r.vkey + '|' + r.nkey;
+      if (seen.has(k)) r.dupOf = seen.get(k); else seen.set(k, inv);
+    }
+    const live = invs.filter(inv => !res.get(inv.id).dupOf);
+
+    // Possible duplicates: same vendor and total within 30 days, different number.
+    for (const inv of live) {
+      const r = res.get(inv.id);
+      if (!r.vkey || !inv.date || !(r.total > 0)) continue;
+      let best = null;
+      for (const other of live) {
+        if (other === inv) continue;
+        const o = res.get(other.id);
+        if (o.vkey !== r.vkey || o.nkey === r.nkey || !other.date || Math.abs(o.total - r.total) >= 0.005) continue;
+        const gap = dayNum(inv.date) - dayNum(other.date);
+        if (Math.abs(gap) > 30) continue;
+        if (!(gap > 0 || (gap === 0 && r.idx > o.idx))) continue;
+        if (!best || other.date < best.date) best = other;
+      }
+      r.possOf = best;
+    }
+
+    // PO quantities, counted across invoices on the same PO in invoice-date order.
+    const poUse = new Map();
+    const onPo = live.filter(inv => poKeys.has(normCode(inv.po)))
+      .sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || res.get(a.id).idx - res.get(b.id).idx);
+    const billedSoFar = new Map();
+    for (const inv of onPo) {
+      const pk = normCode(inv.po);
+      for (const l of inv.lines) {
+        if (l.type !== 'item') continue;
+        const ik = normCode(l.item);
+        if (!ik) continue;
+        const key = pk + '|' + ik;
+        const a = poAgg.get(key);
+        if (!a) { poUse.set(l.id, { missing: true }); continue; }
+        const before = billedSoFar.get(key) || 0;
+        const q = l.qty || 0;
+        billedSoFar.set(key, before + q);
+        poUse.set(l.id, { before, q, allowed: a.qty, price: a.price });
+      }
+    }
+
+    const addExc = (r, x) => { r.exc.push(Object.assign({ invId: r.inv.id, lineId: null, agreed: '', billed: '', counts: true }, x)); };
+
+    for (const inv of invs) {
+      const r = res.get(inv.id);
+      if (r.dupOf) {
+        const d = r.dupOf;
+        addExc(r, {
+          check: 'dup', label: 'Duplicate invoice', line: 'Whole invoice',
+          agreed: `Already received ${d.number}${d.date ? ', ' + fmtDate(d.date) : ''}`, billed: money(r.total),
+          detail: `Same vendor and invoice number as an invoice entered earlier. This copy's total is counted.`,
+          amount: r.total,
+          email: `This invoice has the same number as invoice ${d.number}${d.date ? ' dated ' + fmtDate(d.date) : ''}, which we've already received, for ${money(res.get(d.id).total)}. It looks like a second copy, so we'll pay it only once.`,
+        });
+        r.invNotes.push({ lv: 'hot', head: 'Duplicate invoice', text: `Same vendor and number as the copy entered earlier${d.date ? ' (' + fmtDate(d.date) + ')' : ''}. Lines on this copy aren't checked one by one.` });
+        for (const l of inv.lines) r.notes.set(l.id, [{ lv: 'ok', text: 'Duplicate copy: not checked line by line' }]);
+        continue;
+      }
+      const vrows = priceByVendor.get(r.vkey) || [];
+      const vcharges = chargesByVendor.get(r.vkey) || [];
+      const subtotal = round2(sum(inv.lines.filter(l => l.type === 'item'), lineAmount));
+      const groups = new Map();
+      for (const l of inv.lines) {
+        const notes = [];
+        r.notes.set(l.id, notes);
+        const amt = lineAmount(l);
+        const blank = !l.item && !l.desc && l.qty == null && l.price == null && l.total == null;
+        if (blank) { notes.push({ lv: 'ok', text: 'Empty line' }); continue; }
+
+        // Line maths
+        if (l.qty != null && l.price != null && l.total != null) {
+          const calc = round2(l.qty * l.price);
+          const diff = round2(l.total - calc);
+          if (Math.abs(diff) > 0.01) {
+            addExc(r, {
+              check: 'math', label: 'Math error', lineId: l.id, line: lineLabel(l),
+              agreed: `${fmtQty(l.qty)} \u00d7 ${unitMoney(l.price)} = ${money(calc)}`, billed: money(l.total),
+              detail: diff > 0 ? 'Line total is more than quantity \u00d7 unit price.' : 'Line total is less than quantity \u00d7 unit price. Not counted.',
+              amount: Math.abs(diff), counts: diff > 0,
+              email: `${lineLabel(l)}: ${fmtQty(l.qty)} \u00d7 ${unitMoney(l.price)} is ${money(calc)}, but the line total is ${money(l.total)}. That's ${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than it should be.`,
+            });
+            notes.push({ lv: 'hot', head: `${money(Math.abs(diff))} math error`, text: `${fmtQty(l.qty)} \u00d7 ${unitMoney(l.price)} = ${money(calc)}` });
+          }
+        }
+
+        if (l.type === 'item') {
+          const unit = l.price != null ? l.price : (l.total != null && l.qty ? l.total / l.qty : null);
+          const q = l.qty != null ? l.qty : 1;
+          const ag = findAgreed(vrows, l, inv.date);
+          const pu = poUse.get(l.id);
+          let agreed = null, src = '', tolUse = tolG;
+          if (ag.status === 'ok') {
+            agreed = ag.row.price;
+            src = ag.row.from ? `price list from ${fmtDate(ag.row.from)}` : 'price list';
+            if (ag.row.tol != null) tolUse = ag.row.tol;
+            const u = priceUse.get(ag.row.id) || { n: 0, last: null, lastDate: '' };
+            u.n++;
+            if (unit != null && (inv.date || '') >= u.lastDate) { u.last = unit; u.lastDate = inv.date || ''; }
+            priceUse.set(ag.row.id, u);
+          } else if (pu && !pu.missing && pu.price != null) {
+            agreed = pu.price; src = `PO ${inv.po}`;
+          }
+          if (agreed != null && unit != null) {
+            const pct = agreed > 0 ? (unit - agreed) / agreed * 100 : (unit > 0 ? 100 : 0);
+            if (unit - agreed > 0.0049 && unit > agreed * (1 + tolUse / 100) + 1e-9) {
+              const amount = round2((unit - agreed) * q);
+              addExc(r, {
+                check: 'price', label: 'Price above agreed', lineId: l.id, line: lineLabel(l),
+                agreed: `${unitMoney(agreed)} (${src})`, billed: `${unitMoney(unit)} (${pctText(pct)})`,
+                detail: `${fmtQty(q)} \u00d7 ${unitMoney(round2(unit - agreed) || (unit - agreed))} over. Tolerance ${fmtQty(tolUse)}%.`,
+                amount,
+                email: `${lineLabel(l)}: billed ${unitMoney(unit)} each, agreed ${unitMoney(agreed)}. On ${fmtQty(q)} that's ${money(amount)} over.`,
+              });
+              notes.push({ lv: 'hot', head: `${money(amount)} over`, text: `Agreed ${unitMoney(agreed)}, billed ${unitMoney(unit)} (${pctText(pct)})` });
+            } else if (agreed - unit > 0.0049) {
+              const amount = round2((agreed - unit) * q);
+              r.below.push({ invId: inv.id, lineId: l.id, line: lineLabel(l), agreed, unit, q, amount, src });
+              notes.push({ lv: 'ok', head: `${money(amount)} under`, text: `Billed below the agreed ${unitMoney(agreed)}: information only` });
+            } else if (unit - agreed > 0.0049) {
+              notes.push({ lv: 'ok', text: `${pctText(pct)} on ${unitMoney(agreed)}: within your ${fmtQty(tolUse)}% tolerance` });
+            } else {
+              notes.push({ lv: 'ok', text: `Matches agreed ${unitMoney(agreed)}` });
+            }
+          } else if (agreed != null) {
+            notes.push({ lv: 'ok', text: `Agreed ${unitMoney(agreed)}: no unit price to check` });
+          } else if (ag.status === 'expired') {
+            const ends = ag.rows.map(x => x.to).filter(Boolean).sort().pop();
+            addExc(r, {
+              check: 'nolist', label: 'No agreed price on this date', lineId: l.id, line: lineLabel(l),
+              agreed: ends ? `Agreed prices end ${fmtDate(ends)}` : 'Not valid on this date', billed: unit != null ? unitMoney(unit) : money(amt),
+              detail: 'The price list has this item, but no price valid on the invoice date. Shown, not counted.',
+              amount: amt, counts: false,
+              email: `${lineLabel(l)}: ${money(amt)}. We don't have an agreed price for this item on ${fmtDate(inv.date)}. Could you confirm the price and the agreement it comes from?`,
+            });
+            notes.push({ lv: 'warn', head: 'No agreed price on this date', text: ends ? `Agreed prices end ${fmtDate(ends)}` : 'Check the valid dates on Prices' });
+          } else {
+            addExc(r, {
+              check: 'nolist', label: 'Not on the price list', lineId: l.id, line: lineLabel(l),
+              agreed: 'No agreed price', billed: unit != null ? unitMoney(unit) : money(amt),
+              detail: 'Nothing on your price list or PO to compare with. Shown, not counted.',
+              amount: amt, counts: false,
+              email: `${lineLabel(l)}: ${money(amt)}. This item isn't on our agreed price list. Could you send the quote or agreement this price comes from?`,
+            });
+            notes.push({ lv: 'warn', head: 'Not on the price list', text: 'Shown on Exceptions, not counted' });
+          }
+
+          // PO quantity
+          if (pu && pu.missing) {
+            addExc(r, {
+              check: 'notpo', label: 'Not on the PO', lineId: l.id, line: lineLabel(l),
+              agreed: `Not on PO ${inv.po}`, billed: `${fmtQty(l.qty)} billed`,
+              detail: 'The PO has lines, but none for this item. Shown, not counted.',
+              amount: amt, counts: false,
+              email: `${lineLabel(l)}: ${money(amt)}. This item isn't on purchase order ${inv.po}. Could you tell us which order it belongs to?`,
+            });
+            notes.push({ lv: 'warn', head: 'Not on the PO', text: `PO ${inv.po} has no line for this item` });
+          } else if (pu) {
+            const after = pu.before + pu.q;
+            const overHere = Math.min(pu.q, Math.max(0, after - pu.allowed));
+            if (overHere > 1e-9) {
+              const p = agreed != null ? agreed : (unit != null ? unit : 0);
+              const amount = round2(overHere * p);
+              const so = pu.before > 0 ? `${fmtQty(after)} billed on this PO so far, ${fmtQty(pu.q)} here` : `${fmtQty(pu.q)} billed`;
+              addExc(r, {
+                check: 'po', label: 'Quantity above the PO', lineId: l.id, line: lineLabel(l),
+                agreed: `PO ${inv.po} allows ${fmtQty(pu.allowed)}`, billed: so,
+                detail: `${fmtQty(overHere)} over \u00d7 ${unitMoney(p)}${agreed != null ? ' agreed' : ' billed'} price.`,
+                amount,
+                email: `${lineLabel(l)}: purchase order ${inv.po} is for ${fmtQty(pu.allowed)}, and ${pu.before > 0 ? fmtQty(after) + ' have now been billed' : fmtQty(pu.q) + ' were billed'}. ${fmtQty(overHere)} \u00d7 ${unitMoney(p)} = ${money(amount)} over the order.`,
+              });
+              notes.push({ lv: 'hot', head: `${fmtQty(overHere)} over the PO`, text: `PO ${inv.po} allows ${fmtQty(pu.allowed)}` });
+            } else {
+              notes.push({ lv: 'ok', text: `Within PO ${inv.po}: ${fmtQty(after)} of ${fmtQty(pu.allowed)}` });
+            }
+          }
+        } else if (l.type === 'tax') {
+          notes.push({ lv: 'ok', text: 'Tax: not price-checked' });
+        } else if (amt <= 0) {
+          notes.push({ lv: 'ok', text: 'Credit or zero: not checked' });
+        } else {
+          let best = null, bestScore = 0;
+          for (const c of vcharges) { const s = chargeScore(c, l); if (s > bestScore) { best = c; bestScore = s; } }
+          const gk = best ? best.id : 'none:' + l.id;
+          const g = groups.get(gk) || { charge: best, lines: [], amount: 0 };
+          g.lines.push(l); g.amount = round2(g.amount + amt);
+          groups.set(gk, g);
+        }
+      }
+
+      // Charges, per allowed charge on this invoice
+      for (const g of groups.values()) {
+        const c = g.charge, first = g.lines[0], total = g.amount;
+        const name = first.desc || first.item || TYPE[first.type].label;
+        const several = g.lines.length > 1 ? ` (${g.lines.length} lines)` : '';
+        const noteAll = n => g.lines.forEach(l => r.notes.get(l.id).push(n));
+        if (c) {
+          const u = chargeUse.get(c.id) || { n: 0, flagged: 0 };
+          u.n += g.lines.length;
+          chargeUse.set(c.id, u);
+        }
+        if (!c) {
+          addExc(r, {
+            check: 'charge', label: 'Charge not in your agreement', lineId: first.id, line: name + several,
+            agreed: 'No allowed charge matches', billed: money(total),
+            detail: `No allowed charge for this vendor matches this line. Add one on Prices if it's agreed.`,
+            amount: total,
+            email: `${name}: ${money(total)}. This charge isn't part of our agreement.`,
+          });
+          noteAll({ lv: 'hot', head: `${money(total)} not agreed`, text: 'No allowed charge matches this line' });
+        } else if (c.rule === 'any') {
+          noteAll({ lv: 'ok', text: `Allowed: ${c.name}` });
+        } else if (c.rule === 'none') {
+          chargeUse.get(c.id).flagged++;
+          addExc(r, {
+            check: 'charge', label: 'Charge not allowed', lineId: first.id, line: name + several,
+            agreed: `${c.name}: not allowed`, billed: money(total),
+            detail: 'Your agreement with this vendor doesn\'t allow this charge.',
+            amount: total,
+            email: `${name}: ${money(total)}. Our agreement doesn't include a ${c.name.toLowerCase()}.`,
+          });
+          noteAll({ lv: 'hot', head: `${money(total)} not allowed`, text: `${c.name} isn't allowed` });
+        } else {
+          const limit = c.rule === 'pct' ? round2(subtotal * (c.limit || 0) / 100) : (c.limit || 0);
+          const excess = round2(total - limit);
+          const limText = c.rule === 'pct' ? `${fmtQty(c.limit || 0)}% of ${money(subtotal)} = ${money(limit)}` : `up to ${money(limit)}`;
+          if (excess > 0.0049) {
+            chargeUse.get(c.id).flagged++;
+            addExc(r, {
+              check: 'charge', label: 'Charge over its limit', lineId: first.id, line: name + several,
+              agreed: c.rule === 'pct' ? `Up to ${limText}` : `Up to ${money(limit)}`, billed: money(total),
+              detail: `${money(total)} \u2212 ${money(limit)} allowed.`,
+              amount: excess,
+              email: c.rule === 'pct'
+                ? `${name}: ${money(total)}. Our agreement allows up to ${fmtQty(c.limit || 0)}% of the goods subtotal of ${money(subtotal)}, which is ${money(limit)}. That's ${money(excess)} over.`
+                : `${name}: ${money(total)}. Our agreement allows up to ${money(limit)}. That's ${money(excess)} over.`,
+            });
+            noteAll({ lv: 'hot', head: `${money(excess)} over the limit`, text: `${c.name} allowed ${limText}` });
+          } else {
+            noteAll({ lv: 'ok', text: `${c.name} allowed ${limText}` });
+          }
+        }
+      }
+
+      // Invoice total against its lines
+      if (inv.total != null && inv.lines.length) {
+        const diff = round2(inv.total - r.sum);
+        if (Math.abs(diff) > 0.01) {
+          addExc(r, {
+            check: 'math', label: 'Math error', line: 'Invoice total',
+            agreed: `Lines add up to ${money(r.sum)}`, billed: money(inv.total),
+            detail: diff > 0 ? 'Invoice total is more than its lines.' : 'Invoice total is less than its lines. Not counted.',
+            amount: Math.abs(diff), counts: diff > 0,
+            email: `The lines add up to ${money(r.sum)}, but the invoice total is ${money(inv.total)}. That's ${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than the lines.`,
+          });
+          r.invNotes.push({ lv: 'hot', head: `${money(Math.abs(diff))} math error`, text: `Lines add up to ${money(r.sum)}, invoice total is ${money(inv.total)}.` });
+        }
+      }
+      if (r.possOf) {
+        const o = r.possOf;
+        addExc(r, {
+          check: 'possdup', label: 'Possible duplicate', line: 'Whole invoice',
+          agreed: `Same total as ${o.number || 'an invoice'}${o.date ? ', ' + fmtDate(o.date) : ''}`, billed: money(r.total),
+          detail: 'Same vendor and total within 30 days, under a different number. Shown, not counted.',
+          amount: r.total, counts: false,
+          email: `This invoice is for the same total (${money(r.total)}) as invoice ${o.number}${o.date ? ' dated ' + fmtDate(o.date) : ''}. Could you confirm it isn't a second bill for the same order?`,
+        });
+        r.invNotes.push({ lv: 'warn', head: 'Possible duplicate', text: `Same total as ${o.number || 'another invoice'}${o.date ? ' (' + fmtDate(o.date) + ')' : ''} under a different number.` });
+      }
+    }
+
+    // Totals
+    const fig = { checked: invs.length, withExc: 0, found: 0, atStake: 0, needs: 0, byStatus: { open: 0, disputed: 0, approved: 0, resolved: 0 }, openInvoices: 0 };
+    for (const r of res.values()) {
+      r.counted = round2(sum(r.exc.filter(x => x.counts), x => x.amount));
+      r.needs = round2(sum(r.exc.filter(x => !x.counts), x => x.amount));
+      if (!r.exc.length) continue;
+      fig.withExc++;
+      fig.found = round2(fig.found + r.counted);
+      fig.byStatus[r.status] = round2(fig.byStatus[r.status] + r.counted);
+      if (LIVE_STATUS.has(r.status)) {
+        fig.atStake = round2(fig.atStake + r.counted);
+        fig.needs = round2(fig.needs + r.needs);
+        fig.openInvoices++;
+      }
+    }
+
+    // Vendors
+    const names = new Map();
+    for (const p of st.prices) { const k = normVendor(p.vendor); if (k && !names.has(k)) names.set(k, p.vendor.trim()); }
+    for (const inv of invs) { const k = normVendor(inv.vendor); if (k && !names.has(k)) names.set(k, inv.vendor.trim()); }
+    const vmap = new Map();
+    for (const r of res.values()) {
+      const k = r.vkey || '';
+      const v = vmap.get(k) || { key: k, name: names.get(k) || 'No vendor given', invoices: 0, billed: 0, exc: 0, found: 0, atStake: 0, needs: 0 };
+      v.invoices++;
+      v.billed = round2(v.billed + r.total);
+      v.exc += r.exc.length;
+      v.found = round2(v.found + r.counted);
+      if (LIVE_STATUS.has(r.status)) { v.atStake = round2(v.atStake + r.counted); v.needs = round2(v.needs + r.needs); }
+      vmap.set(k, v);
+    }
+    const vendors = Array.from(vmap.values()).sort((a, b) => b.atStake - a.atStake || b.found - a.found || b.needs - a.needs || a.name.localeCompare(b.name));
+
+    // Price creep: billed unit price over time per vendor and item
+    const series = new Map();
+    for (const inv of live) {
+      const r = res.get(inv.id);
+      const vrows = priceByVendor.get(r.vkey) || [];
+      for (const l of inv.lines) {
+        if (l.type !== 'item') continue;
+        const unit = l.price != null ? l.price : (l.total != null && l.qty ? l.total / l.qty : null);
+        if (unit == null) continue;
+        const ik = normCode(l.item) || ('d:' + normText(l.desc));
+        if (ik === 'd:') continue;
+        const k = r.vkey + '|' + ik;
+        const s = series.get(k) || { key: k, vendor: names.get(r.vkey) || inv.vendor || 'No vendor given', item: l.item, desc: l.desc, points: [] };
+        if (!s.desc && l.desc) s.desc = l.desc;
+        const ag = findAgreed(vrows, l, inv.date);
+        s.points.push({ date: inv.date, idx: r.idx, price: unit, agreed: ag.status === 'ok' ? ag.row.price : null, number: inv.number });
+        series.set(k, s);
+      }
+    }
+    const creep = [];
+    for (const s of series.values()) {
+      if (s.points.length < 2) continue;
+      s.points.sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.idx - b.idx);
+      let run = 0, maxRun = 0;
+      for (let i = 1; i < s.points.length; i++) {
+        if (s.points[i].price - s.points[i - 1].price > 0.0049) { run++; maxRun = Math.max(maxRun, run); } else run = 0;
+      }
+      s.run = maxRun;
+      s.flagged = maxRun >= 2;
+      const ps = s.points.map(p => p.price);
+      s.steady = Math.max(...ps) - Math.min(...ps) < 0.005 && s.points.every(p => p.agreed == null || Math.abs(p.agreed - p.price) < 0.005);
+      creep.push(s);
+    }
+    creep.sort((a, b) => (b.flagged - a.flagged) || b.run - a.run || a.vendor.localeCompare(b.vendor) || (a.desc || '').localeCompare(b.desc || ''));
+
+    const below = [];
+    for (const r of res.values()) below.push(...r.below);
+
+    return { res, fig, vendors, creep, below, priceUse, chargeUse };
+  }
+  function results() { if (!R) R = runChecks(state); return R; }
+
+  // ---------------------------------------------------------------
+  // Rendering
+  // ---------------------------------------------------------------
+  const ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  function hasSample() {
+    return state.prices.some(x => x.sample) || state.charges.some(x => x.sample) || state.invoices.some(x => x.sample) || state.poLines.some(x => x.sample);
+  }
+  function renderChrome() {
+    const r = results();
+    $('#count-exceptions').textContent = r.fig.openInvoices ? String(r.fig.openInvoices) : '';
+    $('#sample-note').hidden = !hasSample();
+    for (const v of VIEWS) {
+      const t = $('#tab-' + v);
+      if (v === view) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    }
+    const vendors = new Set();
+    for (const x of [...state.prices, ...state.charges, ...state.invoices]) if (x.vendor && x.vendor.trim()) vendors.add(x.vendor.trim());
+    $('#vendor-list').innerHTML = Array.from(vendors).sort().map(v => `<option value="${esc(v)}"></option>`).join('');
+    const items = new Map();
+    for (const p of state.prices) if (p.item && !items.has(p.item)) items.set(p.item, p.desc);
+    $('#item-list').innerHTML = Array.from(items).map(([k, d]) => `<option value="${esc(k)}">${esc(d)}</option>`).join('');
+  }
+  function render() {
+    renderChrome();
+    const el = $('#view-' + view);
+    try {
+      if (view === 'prices') el.innerHTML = viewPrices();
+      else if (view === 'invoices') el.innerHTML = viewInvoices();
+      else if (view === 'exceptions') el.innerHTML = viewExceptions();
+      else if (view === 'vendors') { el.innerHTML = viewVendors(); requestAnimationFrame(drawCreep); }
+    } catch (e) {
+      el.innerHTML = '<p class="legal">Something went wrong showing this view. Your data is safe: use Copy data to keep a copy.</p>';
+      setTimeout(() => { throw e; });
+    }
+    afterRender();
+  }
+  function afterRender() {
+    if (ui.scrollTo) {
+      const t = document.getElementById(ui.scrollTo);
+      ui.scrollTo = null;
+      if (t) { t.scrollIntoView({ block: 'start' }); }
+    }
+    if (ui.flash) {
+      const t = document.getElementById(ui.flash);
+      ui.flash = null;
+      if (t) { t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 2200); }
+    }
+  }
+  function route() {
+    const h = (location.hash || '').replace(/^#/, '');
+    const next = VIEWS.includes(h) ? h : DEFAULT_VIEW;
+    for (const v of VIEWS) $('#view-' + v).hidden = v !== next;
+    view = next;
+    render();
+  }
+
+  function inputCell(k, rec, f, opts = {}) {
+    const id = `f-${k}-${rec.id}-${f}`;
+    const v = NUM_FIELDS.has(f) ? plainNum(rec[f], f) : (rec[f] ?? '');
+    const type = DATE_FIELDS.has(f) ? 'date' : 'text';
+    const mode = NUM_FIELDS.has(f) ? ' inputmode="decimal"' : '';
+    const cls = 'cell' + (NUM_FIELDS.has(f) ? ' num' : '');
+    const extra = (opts.inv ? ` data-inv="${esc(opts.inv)}"` : '') + (opts.list ? ` list="${opts.list}"` : '') + (opts.placeholder ? ` placeholder="${esc(opts.placeholder)}"` : '');
+    return `<input type="${type}" class="${cls}" id="${id}" data-k="${k}" data-id="${esc(rec.id)}" data-f="${f}"${mode}${extra} value="${esc(v)}" aria-label="${esc(opts.label || f)}" autocomplete="off">`;
+  }
+  function selectCell(k, rec, f, options, opts = {}) {
+    const id = `f-${k}-${rec.id}-${f}`;
+    const extra = opts.inv ? ` data-inv="${esc(opts.inv)}"` : '';
+    return `<select class="cell" id="${id}" data-k="${k}" data-id="${esc(rec.id)}" data-f="${f}"${extra} aria-label="${esc(opts.label || f)}">${options.map(o => `<option value="${o.id}"${rec[f] === o.id ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`;
+  }
+  function delBtn(act, rec, label, inv) {
+    return `<button type="button" class="icon-btn" id="del-${esc(rec.id)}" data-act="${act}" data-id="${esc(rec.id)}"${inv ? ` data-inv="${esc(inv)}"` : ''} aria-label="${esc(label)}">${ICON_X}<span class="del-text">Delete</span></button>`;
+  }
+
+  // ----- Prices view -----
+  function viewPrices() {
+    const vendorsN = new Set(state.prices.map(p => normVendor(p.vendor)).filter(Boolean)).size;
+    return `
+      <div class="view-head">
+        <div>
+          <h2 id="h-prices">Prices</h2>
+          <p class="lede">The prices and charges you agreed with each vendor. Every invoice line is checked against the price valid on its invoice date.</p>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="btn primary" id="add-price">Add price</button>
+          <button type="button" class="btn" id="import-prices" data-act="import-open" data-target="prices">Import price list</button>
+        </div>
+      </div>
+      ${ui.import && ui.import.target === 'prices' ? importPanel() : ''}
+      <section class="panel" aria-labelledby="h-tol">
+        <h3 id="h-tol">Tolerance</h3>
+        <div class="section-body inline-field">
+          <label for="tolerance" class="field-label" style="margin:0">Flag prices more than</label>
+          <input type="text" inputmode="decimal" class="text-in" id="tolerance" value="${esc(plainNum(state.tolerance, 'tol'))}">
+          <span>% above the agreed price</span>
+          <label for="currency" class="field-label" style="margin:0 0 0 16px">Currency symbol</label>
+          <input type="text" class="text-in" id="currency" maxlength="4" value="${esc(state.currency)}" style="width:72px">
+        </div>
+        <p class="how" style="margin-top:8px">A billed price up to this far above the agreed price isn't flagged. Use 0 to flag every increase. A tolerance on a row below overrides this one.</p>
+      </section>
+      <section class="panel" aria-labelledby="h-plist">
+        <h3 id="h-plist">Agreed prices</h3>
+        <p class="how" id="price-summary">${priceSummary(vendorsN)}</p>
+        <div class="section-body">
+          ${state.prices.length ? `<table class="grid" id="price-table">
+            <thead><tr>
+              <th scope="col" class="w-vendor">Vendor</th><th scope="col" class="w-item">Item or SKU</th><th scope="col">Description</th>
+              <th scope="col" class="w-unit">Unit</th><th scope="col" class="w-price num">Agreed price</th>
+              <th scope="col" class="w-date">Valid from</th><th scope="col" class="w-date">Valid to</th>
+              <th scope="col" class="w-tol num">Tolerance %</th><th scope="col" class="w-del"><span class="vh">Delete</span></th>
+            </tr></thead>
+            <tbody>${state.prices.map(priceRow).join('')}</tbody>
+          </table>` : '<p class="empty">No agreed prices yet. Add a row, or import your price list as CSV.</p>'}
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="h-charges">
+        <h3 id="h-charges">Allowed charges</h3>
+        <p class="how">Surcharge, freight and other charge lines are matched to these by vendor and name. A charge line that matches nothing here is flagged as not in your agreement.</p>
+        <div class="section-body">
+          ${state.charges.length ? `<table class="grid" id="charge-table">
+            <thead><tr>
+              <th scope="col" class="w-vendor">Vendor</th><th scope="col" class="w-name">Charge</th><th scope="col" class="w-rule">Rule</th>
+              <th scope="col" class="w-limit num">Limit</th><th scope="col">On invoices</th><th scope="col" class="w-del"><span class="vh">Delete</span></th>
+            </tr></thead>
+            <tbody>${state.charges.map(chargeRow).join('')}</tbody>
+          </table>` : '<p class="empty">No allowed charges yet. Without any, every surcharge, freight or other charge line is flagged.</p>'}
+          <div class="toolbar" style="margin-top:10px"><button type="button" class="btn" id="add-charge">Add charge</button></div>
+        </div>
+      </section>`;
+  }
+  function priceSummary(vendorsN) {
+    const n = state.prices.length;
+    return n ? `${n} ${plural(n, 'price')} for ${vendorsN} ${plural(vendorsN, 'vendor')}. Leave a date empty for no limit. Leave a row's tolerance empty to use ${fmtQty(state.tolerance)}%.` : '';
+  }
+  function priceUseText(p) {
+    const u = results().priceUse.get(p.id);
+    if (!u) return 'Not billed yet';
+    return `Billed on ${u.n} ${plural(u.n, 'line')}${u.last != null ? ', last at ' + unitMoney(u.last) : ''}`;
+  }
+  function priceRow(p) {
+    return `<tr id="row-${esc(p.id)}">
+      <td data-label="Vendor" class="span2">${inputCell('price', p, 'vendor', { list: 'vendor-list', label: 'Vendor' })}</td>
+      <td data-label="Item or SKU">${inputCell('price', p, 'item', { label: 'Item or SKU' })}</td>
+      <td data-label="Description" class="span2">${inputCell('price', p, 'desc', { label: 'Description' })}<span class="hint" id="use-${esc(p.id)}">${esc(priceUseText(p))}</span></td>
+      <td data-label="Unit">${inputCell('price', p, 'unit', { label: 'Unit' })}</td>
+      <td data-label="Agreed price">${inputCell('price', p, 'price', { label: 'Agreed unit price' })}</td>
+      <td data-label="Valid from">${inputCell('price', p, 'from', { label: 'Valid from' })}</td>
+      <td data-label="Valid to">${inputCell('price', p, 'to', { label: 'Valid to' })}</td>
+      <td data-label="Tolerance %">${inputCell('price', p, 'tol', { label: 'Tolerance % for this row', placeholder: fmtQty(state.tolerance) })}</td>
+      <td class="c-del">${delBtn('del-price', p, 'Delete price')}</td>
+    </tr>`;
+  }
+  function chargeUseText(c) {
+    const u = results().chargeUse.get(c.id);
+    if (!u) return 'Not on any invoice';
+    return `${u.n} ${plural(u.n, 'line')}${u.flagged ? `, ${u.flagged} flagged` : ''}`;
+  }
+  function chargeRow(c) {
+    const showLimit = c.rule === 'pct' || c.rule === 'fixed';
+    return `<tr id="row-${esc(c.id)}">
+      <td data-label="Vendor" class="span2">${inputCell('charge', c, 'vendor', { list: 'vendor-list', label: 'Vendor' })}</td>
+      <td data-label="Charge" class="span2">${inputCell('charge', c, 'name', { label: 'Charge name' })}</td>
+      <td data-label="Rule" class="span2">${selectCell('charge', c, 'rule', RULES, { label: 'Rule' })}</td>
+      <td data-label="Limit"><div class="limit-wrap" id="limitwrap-${esc(c.id)}"${showLimit ? '' : ' hidden'}>${inputCell('charge', c, 'limit', { label: 'Limit' })}<span class="limit-sfx" id="limitsfx-${esc(c.id)}">${c.rule === 'pct' ? '%' : esc(state.currency)}</span></div><span class="hint" id="nolimit-${esc(c.id)}"${showLimit ? ' hidden' : ''}>No limit needed</span></td>
+      <td data-label="On invoices"><span class="hint" id="cuse-${esc(c.id)}" style="padding-top:12px">${esc(chargeUseText(c))}</span></td>
+      <td class="c-del">${delBtn('del-charge', c, 'Delete charge')}</td>
+    </tr>`;
+  }
+  function refreshPrices() {
+    const vendorsN = new Set(state.prices.map(p => normVendor(p.vendor)).filter(Boolean)).size;
+    const s = $('#price-summary'); if (s) s.textContent = priceSummary(vendorsN);
+    for (const p of state.prices) {
+      const u = document.getElementById('use-' + p.id); if (u) u.textContent = priceUseText(p);
+      const t = document.getElementById(`f-price-${p.id}-tol`); if (t) t.placeholder = fmtQty(state.tolerance);
+    }
+    for (const c of state.charges) {
+      const u = document.getElementById('cuse-' + c.id); if (u) u.textContent = chargeUseText(c);
+      const show = c.rule === 'pct' || c.rule === 'fixed';
+      const w = document.getElementById('limitwrap-' + c.id); if (w) w.hidden = !show;
+      const n = document.getElementById('nolimit-' + c.id); if (n) n.hidden = show;
+      const sx = document.getElementById('limitsfx-' + c.id); if (sx) sx.textContent = c.rule === 'pct' ? '%' : state.currency;
+    }
+  }
+
+  // ----- Invoices view -----
+  function viewInvoices() {
+    const r = results();
+    const nLines = sum(state.invoices, i => i.lines.length);
+    return `
+      <div class="view-head">
+        <div>
+          <h2 id="h-invoices">Invoices</h2>
+          <p class="lede">Every line is checked as you type, against your agreed prices, allowed charges and PO lines. Price Check reads only what you enter here.</p>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="btn primary" id="add-invoice">Add invoice</button>
+          <button type="button" class="btn" id="import-lines" data-act="import-open" data-target="lines">Import invoice lines</button>
+          <button type="button" class="btn" id="ai-read-btn"${aiOn ? '' : ' hidden'}>Ask Claude to read an invoice</button>
+        </div>
+      </div>
+      ${ui.import && ui.import.target === 'lines' ? importPanel() : ''}
+      ${state.invoices.length ? `<div class="inv-tools">
+        <p class="summary" id="inv-summary">${invSummary(r, nLines)}</p>
+        <div class="sort-field"><label for="inv-sort">Show</label><select class="text-in" id="inv-sort">
+          <option value="newest"${ui.invSort === 'newest' ? ' selected' : ''}>Newest entered first</option>
+          <option value="exceptions"${ui.invSort === 'exceptions' ? ' selected' : ''}>Most at stake first</option>
+          <option value="oldest"${ui.invSort === 'oldest' ? ' selected' : ''}>Oldest entered first</option>
+        </select></div>
+      </div>
+      <div id="inv-list" class="view">${sortedInvoices(r).map(invoiceBlock).join('')}</div>` : `
+      <section class="panel">
+        <h3>No invoices yet</h3>
+        <p class="lede">Add one by hand, import invoice lines as CSV${aiOn ? ', or ask Claude to read one from the text of a PDF' : ''}. Add your agreed prices on Prices first so there's something to check against.</p>
+        <div class="toolbar" style="margin-top:12px"><button type="button" class="btn" id="load-sample">Load the sample data</button></div>
+      </section>`}
+      ${poPanel()}`;
+  }
+  function invSummary(r, nLines) {
+    const n = state.invoices.length;
+    const billed = round2(sum(Array.from(r.res.values()), x => x.total));
+    const head = `${n} ${plural(n, 'invoice')}, ${nLines} ${plural(nLines, 'line')}, ${esc(money(billed))} billed.`;
+    if (!r.fig.withExc) return head + ' No exceptions.';
+    return `${head} <b>${r.fig.withExc} ${plural(r.fig.withExc, 'has', 'have')} exceptions</b>, with ${esc(money(r.fig.atStake))} overcharge at stake. <a href="#exceptions">See exceptions</a>`;
+  }
+  function chipHtml(res) {
+    if (!res.exc.length) return `<span class="chip">No exceptions</span>`;
+    const st = res.status;
+    const settled = !LIVE_STATUS.has(st);
+    const n = res.exc.length;
+    const amt = res.counted > 0 ? `${money(res.counted)} at stake` : `${money(res.needs)} to check`;
+    const label = res.dupOf ? `Duplicate \u00b7 ${money(res.counted)}` : `${n} ${plural(n, 'exception')} \u00b7 ${amt}`;
+    return `<a href="#exceptions" class="chip ${settled ? 'settled' : 'hot'}" data-act="show-q" data-id="${esc(res.inv.id)}">${esc(label)}${st !== 'open' ? ' \u00b7 ' + esc(STATUS[st].label) : ''}</a>`;
+  }
+  function notesHtml(notes) {
+    if (!notes || !notes.length) return '';
+    return notes.map(n => n.head
+      ? `<span class="flag ${n.lv === 'hot' ? 'hot' : n.lv === 'warn' ? 'warn' : ''}">${esc(n.head)}</span><span class="sub">${esc(n.text)}</span>`
+      : `<span class="ok">${esc(n.text)}</span>`).join('');
+  }
+  function invNotesHtml(res) {
+    return res.invNotes.map(n => `<p><span class="flag ${n.lv === 'hot' ? 'hot' : ''}">${esc(n.head)}.</span> ${esc(n.text)}</p>`).join('');
+  }
+  function lineSumText(res) {
+    return `Lines add up to ${money(res.sum)}${res.inv.total == null ? '' : res.inv.total === res.sum ? ', same as the invoice total' : ''}.`;
+  }
+  function invoiceBlock(inv) {
+    const res = results().res.get(inv.id);
+    const f = (fld, label, extra = {}) => {
+      const id = `f-inv-${inv.id}-${fld}`;
+      const v = NUM_FIELDS.has(fld) ? plainNum(inv[fld], fld) : (inv[fld] ?? '');
+      const type = DATE_FIELDS.has(fld) ? 'date' : 'text';
+      return `<div class="f-${fld}"><label for="${id}">${label}</label><input type="${type}" class="text-in${NUM_FIELDS.has(fld) ? ' num' : ''}" id="${id}" data-k="inv" data-id="${esc(inv.id)}" data-f="${fld}" value="${esc(v)}"${NUM_FIELDS.has(fld) ? ' inputmode="decimal"' : ''}${extra.list ? ` list="${extra.list}"` : ''}${extra.placeholder != null ? ` placeholder="${esc(extra.placeholder)}"` : ''} autocomplete="off"></div>`;
+    };
+    return `<article class="panel inv" id="inv-${esc(inv.id)}" aria-label="Invoice ${esc(inv.number)}">
+      <div class="inv-head">
+        <div class="inv-fields">
+          ${f('vendor', 'Vendor', { list: 'vendor-list' })}
+          ${f('number', 'Invoice number')}
+          ${f('date', 'Invoice date')}
+          ${f('po', 'PO number', { placeholder: 'Optional' })}
+          ${f('total', 'Invoice total', { placeholder: plainNum(res.sum, 'total') })}
+        </div>
+        <div class="inv-side">
+          <span id="chip-${esc(inv.id)}">${chipHtml(res)}</span>
+          <button type="button" class="icon-btn" id="del-${esc(inv.id)}" data-act="del-inv" data-id="${esc(inv.id)}" aria-label="Delete invoice ${esc(inv.number)}">${ICON_X}<span>Delete invoice</span></button>
+        </div>
+      </div>
+      <div class="inv-notes" id="invnote-${esc(inv.id)}">${invNotesHtml(res)}</div>
+      <details class="inv-lines" id="lines-${esc(inv.id)}" data-inv="${esc(inv.id)}"${linesOpen(inv) ? ' open' : ''}>
+      <summary>Lines (${inv.lines.length}) <span class="how" id="linesum-${esc(inv.id)}">${esc(money(res.sum))}</span></summary>
+      ${inv.lines.length ? `<table class="grid lines">
+        <thead><tr>
+          <th scope="col" class="w-type">Type</th><th scope="col" class="w-item">Item or SKU</th><th scope="col">Description</th>
+          <th scope="col" class="w-qty num">Qty</th><th scope="col" class="w-money num">Unit price</th><th scope="col" class="w-money num">Line total</th>
+          <th scope="col" class="w-check">Check</th><th scope="col" class="w-del"><span class="vh">Delete</span></th>
+        </tr></thead>
+        <tbody>${inv.lines.map(l => lineRow(inv, l, res)).join('')}</tbody>
+      </table>` : '<p class="empty">No lines yet.</p>'}
+      <div class="inv-foot">
+        <button type="button" class="btn" id="add-line-${esc(inv.id)}" data-act="add-line" data-id="${esc(inv.id)}">Add line</button>
+        <span class="how" id="sum-${esc(inv.id)}">${esc(lineSumText(res))}</span>
+      </div>
+      </details>
+    </article>`;
+  }
+  function linesOpen(inv) {
+    let narrow = false;
+    try { narrow = window.matchMedia('(max-width: 639px)').matches; } catch { narrow = false; }
+    if (!narrow) return true;
+    if (ui.invOpen[inv.id] != null) return ui.invOpen[inv.id];
+    return inv.lines.length === 0 || ui.flash === 'inv-' + inv.id;
+  }
+  function sortedInvoices(r) {
+    const list = state.invoices.map((inv, i) => ({ inv, i }));
+    if (ui.invSort === 'oldest') return list.map(x => x.inv);
+    if (ui.invSort === 'exceptions') {
+      return list.sort((a, b) => {
+        const A = r.res.get(a.inv.id), B = r.res.get(b.inv.id);
+        return (B.counted - A.counted) || (B.needs - A.needs) || (b.i - a.i);
+      }).map(x => x.inv);
+    }
+    return list.reverse().map(x => x.inv);
+  }
+  function calcPlaceholder(l) { return l.qty != null && l.price != null ? plainNum(round2(l.qty * l.price), 'total') : ''; }
+  function lineRow(inv, l, res) {
+    const o = { inv: inv.id };
+    return `<tr id="line-${esc(l.id)}">
+      <td data-label="Type" class="l-type">${selectCell('line', l, 'type', LINE_TYPES, Object.assign({ label: 'Line type' }, o))}</td>
+      <td data-label="Item or SKU" class="l-item">${inputCell('line', l, 'item', Object.assign({ label: 'Item or SKU', list: 'item-list' }, o))}</td>
+      <td data-label="Description" class="wide l-desc">${inputCell('line', l, 'desc', Object.assign({ label: 'Description' }, o))}</td>
+      <td data-label="Qty" class="l-qty">${inputCell('line', l, 'qty', Object.assign({ label: 'Quantity' }, o))}</td>
+      <td data-label="Unit price" class="l-price">${inputCell('line', l, 'price', Object.assign({ label: 'Unit price' }, o))}</td>
+      <td data-label="Line total" class="l-total">${inputCell('line', l, 'total', Object.assign({ label: 'Line total', placeholder: calcPlaceholder(l) }, o))}</td>
+      <td class="chk wide" id="chk-${esc(l.id)}" aria-live="polite">${notesHtml(res.notes.get(l.id))}</td>
+      <td class="c-del">${delBtn('del-line', l, 'Delete line', inv.id)}</td>
+    </tr>`;
+  }
+  function refreshInvoices() {
+    const r = results();
+    const s = $('#inv-summary');
+    if (s) s.innerHTML = invSummary(r, sum(state.invoices, i => i.lines.length));
+    for (const inv of state.invoices) {
+      const res = r.res.get(inv.id);
+      const chip = document.getElementById('chip-' + inv.id); if (chip) chip.innerHTML = chipHtml(res);
+      const nt = document.getElementById('invnote-' + inv.id); if (nt) nt.innerHTML = invNotesHtml(res);
+      const sm = document.getElementById('sum-' + inv.id); if (sm) sm.textContent = lineSumText(res);
+      const ls = document.getElementById('linesum-' + inv.id); if (ls) ls.textContent = money(res.sum);
+      const tot = document.getElementById(`f-inv-${inv.id}-total`); if (tot) tot.placeholder = plainNum(res.sum, 'total');
+      for (const l of inv.lines) {
+        const c = document.getElementById('chk-' + l.id); if (c) c.innerHTML = notesHtml(res.notes.get(l.id));
+        const t = document.getElementById(`f-line-${l.id}-total`); if (t) t.placeholder = calcPlaceholder(l);
+      }
+    }
+  }
+  function poPanel() {
+    const pos = new Set(state.poLines.map(o => normCode(o.po)).filter(Boolean)).size;
+    const n = state.poLines.length;
+    return `<details class="panel" id="po-panel"${ui.poOpen || (ui.import && ui.import.target === 'po') ? ' open' : ''}>
+      <summary><h3>Purchase order lines</h3><span class="sub" id="po-summary">${n ? `${n} ${plural(n, 'line')} on ${pos} ${plural(pos, 'PO')}. ` : ''}Optional. Used to check billed quantities against what was ordered.</span></summary>
+      <div class="section-body">
+        <div class="toolbar">
+          <button type="button" class="btn" id="add-po">Add PO line</button>
+          <button type="button" class="btn" id="import-po" data-act="import-open" data-target="po">Import PO lines</button>
+        </div>
+        ${ui.import && ui.import.target === 'po' ? `<div style="margin-top:12px">${importPanel()}</div>` : ''}
+        ${n ? `<table class="grid" id="po-table" style="margin-top:10px">
+          <thead><tr><th scope="col">PO number</th><th scope="col">Item or SKU</th><th scope="col" class="num">Quantity</th><th scope="col" class="num">Unit price</th><th scope="col" class="w-del"><span class="vh">Delete</span></th></tr></thead>
+          <tbody>${state.poLines.map(o => `<tr id="row-${esc(o.id)}">
+            <td data-label="PO number">${inputCell('po', o, 'po', { label: 'PO number' })}</td>
+            <td data-label="Item or SKU">${inputCell('po', o, 'item', { label: 'Item or SKU', list: 'item-list' })}</td>
+            <td data-label="Quantity">${inputCell('po', o, 'qty', { label: 'Quantity' })}</td>
+            <td data-label="Unit price">${inputCell('po', o, 'price', { label: 'Unit price' })}</td>
+            <td class="c-del">${delBtn('del-po', o, 'Delete PO line')}</td>
+          </tr>`).join('')}</tbody>
+        </table>` : '<p class="empty" style="margin-top:10px">No PO lines. Without them, quantities aren\'t checked.</p>'}
+      </div>
+    </details>`;
+  }
+
+  // ----- Exceptions view -----
+  function figuresHtml(r) {
+    const f = r.fig;
+    const settled = [];
+    if (f.byStatus.resolved) settled.push(`${money(f.byStatus.resolved)} resolved`);
+    if (f.byStatus.approved) settled.push(`${money(f.byStatus.approved)} approved anyway`);
+    return `
+      <div class="fig"><span class="fig-label">Invoices checked</span><span class="fig-num" id="fig-checked">${f.checked}</span><span class="how">Every invoice on the Invoices tab.</span></div>
+      <div class="fig"><span class="fig-label">Invoices with exceptions</span><span class="fig-num" id="fig-with">${f.withExc}</span><span class="how">${f.openInvoices} still open or disputed.</span></div>
+      <div class="fig fig-main"><span class="fig-label">Overcharge at stake</span><span class="fig-num" id="fig-stake">${esc(money(f.atStake))}</span><span class="how" id="fig-stake-how">On open and disputed invoices. ${esc(money(f.found))} found in all${settled.length ? ': ' + esc(settled.join(', ')) : ''}.</span></div>
+      <div class="fig"><span class="fig-label">Needs a look</span><span class="fig-num" id="fig-needs">${esc(money(f.needs))}</span><span class="how">Items not on the price list and possible duplicates. Shown in full, not counted above.</span></div>`;
+  }
+  function filteredQueue(r) {
+    let list = Array.from(r.res.values()).filter(x => x.exc.length);
+    if (ui.filterStatus !== 'all') list = list.filter(x => x.status === ui.filterStatus);
+    if (ui.filterVendor !== 'all') list = list.filter(x => (x.vkey || '') === ui.filterVendor);
+    return list.sort((a, b) => b.counted - a.counted || b.needs - a.needs || a.idx - b.idx);
+  }
+  function viewExceptions() {
+    const r = results();
+    const queue = filteredQueue(r);
+    const total = Array.from(r.res.values()).filter(x => x.exc.length).length;
+    return `
+      <div class="view-head">
+        <div>
+          <h2 id="h-exceptions">Exceptions</h2>
+          <p class="lede">What doesn't match, invoice by invoice, with the money at stake. Set a status as you work through them.</p>
+        </div>
+        <div class="toolbar"><button type="button" class="btn" id="copy-csv">Copy exceptions as CSV</button></div>
+      </div>
+      <div class="figures" id="exc-figures">${figuresHtml(r)}</div>
+      <p class="legal" id="disclaimer">Price Check reads only what you enter. It doesn't connect to your ERP or accounting system and it doesn't block payments. Every flag is for a person to review.</p>
+      <details class="panel" id="how-panel"${ui.howOpen ? ' open' : ''}>
+        <summary><h3>How this is worked out</h3><span class="sub">Estimates from the figures you entered, not a finding of fact.</span></summary>
+        <ul class="how-list">
+          <li><b>Price above agreed:</b> (billed unit price \u2212 agreed unit price) \u00d7 quantity, when the billed price is more than the tolerance above the agreed price valid on the invoice date. With no price-list row, the PO line's unit price is the agreed price.</li>
+          <li><b>Not on the price list:</b> the line total. Shown but not counted, because there's nothing to compare it with.</li>
+          <li><b>Charges:</b> each surcharge, freight or other charge line is matched to the vendor's allowed charges by name. Not allowed: the whole charge. Up to a % of the subtotal: charge \u2212 that % of the invoice's item lines. Up to a fixed amount: charge \u2212 the amount. No matching rule: the whole charge.</li>
+          <li><b>Duplicate invoice:</b> same vendor and invoice number, ignoring case, spaces and dashes. The later copy's whole total is counted, and its lines aren't checked again. <b>Possible duplicate:</b> same vendor and total within 30 days under a different number. Shown, not counted.</li>
+          <li><b>Quantity above the PO:</b> quantity billed on that PO so far \u2212 the PO quantity, \u00d7 the agreed price (or the billed price if there is none). Earlier invoices on the same PO count first, by invoice date.</li>
+          <li><b>Math errors:</b> line total \u2212 quantity \u00d7 unit price, or invoice total \u2212 the sum of its lines, when they differ by more than 1 cent. Counted when you were billed more.</li>
+          <li><b>Overcharge at stake:</b> the counted amounts on invoices that are Open or Disputed. Approved anyway and Resolved invoices drop out of it.</li>
+        </ul>
+      </details>
+      ${total ? `<div class="filters">
+        <div><label for="filter-status">Status</label><select class="text-in" id="filter-status">
+          <option value="all"${ui.filterStatus === 'all' ? ' selected' : ''}>All statuses</option>
+          ${STATUSES.map(s => `<option value="${s.id}"${ui.filterStatus === s.id ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}
+        </select></div>
+        <div><label for="filter-vendor">Vendor</label><select class="text-in" id="filter-vendor">
+          <option value="all">All vendors</option>
+          ${r.vendors.filter(v => v.exc).map(v => `<option value="${esc(v.key)}"${ui.filterVendor === v.key ? ' selected' : ''}>${esc(v.name)}</option>`).join('')}
+        </select></div>
+        <p class="how" id="queue-count">${queue.length} of ${total} ${plural(total, 'invoice')} shown</p>
+      </div>` : ''}
+      <div id="queue" class="view">${queue.map(queueItem).join('') || `<p class="panel empty">${state.invoices.length ? (total ? 'No invoices match these filters.' : `No exceptions in ${state.invoices.length} ${plural(state.invoices.length, 'invoice')}. Every line matched its agreed price, charge rules, PO quantities and its own maths.`) : 'Nothing to check yet. Add invoices on the Invoices tab.'}</p>`}</div>
+      ${r.below.length ? `<section class="panel" id="below-panel" aria-labelledby="h-below">
+        <h3 id="h-below">Billed below the agreed price</h3>
+        <p class="how">Information only, not counted. The vendor may correct it later, or your price list may be out of date.</p>
+        <div class="section-body"><table class="ruled stack">
+          <thead><tr><th scope="col">Invoice</th><th scope="col">Line</th><th scope="col" class="num">Agreed</th><th scope="col" class="num">Billed</th><th scope="col" class="num">Under by</th></tr></thead>
+          <tbody>${r.below.map(b => { const inv = r.res.get(b.invId).inv; return `<tr>
+            <td data-label="Invoice">${esc(inv.vendor)} \u00b7 ${esc(inv.number)}<span class="sub">${esc(fmtDate(inv.date))}</span></td>
+            <td data-label="Line">${esc(b.line)}</td>
+            <td data-label="Agreed" class="num">${esc(unitMoney(b.agreed))}</td>
+            <td data-label="Billed" class="num">${esc(unitMoney(b.unit))}</td>
+            <td data-label="Under by" class="num">${esc(money(b.amount))}<span class="sub">${esc(fmtQty(b.q))} \u00d7 ${esc(unitMoney(round2(b.agreed - b.unit)))}</span></td>
+          </tr>`; }).join('')}</tbody>
+        </table></div>
+      </section>` : ''}`;
+  }
+  function queueItem(res) {
+    const inv = res.inv;
+    const rv = state.reviews[inv.id] || {};
+    const settled = !LIVE_STATUS.has(res.status);
+    const meta = [fmtDate(inv.date), inv.po ? 'PO ' + inv.po : '', 'invoice total ' + money(res.total)].filter(Boolean).join(' \u00b7 ');
+    return `<article class="panel q${settled ? ' settled' : ''}" id="q-${esc(inv.id)}" aria-labelledby="qh-${esc(inv.id)}">
+      <div class="q-head">
+        <div><h3 id="qh-${esc(inv.id)}">${esc(inv.vendor || 'No vendor')} \u00b7 ${esc(inv.number || 'No number')}</h3><span class="sub">${esc(meta)}</span></div>
+        <div class="q-stake"><span class="big" id="qstake-${esc(inv.id)}">${esc(money(res.counted))}</span><span class="sub">${settled ? esc(STATUS[res.status].label) : 'at stake'}${res.needs ? ` \u00b7 ${esc(money(res.needs))} needs a look` : ''}</span></div>
+      </div>
+      <table class="ruled stack q-table">
+        <thead><tr><th scope="col">Check</th><th scope="col">Line</th><th scope="col">Agreed</th><th scope="col">Billed</th><th scope="col" class="num">Amount</th></tr></thead>
+        <tbody>${res.exc.map(x => `<tr data-check="${x.check}">
+          <td data-label="Check"><strong>${esc(x.label)}</strong><span class="sub">${esc(x.detail)}</span></td>
+          <td data-label="Line">${esc(x.line)}</td>
+          <td data-label="Agreed">${esc(x.agreed)}</td>
+          <td data-label="Billed">${esc(x.billed)}</td>
+          <td data-label="Amount" class="num"><span class="${x.counts ? 'amt-hot' : ''}">${esc(money(x.amount))}</span>${x.counts ? '' : '<span class="not-counted">not counted</span>'}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+      <div class="q-actions">
+        <div><label for="status-${esc(inv.id)}">Status</label><select class="text-in" id="status-${esc(inv.id)}" data-status="${esc(inv.id)}">${STATUSES.map(s => `<option value="${s.id}"${res.status === s.id ? ' selected' : ''}>${esc(s.label)}</option>`).join('')}</select></div>
+        <div><label for="note-${esc(inv.id)}">Note</label><input type="text" class="text-in" id="note-${esc(inv.id)}" data-note="${esc(inv.id)}" maxlength="500" value="${esc(rv.note || '')}" placeholder="Who you asked, credit note number, what was agreed"></div>
+        <div class="q-btns">
+          <button type="button" class="btn" id="email-${esc(inv.id)}" data-act="email" data-id="${esc(inv.id)}">Draft dispute email</button>
+          <a href="#invoices" class="btn" id="show-${esc(inv.id)}" data-act="show-inv" data-id="${esc(inv.id)}">Show invoice</a>
+        </div>
+      </div>
+    </article>`;
+  }
+  function refreshExceptions() {
+    const r = results();
+    const f = $('#exc-figures'); if (f) f.innerHTML = figuresHtml(r);
+    for (const res of r.res.values()) {
+      const q = document.getElementById('q-' + res.inv.id);
+      if (!q) continue;
+      q.classList.toggle('settled', !LIVE_STATUS.has(res.status));
+      const sub = q.querySelector('.q-stake .sub');
+      if (sub) sub.textContent = (LIVE_STATUS.has(res.status) ? 'at stake' : STATUS[res.status].label) + (res.needs ? ` \u00b7 ${money(res.needs)} needs a look` : '');
+    }
+  }
+
+  // ----- Vendors view -----
+  function viewVendors() {
+    const r = results();
+    const vs = r.vendors;
+    const max = Math.max(0, ...vs.map(v => v.atStake));
+    return `
+      <div class="view-head">
+        <div>
+          <h2 id="h-vendors">Vendors</h2>
+          <p class="lede">Each vendor's invoices and exceptions, ranked by the overcharge still at stake on open and disputed invoices.</p>
+        </div>
+      </div>
+      ${vs.length ? `<section class="panel" aria-labelledby="h-score">
+        <h3 id="h-score">Scorecard</h3>
+        <div class="section-body table-wrap"><table class="ruled stack-md" id="score-table">
+          <thead><tr><th scope="col">Vendor</th><th scope="col" class="num">Invoices</th><th scope="col" class="num">Billed</th><th scope="col" class="num">Exceptions</th><th scope="col" class="num">Overcharge found</th><th scope="col" class="num">At stake</th><th scope="col" class="num">Needs a look</th></tr></thead>
+          <tbody>${vs.map(v => `<tr data-vendor="${esc(v.key)}">
+            <td data-label="Vendor"><strong>${esc(v.name)}</strong></td>
+            <td data-label="Invoices" class="num">${v.invoices}</td>
+            <td data-label="Billed" class="num">${esc(money(v.billed))}</td>
+            <td data-label="Exceptions" class="num">${v.exc}</td>
+            <td data-label="Overcharge found" class="num">${esc(money(v.found))}<span class="sub">${v.billed > 0 ? (v.found / v.billed * 100).toFixed(1) + '% of billed' : ''}</span></td>
+            <td data-label="At stake" class="num"><strong>${esc(money(v.atStake))}</strong></td>
+            <td data-label="Needs a look" class="num">${esc(money(v.needs))}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+        <div class="section-body" aria-label="Overcharge at stake by vendor">
+          ${vs.map(v => `<div class="bar-row">
+            <span class="bar-name">${esc(v.name)}</span>
+            <span class="bar-track" aria-hidden="true"><span class="bar-fill" style="display:block;width:${max > 0 ? Math.max(v.atStake > 0 ? 1.5 : 0, v.atStake / max * 100).toFixed(1) : 0}%"></span></span>
+            <span class="bar-val"><strong>${esc(money(v.atStake))}</strong> at stake</span>
+          </div>`).join('')}
+        </div>
+        <p class="how" style="margin-top:10px">Overcharge found is every counted exception for the vendor, whatever its status. At stake leaves out invoices marked Approved anyway or Resolved.</p>
+      </section>` : '<p class="panel empty">No vendors yet. Add invoices on the Invoices tab.</p>'}
+      <section class="panel" aria-labelledby="h-creep">
+        <h3 id="h-creep">Price creep</h3>
+        <p class="how">Billed unit price on each invoice, against the agreed price (dashed). Items whose billed price rose on 2 or more invoices in a row are flagged, even when each step was inside your tolerance.</p>
+        <div class="creep-list" id="creep-list">${r.creep.some(c => !c.steady) ? r.creep.map((c, i) => c.steady ? '' : creepItem(c, i)).join('') : `<p class="empty">${r.creep.length ? 'No billed price has moved yet.' : 'An item needs at least two invoices to show a trend.'}</p>`}</div>
+        ${r.creep.some(c => c.steady) ? `<div class="section-body"><h4 class="steady-head">Same price on every invoice</h4><ul class="steady" id="steady-list">${r.creep.filter(c => c.steady).map(c => `<li><span>${esc(c.desc || c.item)}<span class="sub">${esc(c.vendor)}${c.item ? ' \u00b7 ' + esc(c.item) : ''}</span></span><span class="num">${esc(unitMoney(c.points[0].price))} on ${c.points.length} invoices</span></li>`).join('')}</ul></div>` : ''}
+      </section>`;
+  }
+  function creepItem(c, i) {
+    const steps = c.points.map(p => `${p.date ? fmtShort(p.date) : 'No date'} <b>${esc(unitMoney(p.price))}</b>`).join(' \u2192 ');
+    const ag = c.points.map(p => p.agreed).filter(a => a != null);
+    const agText = ag.length ? (new Set(ag).size === 1 ? `Agreed ${unitMoney(ag[0])}.` : `Agreed ${ag.map(unitMoney).filter((v, j, a) => a.indexOf(v) === j).join(', then ')}.`) : 'No agreed price on the price list.';
+    return `<div class="creep" id="creep-${i}" data-flagged="${c.flagged ? 'yes' : 'no'}">
+      <div class="creep-head"><strong>${esc(c.desc || c.item)}</strong><span class="sub">${esc(c.vendor)}${c.item ? ' \u00b7 ' + esc(c.item) : ''}</span>${c.flagged ? `<span class="tag hot">Rose on ${c.run} invoices in a row</span>` : ''}</div>
+      <div class="spark${c.flagged ? ' hot' : ''}" data-creep="${i}"></div>
+      <p class="steps">${steps}. ${esc(agText)}</p>
+    </div>`;
+  }
+  function creepSvg(c, W) {
+    const H = 150, padL = 74, padR = 22, padT = 24, padB = 28;
+    const pts = c.points;
+    const vals = pts.map(p => p.price).concat(pts.map(p => p.agreed).filter(a => a != null));
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const span = hi - lo || Math.max(0.01, hi * 0.05);
+    lo -= span * 0.25; hi += span * 0.35;
+    const days = pts.map(p => (p.date ? dayNum(p.date) : null));
+    const useDays = days.every(d => d != null) && Math.max(...days) > Math.min(...days);
+    const d0 = useDays ? Math.min(...days) : 0, d1 = useDays ? Math.max(...days) : pts.length - 1;
+    const iw = W - padL - padR, ih = H - padT - padB;
+    const X = i => padL + (d1 === d0 ? iw / 2 : ((useDays ? days[i] : i) - d0) / (d1 - d0) * iw);
+    const Y = v => padT + (1 - (v - lo) / (hi - lo)) * ih;
+    const dense = iw / Math.max(1, pts.length - 1) < 56;
+    let agreedPath = '';
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i].agreed;
+      if (a == null) continue;
+      const x = X(i), y = Y(a);
+      const prev = i > 0 ? pts[i - 1].agreed : null;
+      if (prev == null) agreedPath += `M${x.toFixed(1)},${y.toFixed(1)}`;
+      else agreedPath += `H${x.toFixed(1)}V${y.toFixed(1)}`;
+    }
+    const line = pts.map((p, i) => `${X(i).toFixed(1)},${Y(p.price).toFixed(1)}`).join(' ');
+    const show = i => !dense || i === 0 || i === pts.length - 1;
+    const labels = pts.map((p, i) => show(i) ? `<text class="val" x="${X(i).toFixed(1)}" y="${(Y(p.price) - 10).toFixed(1)}" text-anchor="middle">${esc(unitMoney(p.price))}</text>` : '').join('');
+    const xl = pts.map((p, i) => show(i) ? `<text x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="middle">${esc(p.date ? fmtShort(p.date) : '#' + (i + 1))}</text>` : '').join('');
+    const firstAg = pts.find(p => p.agreed != null);
+    const yl = firstAg ? `<text x="${padL - 14}" y="${(Y(firstAg.agreed) + 4).toFixed(1)}" text-anchor="end">Agreed</text>` : '';
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(`Billed unit price for ${c.desc || c.item} on ${pts.length} invoices`)}">
+      <line class="axis" x1="${padL}" x2="${W - padR}" y1="${H - padB}" y2="${H - padB}"/>
+      ${agreedPath ? `<path class="agreed" d="${agreedPath}"/>` : ''}
+      <polyline class="billed" points="${line}"/>
+      ${pts.map((p, i) => `<circle class="pt" cx="${X(i).toFixed(1)}" cy="${Y(p.price).toFixed(1)}" r="4.5"/>`).join('')}
+      ${labels}${xl}${yl}
+    </svg>`;
+  }
+  function drawCreep() {
+    if (view !== 'vendors') return;
+    const r = results();
+    for (const box of $$('.spark[data-creep]')) {
+      const c = r.creep[+box.dataset.creep];
+      const W = Math.floor(box.clientWidth);
+      if (!c || W < 120) continue;
+      if (box.dataset.w === String(W)) continue;
+      box.dataset.w = String(W);
+      box.innerHTML = creepSvg(c, W);
+    }
+  }
+  let ro = null;
+  try { ro = new ResizeObserver(() => drawCreep()); ro.observe($('#main')); } catch { window.addEventListener('resize', drawCreep); }
+
+  function refresh() {
+    renderChrome();
+    if (view === 'prices') refreshPrices();
+    else if (view === 'invoices') refreshInvoices();
+    else if (view === 'exceptions') refreshExceptions();
+    else render();
+  }
+
+  // ---------------------------------------------------------------
+  // Editing
+  // ---------------------------------------------------------------
+  function findInvoice(id) { return state.invoices.find(i => i.id === id); }
+  function collection(k, el) {
+    if (k === 'price') return state.prices;
+    if (k === 'charge') return state.charges;
+    if (k === 'inv') return state.invoices;
+    if (k === 'po') return state.poLines;
+    if (k === 'line') { const inv = findInvoice(el.dataset.inv); return inv ? inv.lines : null; }
+    return null;
+  }
+  function applyField(el) {
+    const { k, id, f } = el.dataset;
+    const list = collection(k, el);
+    const rec = list && list.find(x => x.id === id);
+    if (!rec) return;
+    const raw = el.value;
+    if (NUM_FIELDS.has(f)) {
+      const n = parseNum(raw);
+      if (raw.trim() && n == null) {
+        el.setAttribute('aria-invalid', 'true');
+        toast(`Couldn't read \u201c${raw.trim().slice(0, 24)}\u201d as a number. Kept ${rec[f] == null ? 'it empty' : plainNum(rec[f], f)}.`);
+        el.value = plainNum(rec[f], f);
+        return;
+      }
+      if (f === 'tol' && n != null && (n < 0 || n > 1000)) { toast('Tolerance must be between 0 and 1000%.'); el.value = plainNum(rec[f], f); return; }
+      el.removeAttribute('aria-invalid');
+      rec[f] = n;
+      el.value = plainNum(n, f);
+    } else if (DATE_FIELDS.has(f)) {
+      rec[f] = isYmd(raw) ? raw : parseDate(raw);
+    } else if (f === 'type') {
+      rec[f] = TYPE[raw] ? raw : 'item';
+    } else if (f === 'rule') {
+      rec[f] = RULE[raw] ? raw : 'none';
+    } else {
+      const max = f === 'desc' ? 200 : f === 'vendor' ? 120 : 60;
+      rec[f] = raw.trim().slice(0, max);
+      if (el.value !== rec[f]) el.value = rec[f];
+    }
+    changed();
+    refresh();
+  }
+
+  let lastDeleted = null;
+  function removeWithUndo(list, id, what, after) {
+    const idx = list.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    const [rec] = list.splice(idx, 1);
+    lastDeleted = { list, idx, rec };
+    changed();
+    render();
+    toast(`${what} deleted`, { label: 'Undo', id: 'undo', run: () => {
+      if (!lastDeleted || lastDeleted.rec !== rec) return;
+      list.splice(Math.min(idx, list.length), 0, rec);
+      lastDeleted = null;
+      changed();
+      render();
+      toast(`${what} restored`);
+    } });
+    if (after) after();
+  }
+  function focusId(id) { const el = document.getElementById(id); if (el) { el.focus(); if (el.select && el.tagName === 'INPUT') el.select(); } }
+
+  function addPrice() {
+    const last = state.prices[state.prices.length - 1];
+    const p = { id: newId('p'), vendor: last ? last.vendor : '', item: '', desc: '', unit: '', price: null, from: '', to: '', tol: null, sample: false };
+    state.prices.push(p);
+    changed(); render();
+    focusId(`f-price-${p.id}-vendor`);
+  }
+  function addCharge() {
+    const c = { id: newId('c'), vendor: '', name: '', rule: 'none', limit: null, sample: false };
+    state.charges.push(c);
+    changed(); render();
+    focusId(`f-charge-${c.id}-vendor`);
+  }
+  function addInvoice() {
+    const inv = { id: newId('i'), vendor: '', number: '', date: todayStr(), po: '', total: null, sample: false, lines: [{ id: newId('l'), type: 'item', item: '', desc: '', qty: null, price: null, total: null }] };
+    state.invoices.push(inv);
+    ui.invOpen[inv.id] = true;
+    changed(); render();
+    const el = document.getElementById('inv-' + inv.id);
+    if (el) el.scrollIntoView({ block: 'start' });
+    focusId(`f-inv-${inv.id}-vendor`);
+  }
+  function addLine(invId) {
+    const inv = findInvoice(invId);
+    if (!inv) return;
+    const l = { id: newId('l'), type: 'item', item: '', desc: '', qty: null, price: null, total: null };
+    inv.lines.push(l);
+    ui.invOpen[inv.id] = true;
+    changed(); render();
+    focusId(`f-line-${l.id}-item`);
+  }
+  function addPo() {
+    const last = state.poLines[state.poLines.length - 1];
+    const o = { id: newId('o'), po: last ? last.po : '', item: '', qty: null, price: null, sample: false };
+    state.poLines.push(o);
+    ui.poOpen = true;
+    changed(); render();
+    focusId(`f-po-${o.id}-po`);
+  }
+  function clearSample() {
+    const n = { p: state.prices.filter(x => x.sample).length, c: state.charges.filter(x => x.sample).length, i: state.invoices.filter(x => x.sample).length, o: state.poLines.filter(x => x.sample).length };
+    confirmDialog('Clear the sample data?', `This removes the sample's ${n.p} ${plural(n.p, 'price')}, ${n.c} allowed ${plural(n.c, 'charge')}, ${n.i} ${plural(n.i, 'invoice')} and ${n.o} PO ${plural(n.o, 'line')}. Anything you added yourself stays.`, 'Clear sample', () => {
+      state.prices = state.prices.filter(x => !x.sample);
+      state.charges = state.charges.filter(x => !x.sample);
+      const keep = state.invoices.filter(x => !x.sample);
+      const ids = new Set(keep.map(i => i.id));
+      state.invoices = keep;
+      for (const k of Object.keys(state.reviews)) if (!ids.has(k)) delete state.reviews[k];
+      state.poLines = state.poLines.filter(x => !x.sample);
+      ui.import = null;
+      changed(); render();
+      toast('Sample cleared');
+    }, 'confirm-clear');
+  }
+  function loadSample() {
+    const s = sampleRows();
+    const has = new Set([...state.prices, ...state.charges, ...state.invoices, ...state.poLines].map(x => x.id));
+    state.prices.push(...s.prices.filter(x => !has.has(x.id)));
+    state.charges.push(...s.charges.filter(x => !has.has(x.id)));
+    state.invoices.push(...s.invoices.filter(x => !has.has(x.id)));
+    state.poLines.push(...s.poLines.filter(x => !has.has(x.id)));
+    changed(); render();
+    toast('Sample data loaded');
+  }
+
+  // ---------------------------------------------------------------
+  // CSV import with header mapping
+  // ---------------------------------------------------------------
+  function normHeader(h) { return String(h || '').toLowerCase().replace(/[_\-]+/g, ' ').replace(/[^a-z0-9#%$ ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function guessMap(fields, header) {
+    const hs = header.map(normHeader);
+    const pairs = [];
+    fields.forEach(f => hs.forEach((h, i) => {
+      if (!h) return;
+      let score = 0;
+      for (const s of f.syn) {
+        if (h === s) score = Math.max(score, 1000 + s.length);
+        else if (s.length >= 3 && (` ${h} `).includes(` ${s} `)) score = Math.max(score, 100 + s.length);
+      }
+      if (score) pairs.push({ f: f.id, i, score });
+    }));
+    pairs.sort((a, b) => b.score - a.score);
+    const map = {}, used = new Set();
+    for (const p of pairs) { if (map[p.f] != null || used.has(p.i)) continue; map[p.f] = p.i; used.add(p.i); }
+    for (const f of fields) if (map[f.id] == null) map[f.id] = -1;
+    return map;
+  }
+  function openImport(target) {
+    ui.import = { target, step: 'input', text: '', file: '', header: [], rows: [], map: {}, mode: 'add', dateOrder: 'mdy', error: '' };
+    if (target === 'po') ui.poOpen = true;
+    render();
+    const p = $('#import-panel');
+    if (p) p.scrollIntoView({ block: 'nearest' });
+    focusId('import-text');
+  }
+  function importRead(text, file) {
+    const imp = ui.import;
+    if (!imp) return;
+    imp.text = text; imp.file = file || '';
+    const rows = parseCsv(text);
+    if (rows.length < 2) { imp.error = 'Paste a header row and at least one row of data.'; render(); return; }
+    const fields = IMPORTS[imp.target].fields;
+    imp.header = rows[0].map((h, i) => h || `Column ${i + 1}`);
+    imp.rows = rows.slice(1, 20001);
+    imp.map = guessMap(fields, rows[0]);
+    const dateCols = fields.filter(f => DATE_FIELDS.has(f.id)).map(f => imp.map[f.id]).filter(i => i >= 0);
+    imp.dateOrder = detectDateOrder(imp.rows.flatMap(r => dateCols.map(i => r[i])));
+    imp.error = '';
+    imp.step = 'map';
+    render();
+    focusId('import-apply');
+  }
+  function mapRecord(imp, row) {
+    const out = {}, bad = {};
+    for (const f of IMPORTS[imp.target].fields) {
+      const i = imp.map[f.id];
+      const raw = i >= 0 ? (row[i] ?? '').trim() : '';
+      if (NUM_FIELDS.has(f.id)) {
+        const n = parseNum(raw);
+        out[f.id] = n;
+        if (raw && n == null) bad[f.id] = raw;
+      } else if (DATE_FIELDS.has(f.id)) {
+        const d = parseDate(raw, imp.dateOrder);
+        out[f.id] = d;
+        if (raw && !d) bad[f.id] = raw;
+      } else out[f.id] = raw;
+    }
+    if (imp.target === 'lines') out.type = parseType(out.type, out.desc || out.item);
+    return { out, bad };
+  }
+  function previewCell(f, rec) {
+    const v = rec.out[f], b = rec.bad[f];
+    if (b) return `<span class="bad">Can't read \u201c${esc(b)}\u201d</span>`;
+    if (v == null || v === '') return '';
+    if (f === 'type') return esc(TYPE[v].label);
+    if (f === 'qty' || f === 'tol') return esc(fmtQty(v));
+    if (NUM_FIELDS.has(f)) return esc(f === 'price' ? unitMoney(v) : money(v));
+    if (DATE_FIELDS.has(f)) return esc(fmtDate(v));
+    return esc(v);
+  }
+  function importPanel() {
+    const imp = ui.import;
+    const def = IMPORTS[imp.target];
+    if (imp.step === 'input') {
+      return `<section class="panel import" id="import-panel" aria-labelledby="import-title">
+        <h3 id="import-title">${esc(def.title)}</h3>
+        <p class="how">${esc(def.what)} Paste CSV or tab-separated text, or choose or drop a file. Amounts like $1,240.50 and (25.00) are read for you.</p>
+        <div><label for="import-text" class="field-label">Paste here</label><textarea id="import-text" rows="6" spellcheck="false">${esc(imp.text)}</textarea></div>
+        <div class="toolbar">
+          <input type="file" id="import-file" class="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><label for="import-file" class="btn">Choose a file</label>
+          <button type="button" class="btn primary" id="import-read">Read it</button>
+          <button type="button" class="btn" id="import-cancel">Cancel</button>
+          <span class="drop-hint">or drop a CSV file here</span>
+        </div>
+        <p class="error" id="import-error" role="alert">${esc(imp.error)}</p>
+      </section>`;
+    }
+    const fields = def.fields;
+    const recs = imp.rows.slice(0, 6).map(r => mapRecord(imp, r));
+    const shown = fields.filter(f => imp.map[f.id] >= 0 || (imp.target === 'lines' && f.id === 'type'));
+    const missing = fields.filter(f => f.req && imp.map[f.id] < 0);
+    const hasDates = fields.some(f => DATE_FIELDS.has(f.id) && imp.map[f.id] >= 0);
+    const mustHave = imp.target === 'prices' ? 'Vendor and agreed unit price are needed, plus an item code or description.' : imp.target === 'lines' ? 'Vendor and invoice number are needed on each invoice\'s first row.' : 'PO number, item and quantity are needed.';
+    return `<section class="panel import" id="import-panel" aria-labelledby="import-title">
+      <h3 id="import-title">Match your columns</h3>
+      <p class="how">Found ${imp.rows.length} ${plural(imp.rows.length, 'row')} and ${imp.header.length} ${plural(imp.header.length, 'column')}${imp.file ? ' in ' + esc(imp.file) : ''}. ${esc(mustHave)}</p>
+      <div class="map-grid">${fields.map(f => `<div class="map-item"><label for="map-${f.id}">${esc(f.label)}${f.req ? ' (needed)' : ''}</label>
+        <select class="text-in" id="map-${f.id}" data-map="${f.id}"><option value="-1">Not in the file</option>${imp.header.map((h, i) => `<option value="${i}"${imp.map[f.id] === i ? ' selected' : ''}>${esc(h)}</option>`).join('')}</select></div>`).join('')}</div>
+      ${hasDates ? `<div class="inline-field"><label for="import-dateorder" class="field-label" style="margin:0">Dates like 03/04/2026 mean</label>
+        <select class="text-in" id="import-dateorder" style="width:auto"><option value="mdy"${imp.dateOrder === 'mdy' ? ' selected' : ''}>month first: March 4</option><option value="dmy"${imp.dateOrder === 'dmy' ? ' selected' : ''}>day first: 3 April</option></select></div>` : ''}
+      ${missing.length ? `<p class="error" role="alert">Choose a column for ${esc(missing.map(f => f.label).join(' and '))}.</p>` : ''}
+      <div class="table-wrap"><table class="ruled preview">
+        <caption class="how" style="text-align:left;caption-side:top;padding-bottom:4px">First ${recs.length} ${plural(recs.length, 'row')}, as they'll be read</caption>
+        <thead><tr>${shown.map(f => `<th scope="col">${esc(f.label)}</th>`).join('')}</tr></thead>
+        <tbody>${recs.map(rec => `<tr>${shown.map(f => `<td>${previewCell(f.id, rec)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table></div>
+      <fieldset class="mode"><legend>When I import</legend>
+        <label class="radio"><input type="radio" name="import-mode" id="import-mode-add" value="add"${imp.mode === 'add' ? ' checked' : ''}> Add to what's here</label>
+        <label class="radio"><input type="radio" name="import-mode" id="import-mode-replace" value="replace"${imp.mode === 'replace' ? ' checked' : ''}> Replace what's here</label>
+      </fieldset>
+      <div class="toolbar">
+        <button type="button" class="btn primary" id="import-apply"${missing.length ? ' disabled' : ''}>Import ${imp.rows.length} ${plural(imp.rows.length, 'row')}</button>
+        <button type="button" class="btn" id="import-back">Back</button>
+        <button type="button" class="btn" id="import-cancel">Cancel</button>
+      </div>
+    </section>`;
+  }
+  function importApply() {
+    const imp = ui.import;
+    if (!imp) return;
+    const recs = imp.rows.map(r => mapRecord(imp, r).out);
+    let skipped = 0, msg = '';
+    if (imp.target === 'prices') {
+      const add = [];
+      for (const r of recs) {
+        if (!r.vendor || r.price == null || (!r.item && !r.desc)) { skipped++; continue; }
+        add.push({ id: newId('p'), vendor: r.vendor.slice(0, 120), item: r.item.slice(0, 60), desc: r.desc.slice(0, 200), unit: r.unit.slice(0, 30), price: r.price, from: r.from, to: r.to, tol: r.tol != null && r.tol >= 0 && r.tol <= 1000 ? r.tol : null, sample: false });
+      }
+      state.prices = imp.mode === 'replace' ? add : state.prices.concat(add);
+      msg = `Imported ${add.length} ${plural(add.length, 'price')}`;
+    } else if (imp.target === 'po') {
+      const add = [];
+      for (const r of recs) {
+        if (!r.po || !r.item || r.qty == null) { skipped++; continue; }
+        add.push({ id: newId('o'), po: r.po.slice(0, 60), item: r.item.slice(0, 60), qty: r.qty, price: r.price, sample: false });
+      }
+      state.poLines = imp.mode === 'replace' ? add : state.poLines.concat(add);
+      ui.poOpen = true;
+      msg = `Imported ${add.length} PO ${plural(add.length, 'line')}`;
+    } else {
+      const invs = [], byEntry = new Map();
+      let cur = null, nLines = 0;
+      for (const r of recs) {
+        const hasHead = r.vendor || r.invoice;
+        const hasLine = r.item || r.desc || r.total != null || r.price != null;
+        if (!hasHead) {
+          if (cur && hasLine) { cur.lines.push(importLine(r)); nLines++; } else skipped++;
+          continue;
+        }
+        if (!r.vendor || !r.invoice) { skipped++; continue; }
+        let target = null;
+        if (r.entry) target = byEntry.get(r.entry) || null;
+        else if (cur && !cur._entry && normVendor(cur.vendor) === normVendor(r.vendor) && normCode(cur.number) === normCode(r.invoice) && cur.date === r.date) target = cur;
+        if (!target) {
+          target = { id: newId('i'), vendor: r.vendor.slice(0, 120), number: r.invoice.slice(0, 60), date: r.date, po: r.po.slice(0, 60), total: r.invTotal, sample: false, lines: [], _entry: r.entry || '' };
+          invs.push(target);
+          if (r.entry) byEntry.set(r.entry, target);
+        }
+        if (target.total == null && r.invTotal != null) target.total = r.invTotal;
+        if (!target.po && r.po) target.po = r.po.slice(0, 60);
+        cur = target;
+        if (hasLine) { target.lines.push(importLine(r)); nLines++; }
+      }
+      invs.forEach(i => { delete i._entry; });
+      const existing = imp.mode === 'replace' ? [] : state.invoices;
+      const keys = new Set(existing.map(i => normVendor(i.vendor) + '|' + normCode(i.number)));
+      const clash = invs.filter(i => keys.has(normVendor(i.vendor) + '|' + normCode(i.number))).length;
+      if (imp.mode === 'replace') state.reviews = {};
+      state.invoices = existing.concat(invs);
+      msg = `Imported ${nLines} ${plural(nLines, 'line')} in ${invs.length} ${plural(invs.length, 'invoice')}`;
+      if (clash) msg += `. ${clash} share a number with invoices already here, so they show as duplicates`;
+    }
+    if (skipped) msg += `. Skipped ${skipped} ${plural(skipped, 'row')} missing what's needed`;
+    ui.import = null;
+    changed(); render();
+    toast(msg);
+  }
+  function importLine(r) {
+    return { id: newId('l'), type: r.type || 'item', item: (r.item || '').slice(0, 60), desc: (r.desc || '').slice(0, 200), qty: r.qty, price: r.price, total: r.total };
+  }
+  async function importFile(file) {
+    if (!file || !ui.import) return;
+    if (file.size > 5 * 1024 * 1024) { ui.import.error = 'That file is over 5 MB. Split it and import the parts.'; render(); return; }
+    try {
+      const text = await file.text();
+      importRead(text, file.name);
+    } catch {
+      ui.import.error = 'Couldn\'t read that file. Try saving it as CSV.';
+      render();
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // Dispute email
+  // ---------------------------------------------------------------
+  function buildEmail(res) {
+    const inv = res.inv;
+    const n = res.exc.length;
+    const sender = state.sender;
+    const subject = `Invoice ${inv.number || '(no number)'}: ${n === 1 ? 'one item' : n + ' items'} to resolve before payment`;
+    const lines = [];
+    lines.push(`Hello ${inv.vendor ? inv.vendor + ' accounts team' : 'there'},`);
+    lines.push('');
+    lines.push(`We're checking invoice ${inv.number || '(no number)'}${inv.date ? ' dated ' + fmtDate(inv.date) : ''}${inv.po ? ' (PO ' + inv.po + ')' : ''} against the prices and terms we agreed. We found ${n === 1 ? 'one thing' : n + ' things'} to resolve before we pay it:`);
+    lines.push('');
+    for (const x of res.exc) lines.push('- ' + x.email);
+    lines.push('');
+    if (res.counted > 0) lines.push(`That's ${money(res.counted)} more than we expected to pay${res.needs > 0 ? ', plus the items above we need you to confirm' : ''}. Could you send a credit note or a corrected invoice?`);
+    else lines.push('Could you check these and let us know before we pay this invoice?');
+    lines.push("If we've misread something, please tell us and we'll update our records.");
+    lines.push('');
+    lines.push('Thank you,');
+    lines.push(sender.name || '[Your name]');
+    lines.push(sender.company || '[Your company]');
+    return { subject, body: lines.join('\n') };
+  }
+  function currentEmail(invId) {
+    const res = results().res.get(invId);
+    const rv = state.reviews[invId];
+    if (rv && rv.email) return { subject: rv.email.subject, body: rv.email.body, custom: true };
+    return Object.assign(buildEmail(res), { custom: false });
+  }
+  function review(invId) {
+    if (!state.reviews[invId]) state.reviews[invId] = { status: 'open', note: '' };
+    return state.reviews[invId];
+  }
+  function openEmail(invId) {
+    const res = results().res.get(invId);
+    if (!res) return;
+    ui.email = { invId, busy: false, job: ui.email.job + 1, draft: null, error: '' };
+    const em = currentEmail(invId);
+    openDialog(`<div class="dlg-in">
+      <h2 id="dlg-title">Dispute email: ${esc(res.inv.number || 'invoice')}</h2>
+      <p class="how">A starting draft that lists each exception with the agreed and billed figures. Edit it here, then copy it into your email. Nothing is sent from this page.</p>
+      <div class="two-fields">
+        <div><label class="field-label" for="sender-name">Your name</label><input type="text" class="text-in" id="sender-name" maxlength="80" value="${esc(state.sender.name)}"></div>
+        <div><label class="field-label" for="sender-company">Your company</label><input type="text" class="text-in" id="sender-company" maxlength="120" value="${esc(state.sender.company)}"></div>
+      </div>
+      <div><label class="field-label" for="email-subject">Subject</label><input type="text" class="text-in" id="email-subject" maxlength="300" value="${esc(em.subject)}"></div>
+      <div><label class="field-label" for="email-body">Email</label><textarea id="email-body" rows="14">${esc(em.body)}</textarea></div>
+      <p class="how" id="email-state">${em.custom ? 'Edited by you. Reset to the template to start again from the current exceptions.' : 'Built from the current exceptions.'}</p>
+      <div id="email-ai" aria-live="polite"></div>
+      <div id="email-fallback"></div>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="email-reset">Reset to template</button>
+        <button type="button" class="btn" id="ai-email-btn"${aiOn ? '' : ' hidden'}>Personalise with Claude</button>
+        <button type="button" class="btn" id="email-disputed"${res.status === 'disputed' ? ' disabled' : ''}>${res.status === 'disputed' ? 'Marked as disputed' : 'Mark as disputed'}</button>
+        <button type="button" class="btn primary" id="email-copy" autofocus>Copy email</button>
+        <button type="button" class="btn" id="email-close">Close</button>
+      </div>
+    </div>`);
+  }
+  function emailText() { return `Subject: ${$('#email-subject').value}\n\n${$('#email-body').value}`; }
+  function saveEmailEdits() {
+    const id = ui.email.invId;
+    if (!id) return;
+    review(id).email = { subject: $('#email-subject').value.slice(0, 300), body: $('#email-body').value.slice(0, 20000) };
+    const s = $('#email-state'); if (s) s.textContent = 'Edited by you. Reset to the template to start again from the current exceptions.';
+    changed();
+  }
+  function resetEmail() {
+    const id = ui.email.invId;
+    if (!id) return;
+    if (state.reviews[id]) delete state.reviews[id].email;
+    changed();
+    const em = buildEmail(results().res.get(id));
+    $('#email-subject').value = em.subject;
+    $('#email-body').value = em.body;
+    $('#email-state').textContent = 'Built from the current exceptions.';
+  }
+  function renderEmailAi() {
+    const box = $('#email-ai');
+    if (!box) return;
+    const e = ui.email;
+    if (e.busy) { box.innerHTML = `<div class="busy"><span>Claude is writing a polite version\u2026</span><button type="button" class="btn" id="email-ai-cancel">Cancel</button></div>`; return; }
+    if (e.error) { box.innerHTML = `<p class="error" role="alert">${esc(e.error)}</p>`; return; }
+    if (!e.draft) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="draft" id="email-draft">
+      <p class="draft-label">Draft by Claude: check it before you use it.</p>
+      ${e.draft.missing.length ? `<p class="error">It leaves out ${esc(e.draft.missing.join(', '))}. Add ${e.draft.missing.length === 1 ? 'it' : 'them'} back if you use it.</p>` : ''}
+      <p><b>Subject:</b> <span id="email-draft-subject">${esc(e.draft.subject)}</span></p>
+      <pre class="draft-text" id="email-draft-body">${esc(e.draft.body)}</pre>
+      <div class="toolbar"><button type="button" class="btn primary" id="email-ai-accept">Use this version</button><button type="button" class="btn" id="email-ai-discard">Discard</button></div>
+    </div>`;
+  }
+  async function personaliseEmail() {
+    const e = ui.email;
+    if (!sample || !e.invId || e.busy) return;
+    const res = results().res.get(e.invId);
+    const subject = $('#email-subject').value, body = $('#email-body').value;
+    const prompt = [
+      'Rewrite this email to a vendor about problems found on one of their invoices, so it is polite, clear and brief.',
+      'Keep every invoice number, item, date, quantity and money figure exactly as written. Do not add facts, amounts, deadlines, threats or legal language. Keep the sign-off name and company as written.',
+      'Return JSON only, with no other text, in this shape: {"subject": "...", "body": "..."}',
+      'The problems found, as data:',
+      JSON.stringify(res.exc.map(x => ({ check: x.label, line: x.line, agreed: x.agreed, billed: x.billed, amount: money(x.amount), counted: x.counts }))),
+      'Current subject: ' + subject,
+      'Current email:',
+      '"""', body, '"""',
+    ].join('\n');
+    const job = ++e.job;
+    e.busy = true; e.error = ''; e.draft = null;
+    const btn = $('#ai-email-btn'); if (btn) btn.disabled = true;
+    renderEmailAi();
+    try {
+      const out = await ask(prompt);
+      if (job !== ui.email.job) return;
+      if (!out || typeof out !== 'object' || typeof out.subject !== 'string' || typeof out.body !== 'string' || !out.body.trim()) throw new Error('shape');
+      const draft = { subject: out.subject.slice(0, 300).trim(), body: out.body.slice(0, 20000).trim() };
+      const figures = [...new Set(res.exc.filter(x => x.counts).map(x => money(x.amount)).concat(res.counted > 0 ? [money(res.counted)] : []))];
+      draft.missing = figures.filter(fg => !draft.body.includes(fg));
+      e.draft = draft;
+    } catch (err) {
+      if (job !== ui.email.job) return;
+      e.error = aiErrorText(err);
+    } finally {
+      if (job === ui.email.job) {
+        e.busy = false;
+        const b = $('#ai-email-btn'); if (b) b.disabled = false;
+        renderEmailAi();
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------
+  // Ask Claude to read an invoice
+  // ---------------------------------------------------------------
+  function openRead() {
+    const rd = ui.read;
+    rd.job++; rd.busy = false; rd.error = '';
+    openDialog(`<div class="dlg-in">
+      <h2 id="dlg-title">Ask Claude to read an invoice</h2>
+      <p class="how">Open the PDF, select all its text, copy it and paste it below. Claude returns the invoice lines for you to check. Nothing is added until you press Add this invoice.</p>
+      <div><label class="field-label" for="ai-read-text">Invoice text</label><textarea id="ai-read-text" rows="10" spellcheck="false">${esc(rd.text)}</textarea></div>
+      <p class="how">Pressing Read with Claude sends the text above to Claude.</p>
+      <div id="ai-read-out" aria-live="polite"></div>
+      <div class="dlg-actions">
+        <button type="button" class="btn" id="ai-read-close">Close</button>
+        <button type="button" class="btn primary" id="ai-read-go">Read with Claude</button>
+      </div>
+    </div>`);
+    renderRead();
+    focusId('ai-read-text');
+  }
+  function renderRead() {
+    const box = $('#ai-read-out');
+    if (!box) return;
+    const rd = ui.read;
+    const go = $('#ai-read-go'); if (go) go.disabled = rd.busy;
+    if (rd.busy) { box.innerHTML = `<div class="busy"><span>Claude is reading the invoice\u2026</span><button type="button" class="btn" id="ai-read-cancel">Cancel</button></div>`; return; }
+    if (rd.error) { box.innerHTML = `<p class="error" role="alert">${esc(rd.error)}</p>`; return; }
+    if (!rd.draft) { box.innerHTML = ''; return; }
+    const d = rd.draft;
+    const s = round2(sum(d.lines, lineAmount));
+    box.innerHTML = `<div class="draft" id="ai-read-draft">
+      <p class="draft-label">Draft by Claude: check it before you use it.</p>
+      <p><b>${esc(d.vendor || 'No vendor found')}</b> \u00b7 invoice ${esc(d.number || 'with no number')}${d.date ? ' \u00b7 ' + esc(fmtDate(d.date)) : ''}${d.po ? ' \u00b7 PO ' + esc(d.po) : ''}</p>
+      <div class="table-wrap"><table class="ruled stack">
+        <thead><tr><th scope="col">Type</th><th scope="col">Item or SKU</th><th scope="col">Description</th><th scope="col" class="num">Qty</th><th scope="col" class="num">Unit price</th><th scope="col" class="num">Line total</th></tr></thead>
+        <tbody>${d.lines.map(l => `<tr>
+          <td data-label="Type">${esc(TYPE[l.type].label)}</td><td data-label="Item or SKU">${esc(l.item)}</td><td data-label="Description">${esc(l.desc)}</td>
+          <td data-label="Qty" class="num">${esc(fmtQty(l.qty))}</td><td data-label="Unit price" class="num">${esc(unitMoney(l.price))}</td><td data-label="Line total" class="num">${esc(money(l.total))}</td>
+        </tr>`).join('')}</tbody>
+      </table></div>
+      <p class="how">${d.lines.length} ${plural(d.lines.length, 'line')} adding up to ${esc(money(s))}${d.total != null ? `. Invoice total read as ${esc(money(d.total))}${Math.abs(d.total - s) > 0.01 ? ': they differ, so check the lines' : ''}` : ''}.</p>
+      <div class="toolbar"><button type="button" class="btn primary" id="ai-read-accept">Add this invoice</button><button type="button" class="btn" id="ai-read-discard">Discard</button></div>
+    </div>`;
+  }
+  function cleanAiInvoice(o) {
+    if (!o || typeof o !== 'object' || !Array.isArray(o.lines)) return null;
+    const lines = o.lines.slice(0, 300).filter(l => l && typeof l === 'object').map(l => ({
+      id: newId('l'),
+      type: parseType(l.type, l.description || l.item),
+      item: str(l.item, 60).trim(), desc: str(l.description, 200).trim(),
+      qty: numOrNull(l.quantity), price: numOrNull(l.unitPrice), total: numOrNull(l.lineTotal),
+    })).filter(l => l.desc || l.item || l.total != null || l.price != null);
+    if (!lines.length) return null;
+    return { vendor: str(o.vendor, 120).trim(), number: str(o.invoiceNumber, 60).trim(), date: parseDate(o.invoiceDate), po: str(o.poNumber, 60).trim(), total: numOrNull(o.invoiceTotal), lines };
+  }
+  async function readInvoice() {
+    const rd = ui.read;
+    if (!sample || rd.busy) return;
+    const text = ($('#ai-read-text').value || '').trim();
+    rd.text = text;
+    if (!text) { rd.error = 'Paste the invoice text first.'; renderRead(); return; }
+    const vendors = [...new Set(state.prices.map(p => p.vendor.trim()).filter(Boolean))].slice(0, 40);
+    const prompt = [
+      'You read the text of one vendor invoice that a person copied from a PDF.',
+      'Return JSON only, with no other text, in exactly this shape:',
+      '{"vendor": "", "invoiceNumber": "", "invoiceDate": "YYYY-MM-DD", "poNumber": "", "invoiceTotal": 0, "lines": [{"type": "Item", "item": "", "description": "", "quantity": 0, "unitPrice": 0, "lineTotal": 0}]}',
+      'Rules:',
+      '- Copy figures exactly as printed. Do not calculate, round or correct anything. Use null for a number that is not printed and "" for text that is not printed.',
+      '- type is one of "Item", "Surcharge", "Freight", "Tax", "Other". Fuel, energy, environmental, admin and other added charges are "Surcharge". Shipping, delivery and carriage are "Freight". Credits and discounts are "Other" with a negative lineTotal.',
+      '- item is the SKU, item code or part number, if one is printed.',
+      '- invoiceTotal is the final amount due.',
+      vendors.length ? '- If the vendor is one of these, use this exact spelling: ' + vendors.join('; ') + '.' : '',
+      'Invoice text:',
+      '"""', text.slice(0, 20000), '"""',
+    ].filter(Boolean).join('\n');
+    const job = ++rd.job;
+    rd.busy = true; rd.error = ''; rd.draft = null;
+    renderRead();
+    try {
+      const out = await ask(prompt);
+      if (job !== ui.read.job) return;
+      const d = cleanAiInvoice(out);
+      if (!d) throw new Error('shape');
+      rd.draft = d;
+    } catch (err) {
+      if (job !== ui.read.job) return;
+      rd.error = err && err.message === 'shape' ? "Claude's answer didn't contain any invoice lines. Check the text and try again." : aiErrorText(err);
+    } finally {
+      if (job === ui.read.job) { rd.busy = false; renderRead(); }
+    }
+  }
+  function acceptRead() {
+    const d = ui.read.draft;
+    if (!d) return;
+    const inv = { id: newId('i'), vendor: d.vendor, number: d.number, date: d.date, po: d.po, total: d.total, sample: false, lines: d.lines };
+    state.invoices.push(inv);
+    ui.invOpen[inv.id] = true;
+    ui.read = { text: '', busy: false, job: ui.read.job + 1, draft: null, error: '' };
+    closeDialog();
+    changed();
+    ui.scrollTo = 'inv-' + inv.id;
+    ui.flash = 'inv-' + inv.id;
+    if (view !== 'invoices') location.hash = 'invoices'; else render();
+    const res = results().res.get(inv.id);
+    toast(`Added invoice ${inv.number || ''} with ${inv.lines.length} ${plural(inv.lines.length, 'line')}${res && res.exc.length ? `: ${res.exc.length} ${plural(res.exc.length, 'exception')}` : ''}`);
+  }
+
+  // ---------------------------------------------------------------
+  // Claude
+  // ---------------------------------------------------------------
+  function showAiButtons(on) {
+    aiOn = !!on;
+    for (const id of ['ai-read-btn', 'ai-email-btn']) { const b = document.getElementById(id); if (b) b.hidden = !aiOn; }
+  }
+  async function ask(prompt) {
+    try {
+      if (typeof sample.json === 'function') return await sample.json(prompt, { modelTier: 'default' });
+      const r = await sample(prompt, { modelTier: 'default' });
+      return JSON.parse(String(r.text).trim().replace(/^```(json)?/, '').replace(/```$/, ''));
+    } catch (e) {
+      if (e?.code === 'not_granted') { sample = null; showAiButtons(false); }
+      throw e;
+    }
+  }
+  function aiErrorText(e) {
+    return e?.code === 'rate_limited' ? 'Claude is busy: try again in a minute.' : "Claude couldn't answer: try again in a minute.";
+  }
+
+  // ---------------------------------------------------------------
+  // Copy, dialogs, toast
+  // ---------------------------------------------------------------
+  let toastTimer = null;
+  function hideToast() { const t = $('#toast'); t.hidden = true; t.innerHTML = ''; }
+  function toast(msg, action) {
+    const t = $('#toast');
+    t.innerHTML = `<span>${esc(msg)}</span>${action ? `<button type="button" class="btn" id="${esc(action.id || 'toast-action')}">${esc(action.label)}</button>` : ''}`;
+    t.hidden = false;
+    if (action) t.querySelector('button').addEventListener('click', () => { hideToast(); action.run(); });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, action ? 9000 : 4000);
+  }
+  async function copyText(text, what, inlineBox) {
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') throw new Error('no clipboard');
+      await navigator.clipboard.writeText(text);
+      toast(`${what} copied`);
+    } catch {
+      const box = inlineBox && document.getElementById(inlineBox);
+      if (box) {
+        box.innerHTML = `<p class="how">This page isn't allowed to copy for you. Select the text below and copy it by hand.</p><label class="vh" for="copy-fallback">${esc(what)}</label><textarea id="copy-fallback" rows="8" readonly spellcheck="false">${esc(text)}</textarea>`;
+      } else {
+        openDialog(`<div class="dlg-in">
+          <h2 id="dlg-title">Copy ${esc(what.toLowerCase())}</h2>
+          <p>This page isn't allowed to copy for you. Select the text below and copy it by hand.</p>
+          <label class="vh" for="copy-fallback">${esc(what)}</label><textarea id="copy-fallback" rows="10" readonly spellcheck="false">${esc(text)}</textarea>
+          <div class="dlg-actions"><button type="button" class="btn primary" id="copy-done">Done</button></div>
+        </div>`);
+      }
+      const ta = $('#copy-fallback');
+      if (ta) { ta.focus(); ta.select(); }
+    }
+  }
+  function openDialog(html) {
+    const d = $('#dlg');
+    d.innerHTML = `<form method="dialog" id="dlg-form">${html}</form>`;
+    $('#dlg-form').addEventListener('submit', e => e.preventDefault());
+    if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  }
+  function closeDialog() {
+    const d = $('#dlg');
+    if (d.open) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+    d.innerHTML = '';
+  }
+  let confirmAction = null;
+  function confirmDialog(title, body, yesLabel, onYes, yesId = 'confirm-yes') {
+    confirmAction = onYes;
+    openDialog(`<div class="dlg-in">
+      <h2 id="dlg-title">${esc(title)}</h2>
+      <p>${esc(body)}</p>
+      <div class="dlg-actions"><button type="button" class="btn" id="confirm-no">Cancel</button><button type="button" class="btn primary" id="${esc(yesId)}" data-confirm="yes">${esc(yesLabel)}</button></div>
+    </div>`);
+  }
+  function copyData() {
+    copyText(JSON.stringify({ app: SLUG, v: 1, savedAt: todayStr(), state }, null, 2), 'Data');
+  }
+  function pasteData() {
+    openDialog(`<div class="dlg-in">
+      <h2 id="dlg-title">Paste data</h2>
+      <p>Paste data copied from Price Check with Copy data. You'll be asked before it replaces what's here.</p>
+      <label class="vh" for="paste-text">Data to paste</label><textarea id="paste-text" rows="10" spellcheck="false"></textarea>
+      <p class="error" id="paste-error" role="alert"></p>
+      <div class="dlg-actions"><button type="button" class="btn" id="paste-cancel">Cancel</button><button type="button" class="btn primary" id="paste-check">Check data</button></div>
+    </div>`);
+    focusId('paste-text');
+  }
+  function pasteCheck() {
+    const raw = $('#paste-text').value.trim();
+    const err = $('#paste-error');
+    let obj;
+    try { obj = JSON.parse(raw); } catch { err.textContent = "That isn't valid data. Paste the whole text from Copy data."; return; }
+    const cand = obj && typeof obj === 'object' && obj.state && typeof obj.state === 'object' ? obj.state : obj;
+    if (!cand || typeof cand !== 'object' || !Array.isArray(cand.invoices) || !Array.isArray(cand.prices)) { err.textContent = "That doesn't look like Price Check data: there are no prices or invoices in it."; return; }
+    const next = migrate(cand);
+    confirmDialog('Replace your data?', `Replace your ${state.prices.length} ${plural(state.prices.length, 'price')} and ${state.invoices.length} ${plural(state.invoices.length, 'invoice')} with ${next.prices.length} ${plural(next.prices.length, 'price')} and ${next.invoices.length} ${plural(next.invoices.length, 'invoice')} from the pasted data? This can't be undone.`, 'Replace', () => {
+      state = next;
+      ui.import = null;
+      changed(); render();
+      toast(`Replaced with ${next.invoices.length} ${plural(next.invoices.length, 'invoice')}`);
+    }, 'paste-replace');
+  }
+  function exceptionsCsv() {
+    const r = results();
+    const rows = [['Vendor', 'Invoice', 'Invoice date', 'PO', 'Check', 'Line', 'Agreed', 'Billed', 'Amount', 'Counted', 'Status', 'Note']];
+    const list = Array.from(r.res.values()).filter(x => x.exc.length).sort((a, b) => b.counted - a.counted || b.needs - a.needs || a.idx - b.idx);
+    for (const res of list) {
+      const rv = state.reviews[res.inv.id] || {};
+      for (const x of res.exc) rows.push([res.inv.vendor, res.inv.number, res.inv.date, res.inv.po, x.label, x.line, x.agreed, x.billed, round2(x.amount).toFixed(2), x.counts ? 'yes' : 'no', STATUS[res.status].label, rv.note || '']);
+    }
+    for (const b of r.below) {
+      const res = r.res.get(b.invId);
+      rows.push([res.inv.vendor, res.inv.number, res.inv.date, res.inv.po, 'Price below agreed (information)', b.line, unitMoney(b.agreed), unitMoney(b.unit), round2(b.amount).toFixed(2), 'no', '', '']);
+    }
+    return toCsv(rows);
+  }
+
+  // ---------------------------------------------------------------
+  // Events
+  // ---------------------------------------------------------------
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button, a');
+    if (!t) return;
+    const id = t.id;
+    const act = t.dataset.act;
+    if (t.dataset.confirm === 'yes') { const fn = confirmAction; confirmAction = null; closeDialog(); if (fn) fn(); return; }
+    switch (id) {
+      case 'copy-data': copyData(); return;
+      case 'paste-data': pasteData(); return;
+      case 'paste-check': pasteCheck(); return;
+      case 'paste-cancel': case 'confirm-no': case 'copy-done': confirmAction = null; closeDialog(); return;
+      case 'clear-sample': clearSample(); return;
+      case 'load-sample': loadSample(); return;
+      case 'add-price': addPrice(); return;
+      case 'add-charge': addCharge(); return;
+      case 'add-invoice': addInvoice(); return;
+      case 'add-po': addPo(); return;
+      case 'import-read': importRead($('#import-text').value, ''); return;
+      case 'import-cancel': ui.import = null; render(); return;
+      case 'import-back': if (ui.import) { ui.import.step = 'input'; render(); } return;
+      case 'import-apply': importApply(); return;
+      case 'copy-csv': copyText(exceptionsCsv(), 'Exceptions CSV'); return;
+      case 'ai-read-btn': openRead(); return;
+      case 'ai-read-go': readInvoice(); return;
+      case 'ai-read-cancel': ui.read.job++; ui.read.busy = false; renderRead(); return;
+      case 'ai-read-discard': ui.read.draft = null; renderRead(); return;
+      case 'ai-read-accept': acceptRead(); return;
+      case 'ai-read-close': { const ta = $('#ai-read-text'); if (ta) ui.read.text = ta.value; ui.read.job++; ui.read.busy = false; closeDialog(); return; }
+      case 'email-copy': copyText(emailText(), 'Email', 'email-fallback'); return;
+      case 'email-reset': resetEmail(); return;
+      case 'email-close': ui.email.job++; ui.email.invId = null; closeDialog(); if (view === 'exceptions') render(); return;
+      case 'email-disputed': {
+        const invId = ui.email.invId;
+        if (!invId) return;
+        review(invId).status = 'disputed';
+        changed();
+        t.disabled = true; t.textContent = 'Marked as disputed';
+        refresh();
+        toast('Marked as disputed');
+        return;
+      }
+      case 'ai-email-btn': personaliseEmail(); return;
+      case 'email-ai-cancel': ui.email.job++; ui.email.busy = false; { const b = $('#ai-email-btn'); if (b) b.disabled = false; } renderEmailAi(); return;
+      case 'email-ai-discard': ui.email.draft = null; renderEmailAi(); return;
+      case 'email-ai-accept': {
+        const d = ui.email.draft;
+        if (!d) return;
+        $('#email-subject').value = d.subject;
+        $('#email-body').value = d.body;
+        ui.email.draft = null;
+        saveEmailEdits();
+        $('#email-state').textContent = "Claude's version, accepted by you. Check it before you send it.";
+        renderEmailAi();
+        return;
+      }
+    }
+    switch (act) {
+      case 'del-price': removeWithUndo(state.prices, t.dataset.id, 'Price'); return;
+      case 'del-charge': removeWithUndo(state.charges, t.dataset.id, 'Charge'); return;
+      case 'del-po': removeWithUndo(state.poLines, t.dataset.id, 'PO line'); return;
+      case 'del-inv': removeWithUndo(state.invoices, t.dataset.id, 'Invoice'); return;
+      case 'del-line': { const inv = findInvoice(t.dataset.inv); if (inv) removeWithUndo(inv.lines, t.dataset.id, 'Line'); return; }
+      case 'add-line': addLine(t.dataset.id); return;
+      case 'import-open': openImport(t.dataset.target); return;
+      case 'email': openEmail(t.dataset.id); return;
+      case 'show-inv': ui.scrollTo = 'inv-' + t.dataset.id; ui.flash = 'inv-' + t.dataset.id; ui.invOpen[t.dataset.id] = true; return;
+      case 'show-q': ui.scrollTo = 'q-' + t.dataset.id; ui.flash = 'q-' + t.dataset.id; return;
+    }
+  });
+
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (el.dataset && el.dataset.k) { applyField(el); return; }
+    if (el.dataset && el.dataset.status) {
+      const invId = el.dataset.status;
+      review(invId).status = STATUS[el.value] ? el.value : 'open';
+      changed();
+      renderChrome();
+      if (ui.filterStatus !== 'all') render(); else refreshExceptions();
+      return;
+    }
+    if (el.dataset && el.dataset.note) { review(el.dataset.note).note = el.value.slice(0, 500); changed(); return; }
+    if (el.dataset && el.dataset.map && ui.import) { ui.import.map[el.dataset.map] = parseInt(el.value, 10); render(); focusId(el.id); return; }
+    switch (el.id) {
+      case 'tolerance': {
+        const n = parseNum(el.value);
+        if (n == null || n < 0 || n > 100) { toast('Use a tolerance between 0 and 100%.'); el.value = plainNum(state.tolerance, 'tol'); return; }
+        state.tolerance = n; el.value = plainNum(n, 'tol');
+        changed(); refresh(); return;
+      }
+      case 'currency': state.currency = el.value.trim().slice(0, 4); changed(); render(); return;
+      case 'filter-status': ui.filterStatus = el.value; render(); focusId('filter-status'); return;
+      case 'inv-sort': ui.invSort = ['newest', 'exceptions', 'oldest'].includes(el.value) ? el.value : 'newest'; render(); focusId('inv-sort'); return;
+      case 'filter-vendor': ui.filterVendor = el.value; render(); focusId('filter-vendor'); return;
+      case 'import-dateorder': if (ui.import) { ui.import.dateOrder = el.value === 'dmy' ? 'dmy' : 'mdy'; render(); focusId('import-dateorder'); } return;
+      case 'import-mode-add': case 'import-mode-replace': if (ui.import) ui.import.mode = el.value === 'replace' ? 'replace' : 'add'; return;
+      case 'import-file': importFile(el.files && el.files[0]); return;
+      case 'sender-name': case 'sender-company': {
+        state.sender[el.id === 'sender-name' ? 'name' : 'company'] = el.value.trim().slice(0, el.id === 'sender-name' ? 80 : 120);
+        changed();
+        const invId = ui.email.invId;
+        if (invId && !(state.reviews[invId] && state.reviews[invId].email)) {
+          const em = buildEmail(results().res.get(invId));
+          $('#email-subject').value = em.subject; $('#email-body').value = em.body;
+        }
+        return;
+      }
+    }
+  });
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (el.id === 'import-text' && ui.import) ui.import.text = el.value;
+    else if (el.id === 'email-subject' || el.id === 'email-body') saveEmailEdits();
+    else if (el.id === 'ai-read-text') ui.read.text = el.value;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('cell') && e.target.tagName === 'INPUT') { e.preventDefault(); e.target.blur(); }
+  });
+  document.addEventListener('toggle', e => {
+    if (e.target.id === 'po-panel') ui.poOpen = e.target.open;
+    if (e.target.id === 'how-panel') ui.howOpen = e.target.open;
+    if (e.target.classList && e.target.classList.contains('inv-lines')) ui.invOpen[e.target.dataset.inv] = e.target.open;
+  }, true);
+  document.addEventListener('dragover', e => { const p = e.target.closest && e.target.closest('#import-panel'); if (p) { e.preventDefault(); p.classList.add('over'); } });
+  document.addEventListener('dragleave', e => { const p = e.target.closest && e.target.closest('#import-panel'); if (p) p.classList.remove('over'); });
+  document.addEventListener('drop', e => {
+    const p = e.target.closest && e.target.closest('#import-panel');
+    if (!p) return;
+    e.preventDefault();
+    p.classList.remove('over');
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) importFile(f);
+  });
+  $('#dlg').addEventListener('close', () => {
+    const d = $('#dlg');
+    if (ui.email.invId) { ui.email.job++; ui.email.invId = null; if (view === 'exceptions') setTimeout(render, 0); }
+    ui.read.job++; ui.read.busy = false;
+    confirmAction = null;
+    d.innerHTML = '';
+  });
+  window.addEventListener('hashchange', route);
+
+  // ---------------------------------------------------------------
+  // Start
+  // ---------------------------------------------------------------
+  function start(data) {
+    try {
+      probeStorage();
+      let loaded = null;
+      if (data && typeof data === 'object' && Array.isArray(data.invoices)) loaded = data;
+      if (!loaded) { const ls = loadLocal(); if (ls && Array.isArray(ls.invoices)) loaded = ls; }
+      state = loaded ? migrate(clone(loaded)) : sampleState();
+    } catch {
+      state = sampleState();
+    }
+    R = null;
+    route();
+    updateStatus();
+    setTimeout(initCloud, 0);
+  }
+
+  try { self.claude?.hot?.snapshot?.(() => state); } catch { /* no hot reload */ }
+  self.claude?.hot?.ready ? self.claude.hot.ready(start) : start(self.claude?.hot?.data ?? {});
+
+  (async () => {
+    try { sample = await self.claude?.use?.('sample'); } catch { sample = null; }
+    showAiButtons(!!sample);
+  })();
+}
+</script>
+</body>
+</html>

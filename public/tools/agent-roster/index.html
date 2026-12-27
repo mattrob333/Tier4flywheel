@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Roster</title>
+<meta name="description" content="Agent Roster is a free tool for keeping an AI inventory: agents, MCP servers, skills and employee-built apps, each with an owner, and flags for missing owners, access beyond the owner&#x27;s and actions nobody approved.">
+<link rel="canonical" href="https://www.tier4intelligence.com/tools/agent-roster/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Agent Roster is an AI inventory: the agents, custom GPTs, automations, MCP servers, shared skills, browser extensions and employee-built apps a company runs, with who owns each, whose account it runs as and what it can reach. You list items and people, and it flags missing or departed owners, personal tokens, unapproved autonomy, sensitive data with no approver, access beyond the owner, duty conflicts and overdue reviews. It is a ruled list on a stone page with magenta highlights. Also called an AI agent register or AI governance inventory.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+:root{
+  color-scheme:light dark;
+  --page:#e7e4df;--panel:#ffffff;--ink:#111111;--quiet:#5b5752;--rule:#cfcac2;
+  --accent:#c2187a;--on-accent:#ffffff;--tint:rgba(194,24,122,.09);--shade:rgba(0,0,0,.035);
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#171513;--panel:#211e1b;--ink:#f2efea;--quiet:#a49d94;--rule:#3a3530;
+  --accent:#f05aa8;--on-accent:#171513;--tint:rgba(240,90,168,.13);--shade:rgba(255,255,255,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#171513;--panel:#211e1b;--ink:#f2efea;--quiet:#a49d94;--rule:#3a3530;
+    --accent:#f05aa8;--on-accent:#171513;--tint:rgba(240,90,168,.13);--shade:rgba(255,255,255,.04);
+  }
+}
+html{background:var(--page);color:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.5;background:var(--page);color:var(--ink)}
+a{color:var(--ink);text-underline-offset:3px}
+h1,h2,h3{margin:0}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.quiet{color:var(--quiet)}
+.small{font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#imp-file:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px}
+
+/* top bar */
+.top{padding:28px 0 14px}
+.top .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.brand h1{font-size:clamp(32px,5vw,44px);font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.brand .purpose{margin-top:8px;color:var(--quiet);font-size:18px;max-width:52ch}
+.datactl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status{color:var(--quiet);font-size:14px;margin-right:4px}
+.tabs{border-bottom:1px solid var(--rule)}
+.tabs .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:0 14px;color:var(--quiet);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tab:first-child{padding-left:0}
+.tab:hover{color:var(--ink)}
+.tab[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tab .count{font-weight:400}
+.narrow-only{display:none}
+.tab[aria-current="page"] .count{color:var(--accent);font-weight:600}
+
+main{padding:22px 0 40px}
+.view{display:grid;gap:18px}
+.viewhead{display:grid;gap:4px}
+.viewhead h2{font-size:24px;font-weight:800;line-height:1.1}
+.viewhead p{color:var(--quiet);max-width:72ch}
+h3{font-size:19px;font-weight:800;line-height:1.2}
+
+/* controls */
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(.94)}
+.btn.plain{background:transparent;border-color:transparent;color:var(--quiet);padding:0 10px}
+.btn.plain:hover{color:var(--ink);border-color:var(--rule)}
+.btn[disabled]{opacity:.55;cursor:default}
+.linkbtn{font:inherit;font-weight:600;background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left;min-height:44px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;min-height:44px;padding:8px 10px;width:100%}
+textarea{resize:vertical;line-height:1.4}
+input[type="checkbox"]{width:22px;height:22px;min-height:0;accent-color:var(--accent);margin:0}
+input:hover,select:hover,textarea:hover{border-color:var(--quiet)}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:none}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:0}
+.cell-in{border-color:transparent;background:transparent}
+.cell-in:hover{border-color:var(--rule)}
+.cell-in:focus{background:var(--panel);border-color:var(--ink)}
+.strong{font-weight:600}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.toolbar .search{flex:1 1 260px;max-width:420px}
+label.field{display:grid;gap:4px;font-weight:600;font-size:14px}
+.minilabel{display:block;font-size:13px;color:var(--quiet);font-weight:600;margin:2px 0 0 2px}
+
+/* panels and tables */
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:18px 20px}
+.tablewrap{background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+.grid{table-layout:fixed}
+th{text-align:left;font-weight:600;font-size:14px;color:var(--quiet);padding:12px 10px 10px;border-bottom:1px solid var(--rule);vertical-align:bottom}
+td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top;overflow-wrap:anywhere}
+tbody tr:last-child td{border-bottom:0}
+.stackin{display:grid;gap:2px}
+.dates{display:grid;gap:4px}
+.dates label{display:grid;gap:0}
+tr.flash td{background:var(--tint)}
+.flagcell{display:grid;gap:6px;justify-items:start}
+.nfind{font-size:14px}
+.recs{background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+.rec{display:grid;grid-template-columns:repeat(12,minmax(0,1fr)) 118px;gap:10px 12px;padding:14px 16px;border-bottom:1px solid var(--rule)}
+.rec:last-child{border-bottom:0}
+.rec.flash{background:var(--tint)}
+.fld{display:grid;gap:2px;align-content:start}
+.fld>.lab{font-size:13px;color:var(--quiet);font-weight:600;padding-left:2px}
+.f-name{grid-column:span 3}.f-type{grid-column:span 3}.f-platform{grid-column:span 2}.f-purpose{grid-column:span 4}
+.f-owner{grid-column:span 2}.f-approver{grid-column:span 2}.f-runs{grid-column:span 3}.f-auto{grid-column:span 3}.f-data{grid-column:span 2}
+.f-systems{grid-column:span 8}.f-created{grid-column:span 2}.f-reviewed{grid-column:span 2}
+.f-flags{grid-column:13;grid-row:1 / span 3}
+.f-flags .flags{display:grid;gap:4px;justify-items:start}
+.f-purpose textarea{min-height:44px}
+.empty{background:var(--panel);border:1px dashed var(--rule);border-radius:8px;padding:28px 20px;display:grid;gap:12px;justify-items:start}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;max-width:100%;min-height:44px;border:1px solid var(--rule);border-radius:999px;background:var(--page);padding-left:12px}
+.chip.admin{border-color:var(--ink)}
+.chip-sys{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip select{width:auto;border:0;background:transparent;min-height:42px;padding:0 2px 0 6px;border-radius:0;color:var(--ink);cursor:pointer}
+.chip select:focus-visible{outline-offset:-2px}
+.chip button{font:inherit;font-size:20px;line-height:1;border:0;background:transparent;color:var(--quiet);min-width:40px;min-height:42px;border-radius:999px;cursor:pointer}
+.chip button:hover{color:var(--ink)}
+.chip-add{flex:1 1 150px;min-width:130px;width:auto}
+.chips.ro{gap:4px}
+.chips.ro .chip{display:inline-block;min-height:0;padding:0 10px;font-size:14px;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn.wrapbtn{white-space:normal;line-height:1.2;padding:6px 12px;margin-top:6px;text-align:center;font-size:15px}
+#f-list{display:grid;gap:24px}
+
+/* severity */
+.sev{display:inline-block;font-size:14px;font-weight:600;line-height:1.3;padding:3px 10px;border-radius:999px;border:1px solid var(--rule);white-space:nowrap;color:var(--ink)}
+.sev-Critical{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sev-High{border:2px solid var(--ink);padding:2px 9px}
+.sev-Low{color:var(--quiet);border-style:dashed}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+.fig{padding:16px 20px;border-left:1px solid var(--rule)}
+.fig:first-child{border-left:0}
+.fig .n{font-size:44px;font-weight:800;line-height:1.05;color:var(--accent);font-variant-numeric:tabular-nums}
+.fig .l{color:var(--quiet);font-size:15px;margin-top:4px}
+.glance{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.glance strong{color:var(--accent);font-size:20px}
+.notice{border-left:0;font-weight:600}
+.samplenote{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--panel);border:1px dashed var(--quiet);border-radius:8px;padding:10px 12px 10px 16px}
+
+/* findings */
+.filters{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg .btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ownerfilter{display:grid;gap:4px;font-size:14px;font-weight:600;min-width:200px}
+.group{display:grid;gap:8px}
+.grouphead{display:flex;gap:10px;align-items:center;font-size:17px;font-weight:600}
+.summary{display:grid;gap:12px}
+.summary ol{margin:0;padding-left:24px}
+.summary li+li{margin-top:4px}
+.drafttag{font-size:14px;font-weight:600;color:var(--quiet)}
+.ai-box{border:1px solid var(--ink);border-radius:8px;padding:14px 16px;display:grid;gap:10px;background:var(--panel)}
+.err{color:var(--accent);font-weight:600}
+details{background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+details>summary{cursor:pointer;font-weight:600;padding:12px 16px;min-height:44px;list-style-position:inside}
+details>.inner{padding:4px 16px 18px;display:grid;gap:14px}
+.rulelist{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.rulelist li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start}
+.pair{border:1px solid var(--rule);border-radius:8px;padding:12px;display:grid;gap:10px}
+.pair-head{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.check{display:inline-flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+.pair-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px 14px;align-items:start}
+.pair-x{align-self:center;color:var(--quiet);font-weight:600;padding-top:20px}
+.pair-side{display:grid;gap:6px}
+.inline-field{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.inline-field input{width:110px}
+pre.formula{margin:0;white-space:pre-wrap;font:inherit}
+
+/* register */
+.checkins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ci{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;display:grid;gap:10px;align-content:start}
+.ci-head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.ci-head h4{margin:0;font-size:17px;font-weight:800}
+.msg{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:15px;line-height:1.45;background:var(--page);border-radius:6px;padding:12px 14px;max-height:340px;overflow:auto}
+
+/* dialogs and toast */
+dialog{border:1px solid var(--rule);border-radius:10px;background:var(--panel);color:var(--ink);padding:0;width:min(820px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg{padding:20px;display:grid;gap:14px}
+.dlg h2{font-size:24px;font-weight:800;line-height:1.1}
+.dlg-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.mapgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.radios{display:grid;gap:2px;border:0;padding:0;margin:0}
+.radios legend{font-weight:600;margin-bottom:2px}
+.radios label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.radios input{width:20px;height:20px;min-height:0;accent-color:var(--accent);margin:0}
+.preview th,.preview td{font-size:14px;padding:6px 8px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;margin:0 auto;max-width:560px;background:var(--ink);color:var(--page);border-radius:8px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:50;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .18s,transform .18s}
+#toast.show{opacity:1;pointer-events:auto;transform:none}
+#toast .btn{background:transparent;color:var(--page);border-color:var(--quiet)}
+#toast span{padding:10px 0}
+
+footer.foot{border-top:1px solid var(--rule);padding:22px 0 80px}
+footer .wrap{display:grid;gap:6px}
+footer a{font-weight:600}
+
+/* stacked layouts */
+@media (max-width:1099px){
+  .rec{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .f-name{grid-column:span 4}.f-flags{grid-column:span 2;grid-row:auto}
+  .f-type,.f-platform,.f-owner,.f-approver,.f-runs,.f-auto{grid-column:span 3}
+  .f-data,.f-created,.f-reviewed{grid-column:span 2}
+  .f-systems,.f-purpose{grid-column:1/-1}
+}
+@media (max-width:980px){
+  .stack thead,.stack colgroup{display:none}
+  .stack,.stack tbody{display:block}
+  .stack tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 14px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+  .stack tbody tr:last-child{border-bottom:0}
+  .stack td{display:block;border:0;padding:0}
+  .stack td.full{grid-column:1/-1}
+  .stack td[data-label]::before{content:attr(data-label);display:block;font-size:13px;color:var(--quiet);font-weight:600;margin:2px 0 2px 2px}
+  .stack .dates{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .stack .flagcell{align-content:end}
+  .checkins{grid-template-columns:minmax(0,1fr)}
+  .mapgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:700px){
+  .fstack thead{display:none}
+  .fstack,.fstack tbody{display:block}
+  .fstack tr{display:grid;gap:6px;padding:12px 14px;border-bottom:1px solid var(--rule)}
+  .fstack tbody tr:last-child{border-bottom:0}
+  .fstack td{display:block;border:0;padding:0}
+  .fstack td[data-label]::before{content:attr(data-label);display:block;font-size:13px;color:var(--quiet);font-weight:600}
+  .pair-grid{grid-template-columns:minmax(0,1fr)}
+  .pair-x{padding-top:0}
+}
+@media (max-width:560px){
+  .stack tr{grid-template-columns:minmax(0,1fr)}
+  .stack td{grid-column:1/-1}
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fig{padding:14px 16px}
+  .fig:nth-child(3){border-left:0}
+  .fig:nth-child(n+3){border-top:1px solid var(--rule)}
+  .fig .n{font-size:36px}
+  .mapgrid{grid-template-columns:minmax(0,1fr)}
+  .rulelist li{grid-template-columns:minmax(0,1fr);gap:4px}
+  .rec{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}
+  .f-name,.f-flags,.f-type,.f-runs,.f-auto,.f-systems,.f-purpose{grid-column:1/-1}
+  .f-platform,.f-data,.f-owner,.f-approver,.f-created,.f-reviewed{grid-column:span 1}
+  .f-flags .flags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .f-flags{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .f-flags>.lab{display:none}
+  .datactl .status{flex-basis:100%}
+}
+@media (max-width:480px){
+  .tab{padding:0 8px;font-size:15px;gap:5px}
+  .wide-only{display:none}
+  .narrow-only{display:inline}
+  .brand .purpose{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Agent Roster</h1>
+      <p class="purpose">Every AI agent needs an owner. See which ones don't, and which can reach too much.</p>
+    </div>
+    <div class="datactl">
+      <span class="status" id="save-status" role="status">Saved in this browser</span>
+      <button class="btn" id="copy-data" type="button" data-act="copy-data">Copy data</button>
+      <button class="btn" id="paste-data" type="button" data-act="paste-open">Paste data</button>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Views">
+  <div class="wrap">
+    <a class="tab" id="tab-agents" href="#agents"><span class="wide-only">AI inventory</span><span class="narrow-only">Inventory</span> <span class="count" id="count-agents"></span></a>
+    <a class="tab" id="tab-people" href="#people">People <span class="count" id="count-people"></span></a>
+    <a class="tab" id="tab-findings" href="#findings">Findings <span class="count" id="count-findings"></span></a>
+    <a class="tab" id="tab-register" href="#register">Register</a>
+  </div>
+</nav>
+
+<main id="main">
+  <div class="wrap">
+    <section class="view" id="view-agents" aria-labelledby="h-agents">
+      <div class="viewhead">
+        <h2 id="h-agents">AI inventory</h2>
+        <p>Every AI agent, custom GPT, automation, MCP server, shared skill, browser extension and employee-built app that can reach a company system: who owns it, whose account it runs as, and what it can reach. Edit any field. Changes save as you type.</p>
+      </div>
+      <div id="sample-note"></div>
+      <p class="glance" id="agents-glance"></p>
+      <div class="toolbar">
+        <label class="sr" for="agent-search">Search the inventory</label>
+        <input class="search" id="agent-search" type="search" placeholder="Search by name, type, owner or system" autocomplete="off">
+        <button class="btn primary" id="agent-add" type="button" data-act="agent-add">Add item</button>
+        <button class="btn" id="agent-import" type="button" data-act="import-open" data-kind="agent">Import CSV</button>
+      </div>
+      <div id="agents-table"></div>
+    </section>
+
+    <section class="view" id="view-people" aria-labelledby="h-people" hidden>
+      <div class="viewhead">
+        <h2 id="h-people">People</h2>
+        <p>The people who own items in the inventory, whether they're still in the same job, and the systems each may use. List a person's systems to check their items against them. Leave them empty to skip that check.</p>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="person-add" type="button" data-act="person-add">Add person</button>
+        <button class="btn" id="person-import" type="button" data-act="import-open" data-kind="person">Import CSV</button>
+      </div>
+      <div id="people-table"></div>
+      <div id="people-missing"></div>
+    </section>
+
+    <section class="view" id="view-findings" aria-labelledby="h-findings" hidden>
+      <div class="viewhead">
+        <h2 id="h-findings">Findings</h2>
+        <p class="notice" id="f-disclaimer">A review of the list you entered: not an audit, and it doesn't change any permissions.</p>
+      </div>
+      <div id="f-figures"></div>
+      <div id="f-unlisted"></div>
+      <div id="f-summary"></div>
+      <div id="f-filters"></div>
+      <div id="f-list"></div>
+      <details id="f-rules">
+        <summary>Rules: review window and separation-of-duties pairs</summary>
+        <div class="inner" id="f-rules-body"></div>
+      </details>
+      <details id="f-how">
+        <summary>How this is worked out</summary>
+        <div class="inner" id="f-how-body"></div>
+      </details>
+    </section>
+
+    <section class="view" id="view-register" aria-labelledby="h-register" hidden>
+      <div class="viewhead">
+        <h2 id="h-register">Register</h2>
+        <p>The AI inventory as a clean list, for boards, customers or auditors who ask for an AI inventory with an owner for every tool. Plus a check-in message for each owner asking them to keep, change or switch off each item.</p>
+      </div>
+      <p class="glance" id="reg-glance"></p>
+      <div class="toolbar">
+        <button class="btn primary" id="reg-copy-csv" type="button" data-act="copy-register">Copy AI inventory as CSV</button>
+      </div>
+      <div id="reg-table"></div>
+      <div class="viewhead">
+        <h3>Vendors and platforms</h3>
+        <p>Each platform or vendor in the inventory, how many items use it, and the most sensitive data any of them touches.</p>
+      </div>
+      <div id="vendors"></div>
+      <div class="viewhead">
+        <h3>Owner check-ins</h3>
+        <p>One message per owner, listing their items. Copy it into an email or chat.</p>
+      </div>
+      <div id="checkins"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p><a href="https://tier4intelligence.com" target="_blank" rel="noopener">Made by Tier 4 Intelligence</a></p>
+    <p class="quiet small">Your data stays in this browser. Nothing you enter is sent anywhere.</p>
+  </div>
+</footer>
+
+<datalist id="people-list"></datalist>
+<datalist id="platform-list"></datalist>
+<datalist id="system-list"></datalist>
+
+<dialog id="import-dialog" aria-labelledby="imp-title">
+  <form class="dlg" id="imp-form" novalidate>
+    <h2 id="imp-title">Import agents from CSV</h2>
+    <p class="quiet" id="imp-help"></p>
+    <div class="toolbar">
+      <input class="sr" id="imp-file" type="file" accept=".csv,.tsv,.txt,text/csv">
+      <label class="btn" for="imp-file">Choose a .csv file</label>
+      <button class="btn plain" id="imp-template" type="button" data-act="copy-template">Copy a blank template</button>
+    </div>
+    <label class="field" for="imp-text">Or paste CSV here (first row is the headers)
+      <textarea id="imp-text" rows="6" spellcheck="false"></textarea>
+    </label>
+    <div id="imp-map"></div>
+    <div id="imp-preview"></div>
+    <fieldset class="radios" id="imp-mode">
+      <legend>What to do with it</legend>
+      <label><input type="radio" name="imp-mode" id="imp-mode-add" value="add" checked> Add to the list. A row with a name already here updates that one.</label>
+      <label><input type="radio" name="imp-mode" id="imp-mode-replace" value="replace"> Replace the whole list</label>
+    </fieldset>
+    <div class="dlg-actions">
+      <button class="btn" id="imp-cancel" type="button" data-act="dialog-close" data-dialog="import-dialog">Cancel</button>
+      <button class="btn primary" id="imp-go" type="submit" disabled>Import</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="paste-dialog" aria-labelledby="paste-title">
+  <form class="dlg" id="paste-form" novalidate>
+    <h2 id="paste-title">Paste data</h2>
+    <p class="quiet">Paste data you copied from Agent Roster with Copy data. It replaces everything here.</p>
+    <label class="field" for="paste-text">Data
+      <textarea id="paste-text" rows="9" spellcheck="false"></textarea>
+    </label>
+    <p class="err" id="paste-error" role="alert"></p>
+    <div id="paste-confirm" class="ai-box" hidden>
+      <p id="paste-confirm-text"></p>
+      <div class="dlg-actions">
+        <button class="btn" id="paste-back" type="button" data-act="paste-back">Back</button>
+        <button class="btn primary" id="paste-replace" type="button" data-act="paste-replace">Replace my data</button>
+      </div>
+    </div>
+    <div class="dlg-actions" id="paste-actions">
+      <button class="btn" id="paste-cancel" type="button" data-act="dialog-close" data-dialog="paste-dialog">Cancel</button>
+      <button class="btn primary" id="paste-check" type="submit">Check and continue</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="copy-dialog" aria-labelledby="copy-title">
+  <div class="dlg">
+    <h2 id="copy-title">Copy by hand</h2>
+    <p class="quiet">This browser didn't let the page copy. The text is selected below: press Ctrl+C or Cmd+C, or long-press to copy.</p>
+    <label class="sr" for="copy-text">Text to copy</label>
+    <textarea id="copy-text" rows="12" readonly spellcheck="false"></textarea>
+    <div class="dlg-actions">
+      <button class="btn primary" id="copy-close" type="button" data-act="dialog-close" data-dialog="copy-dialog">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+  /* ------------------------------------------------------------------
+     Constants and app-wide variables (declared first, used below)
+     ------------------------------------------------------------------ */
+  const SLUG = 'agent-roster';
+  const LS_KEY = 't4-agent-roster-v1';
+  const LEVELS = ['Read', 'Write', 'Admin'];
+  const RANK = { Read: 1, Write: 2, Admin: 3 };
+  const STATUSES = ['Active', 'Left', 'Changed role'];
+  const SEVS = ['Critical', 'High', 'Medium', 'Low'];
+  const VIEWS = ['agents', 'people', 'findings', 'register'];
+  const PLATFORMS = ['ChatGPT', 'Claude', 'Copilot Studio', 'Gemini', 'Zapier', 'n8n', 'Make', 'Power Automate', 'Replit', 'Internal'];
+  const TYPES = ['Agent', 'Custom GPT or project', 'Automation', 'MCP server', 'Shared skill or plugin', 'Browser extension', 'Employee-built app'];
+  const RUN_SERVICE = 'Own service account', RUN_OWNER = "Owner's login or token", RUN_SHARED = 'Shared account', RUN_UNKNOWN = 'Unknown';
+  const RUNS = [RUN_SERVICE, RUN_OWNER, RUN_SHARED, RUN_UNKNOWN];
+  const ACT_ALONE = 'Acts on its own', ACT_RECOMMEND = 'Recommends only', ACT_APPROVAL = 'Approval for each action';
+  const AUTONOMY = [ACT_ALONE, ACT_RECOMMEND, ACT_APPROVAL];
+  const DATA = ['None', 'Internal', 'Customer', 'Financial', 'Personal'];   // in order of sensitivity
+  const SENSITIVE = ['Customer', 'Financial', 'Personal'];
+
+  let state = null;
+  let view = 'agents';
+  let F = [];
+  let started = false;
+  let localOK = false, cloudRef = null, cloudOK = false, cloudTried = false;
+  let dirty = false, writing = false, writeAgain = false, saveTimer = null;
+  let claudeSample = null, aiBusy = false, aiDraft = null, aiError = '', aiToken = 0;
+  let fsev = 'all', fowner = 'all';
+  let toastTimer = null, undoFn = null;
+  let renameFrom = {};
+  let imp = { kind: 'agent', headers: [], rows: [], map: {} };
+  let impTimer = null;
+  let pastePending = null;
+
+  /* ------------------------------------------------------------------
+     Small helpers
+     ------------------------------------------------------------------ */
+  const $ = id => document.getElementById(id);
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function uid(p) { return p + Math.random().toString(36).slice(2, 10); }
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function dateStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayStr() { return dateStr(new Date()); }
+  function parseLocal(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return isNaN(d) ? null : d;
+  }
+  function daysAgoStr(n) { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return dateStr(d); }
+  function daysBetween(a, b) {
+    const da = parseLocal(a), db = parseLocal(b);
+    if (!da || !db) return null;
+    return Math.round((Date.UTC(db.getFullYear(), db.getMonth(), db.getDate()) - Date.UTC(da.getFullYear(), da.getMonth(), da.getDate())) / 86400000);
+  }
+  function norm(s) { return String(s ?? '').trim().replace(/\s+/g, ' ').toLowerCase(); }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+  function listText(arr) {
+    if (arr.length <= 1) return arr.join('');
+    return arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
+  }
+  function shortList(names, max = 4) {
+    const u = [...new Set(names)];
+    if (u.length <= max) return listText(u);
+    return listText(u.slice(0, max).concat([(u.length - max) + ' more']));
+  }
+  function slug(s) { return norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x'; }
+  function clone(o) { try { return structuredClone(o); } catch (e) { return JSON.parse(JSON.stringify(o)); } }
+  function safeId(v) { return String(v || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); }
+  function agentLabel(a) { return a.name.trim() || 'Unnamed agent'; }
+  function fmtSys(s) { return s.sys + ': ' + s.level; }
+
+  function normDate(v) {
+    v = String(v ?? '').trim();
+    if (!v) return '';
+    let m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(v);
+    if (m) return mk(+m[1], +m[2], +m[3]);
+    m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/.exec(v);
+    if (m) {
+      let y = +m[3]; if (y < 100) y += 2000;
+      let mo = +m[1], d = +m[2];
+      if (mo > 12 && d <= 12) { const t = mo; mo = d; d = t; }
+      return mk(y, mo, d);
+    }
+    return '';
+    function mk(y, mo, d) {
+      const dt = new Date(y, mo - 1, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return '';
+      return dateStr(dt);
+    }
+  }
+
+  function parseLevel(s) {
+    const t = norm(s);
+    if (!t) return null;
+    if (/^(a|admin|administrator|owner|full|full access|manage|manager|superuser|root|all)$/.test(t)) return 'Admin';
+    if (/^(w|write|writer|edit|editor|rw|read\/write|read-write|readwrite|modify|create|send|post|update|contribute)$/.test(t)) return 'Write';
+    if (/^(r|read|reader|view|viewer|read only|read-only|readonly|ro|see|list)$/.test(t)) return 'Read';
+    return null;
+  }
+  function cleanSysName(s) { return String(s ?? '').trim().replace(/\s+/g, ' ').replace(/^["']|["']$/g, '').slice(0, 60); }
+
+  // "CRM:write; Email:read" -> [{sys:'CRM', level:'Write', given:true}, ...]
+  function parseSystems(text) {
+    return String(text ?? '').split(/[;|,\n]+/).map(t => t.trim()).filter(Boolean).map(t => {
+      const m = t.match(/^(.*?)\s*[:=]\s*([A-Za-z/ -]+)$/) || t.match(/^(.*?)\s*\(\s*([A-Za-z/ -]+)\s*\)$/) || t.match(/^(.*?)\s+-\s+([A-Za-z/ -]+)$/);
+      let sys = t, level = null;
+      if (m) { const lv = parseLevel(m[2]); if (lv) { sys = m[1]; level = lv; } }
+      return { sys: cleanSysName(sys), level: level || 'Read', given: !!level };
+    }).filter(x => x.sys);
+  }
+  function mergeSystems(list) {
+    const out = [];
+    list.forEach(s => {
+      const ex = out.find(o => norm(o.sys) === norm(s.sys));
+      if (!ex) out.push({ sys: s.sys, level: s.level });
+      else if (RANK[s.level] > RANK[ex.level]) ex.level = s.level;
+    });
+    return out;
+  }
+  function parseType(s) {
+    const t = norm(s);
+    const exact = TYPES.find(x => norm(x) === t);
+    if (exact) return exact;
+    if (/mcp/.test(t)) return 'MCP server';
+    if (/(skill|plugin)/.test(t)) return 'Shared skill or plugin';
+    if (/(extension|browser|add-on|addon)/.test(t)) return 'Browser extension';
+    if (/(app|application)/.test(t)) return 'Employee-built app';
+    if (/(gpt|project|gem|notebook)/.test(t)) return 'Custom GPT or project';
+    if (/(automation|zap|workflow|flow|script|scenario|integration)/.test(t)) return 'Automation';
+    return 'Agent';
+  }
+  function parseRunsAs(s) {
+    const t = norm(s);
+    const exact = RUNS.find(x => norm(x) === t);
+    if (exact) return exact;
+    if (/(service|bot account|app account|system account|own account|dedicated|machine)/.test(t)) return RUN_SERVICE;
+    if (/(shared|team|generic|common)/.test(t)) return RUN_SHARED;
+    if (/(owner|personal|own login|own token|user token|my |^my$|mine|builder|delegated|individual|person)/.test(t)) return RUN_OWNER;
+    return RUN_UNKNOWN;
+  }
+  function parseAutonomy(s) {
+    const t = norm(s);
+    if (!t) return '';
+    const exact = AUTONOMY.find(x => norm(x) === t);
+    if (exact) return exact;
+    if (/(approv|each action|confirm|sign.?off)/.test(t)) return ACT_APPROVAL;
+    if (/(recommend|suggest|draft|advis|person acts|human acts|assist|read.?only)/.test(t)) return ACT_RECOMMEND;
+    if (/(own|auto|alone|unattended|acts|independent)/.test(t)) return ACT_ALONE;
+    return '';
+  }
+  function dataRank(d) { return DATA.indexOf(d); }
+  // "Customer; Financial" -> "Financial": keeps the most sensitive category named.
+  function parseData(s) {
+    const t = norm(s);
+    if (!t) return '';
+    let best = '';
+    const consider = d => { if (dataRank(d) > dataRank(best)) best = d; };
+    t.split(/[;,|/]+|\band\b/).map(x => x.trim()).filter(Boolean).forEach(x => {
+      const exact = DATA.find(d => norm(d) === x);
+      if (exact) consider(exact);
+      else if (/(personal|pii|employee|hr\b|health|staff)/.test(x)) consider('Personal');
+      else if (/(financ|payment|bank|payroll|money|accounting)/.test(x)) consider('Financial');
+      else if (/(customer|client)/.test(x)) consider('Customer');
+      else if (/(internal|company|confidential)/.test(x)) consider('Internal');
+      else if (/(none|no data|public|nothing)/.test(x)) consider('None');
+    });
+    return best;
+  }
+  function parseStatus(s) {
+    const t = norm(s);
+    if (!t) return 'Active';
+    if (/(left|leaver|departed|terminated|gone|former|inactive|offboard|resigned|^ex)/.test(t)) return 'Left';
+    if (/(changed|moved|transfer|new role|role change|promoted|reassigned)/.test(t)) return 'Changed role';
+    return 'Active';
+  }
+
+  /* ------------------------------------------------------------------
+     State shape, sample data and migration
+     ------------------------------------------------------------------ */
+  function defaultSod() {
+    return [
+      { id: uid('s'), on: true,
+        a: { duty: 'Create vendor', systems: [{ sys: 'ERP', level: 'Write' }, { sys: 'Vendor portal', level: 'Write' }] },
+        b: { duty: 'Approve payment', systems: [{ sys: 'Payments', level: 'Write' }, { sys: 'Bank', level: 'Write' }] } },
+      { id: uid('s'), on: true,
+        a: { duty: 'Edit payroll', systems: [{ sys: 'Payroll', level: 'Write' }] },
+        b: { duty: 'Approve payroll', systems: [{ sys: 'Payroll approvals', level: 'Write' }] } },
+      { id: uid('s'), on: true,
+        a: { duty: 'Create user', systems: [{ sys: 'HRIS', level: 'Write' }] },
+        b: { duty: 'Grant access', systems: [{ sys: 'Directory', level: 'Admin' }] } }
+    ];
+  }
+  function emptyState() {
+    return { v: 1, agents: [], people: [], sod: defaultSod(), reviewDays: 90, aiSummary: null };
+  }
+
+  // Fictional mid-size company. Dates are set relative to the day the sample loads.
+  const SAMPLE_PEOPLE = [
+    ['Dana Whitfield', 'Active', 'ERP: Write; Payments: Write; Email: Write; Expenses: Write; Inventory: Write'],
+    ['Sam Okafor', 'Left', ''],
+    ['Aisha Kamara', 'Active', 'CRM: Write; Email: Write'],
+    ['Leo Marsh', 'Active', 'Directory: Admin; Service desk: Admin; Email: Write; HRIS: Read'],
+    ['Tom Becker', 'Active', 'HRIS: Write; Payroll: Write; Service desk: Write'],
+    ['Priya Raman', 'Changed role', 'Finance drive: Read; ERP: Read; CRM: Read; Service desk: Read']
+  ];
+  // name, type, platform, owner, systems, purpose, created (days ago), last reviewed (days ago, null = never),
+  // runs as, autonomy, approved by, data it touches
+  const SAMPLE_AGENTS = [
+    ['Invoice matcher', 'Automation', 'Zapier', 'Dana Whitfield', 'ERP: Write; Payments: Write; Email: Read', 'Matches supplier invoices to purchase orders and queues them for payment', 410, 37, RUN_SERVICE, ACT_ALONE, 'Leo Marsh', 'Financial'],
+    ['Vendor onboarding bot', 'Automation', 'n8n', 'Sam Okafor', 'ERP: Write; Vendor portal: Write; Email: Write', 'Creates new supplier records from the intake form', 560, 286, RUN_SHARED, ACT_ALONE, 'Dana Whitfield', 'Financial'],
+    ['Sales follow-up writer', 'Custom GPT or project', 'ChatGPT', 'Aisha Kamara', 'CRM: Read; Email: Write', 'Drafts follow-up emails after sales calls', 200, 26, RUN_OWNER, ACT_RECOMMEND, 'Leo Marsh', 'Customer'],
+    ['Pipeline cleaner', 'Automation', 'Zapier', 'Aisha Kamara', 'CRM: Admin', 'Merges duplicate accounts and fixes deal stage names', 150, 64, RUN_SERVICE, ACT_ALONE, 'Leo Marsh', 'Customer'],
+    ['Access request triage', 'Agent', 'Copilot Studio', 'Leo Marsh', 'Directory: Admin; Service desk: Write', 'Reads access requests and adds people to groups', 320, 70, RUN_SERVICE, ACT_APPROVAL, 'Dana Whitfield', 'Personal'],
+    ['Payroll checker', 'Automation', 'Internal', 'Tom Becker', 'Payroll: Read; HRIS: Read', 'Flags payroll lines that differ a lot from last month', 95, null, RUN_UNKNOWN, ACT_RECOMMEND, 'Dana Whitfield', 'Personal'],
+    ['Board pack drafter', 'Custom GPT or project', 'Claude', 'Priya Raman', 'Finance drive: Read; ERP: Read', 'Drafts the monthly board pack from finance files', 300, 135, RUN_SHARED, ACT_RECOMMEND, 'Dana Whitfield', 'Financial'],
+    ['Churn notes', 'Custom GPT or project', 'Claude', 'Priya Raman', 'CRM: Read; Service desk: Read', '', 120, 55, RUN_OWNER, ACT_RECOMMEND, 'Leo Marsh', 'Customer'],
+    ['Contract summariser', 'Custom GPT or project', 'ChatGPT', '', 'Document store: Read; Email: Read', 'Summarises supplier contracts before their renewal dates', 260, null, RUN_UNKNOWN, ACT_RECOMMEND, '', 'Internal'],
+    ['Ticket first reply', 'Agent', 'Copilot Studio', 'Leo Marsh', 'Service desk: Write; Email: Write', 'Sends first replies to common support tickets', 180, 17, RUN_SERVICE, ACT_ALONE, '', 'Customer'],
+    ['Expense receipt reader', 'Automation', 'n8n', 'Dana Whitfield', 'Expenses: Write; Email: Read', 'Reads receipts from the expenses inbox and fills in claims', 340, 250, RUN_SERVICE, ACT_ALONE, 'Leo Marsh', 'Financial'],
+    ['New starter checklist', 'Automation', 'Internal', 'Tom Becker', 'HRIS: Read; Service desk: Write', 'Opens IT tickets for each new starter', 400, 60, RUN_SERVICE, ACT_ALONE, 'Leo Marsh', 'Personal'],
+    ['CRM MCP server', 'MCP server', 'Internal', 'Aisha Kamara', 'CRM: Write', 'Lets AI assistants look up and update CRM records', 45, 20, RUN_OWNER, ACT_APPROVAL, 'Leo Marsh', 'Customer'],
+    ['Brand and pricing skill', 'Shared skill or plugin', 'Claude', 'Aisha Kamara', '', 'Shared instructions for writing proposals in house style and pricing', 210, 100, RUN_SHARED, ACT_RECOMMEND, 'Leo Marsh', 'Internal'],
+    ['Warehouse slotting app', 'Employee-built app', 'Replit', 'Dana Whitfield', 'ERP: Read; Inventory: Write', 'Suggests bin locations and moves stock records to match', 75, 30, RUN_UNKNOWN, ACT_ALONE, '', 'Internal']
+  ];
+  function sampleAgents() {
+    return SAMPLE_AGENTS.map(r => ({
+      id: uid('a'), name: r[0], type: r[1], platform: r[2], owner: r[3], systems: mergeSystems(parseSystems(r[4])),
+      purpose: r[5], created: daysAgoStr(r[6]), reviewed: r[7] == null ? '' : daysAgoStr(r[7]),
+      runsAs: r[8], autonomy: r[9], approver: r[10], data: r[11], sample: true
+    }));
+  }
+  function samplePeople() {
+    return SAMPLE_PEOPLE.map(r => ({ id: uid('p'), name: r[0], status: r[1], access: mergeSystems(parseSystems(r[2])), sample: true }));
+  }
+  function sampleState() {
+    const s = emptyState();
+    s.agents = sampleAgents();
+    s.people = samplePeople();
+    return s;
+  }
+
+  function isState(d) { return !!d && typeof d === 'object' && Array.isArray(d.agents) && Array.isArray(d.people); }
+  function str(v, max) { return (typeof v === 'string' ? v : (v == null ? '' : String(v))).slice(0, max); }
+  function cleanSystems(list) {
+    if (typeof list === 'string') return mergeSystems(parseSystems(list));
+    if (!Array.isArray(list)) return [];
+    return mergeSystems(list.filter(x => x && typeof x === 'object').map(x => ({
+      sys: cleanSysName(x.sys),
+      level: LEVELS.includes(x.level) ? x.level : (parseLevel(x.level) || 'Read')
+    })).filter(x => x.sys));
+  }
+  function cleanAgent(o) {
+    return {
+      id: safeId(o.id) || uid('a'), name: str(o.name, 120),
+      type: TYPES.includes(o.type) ? o.type : parseType(o.type),
+      platform: str(o.platform, 80), owner: str(o.owner, 120), approver: str(o.approver, 120),
+      runsAs: RUNS.includes(o.runsAs) ? o.runsAs : parseRunsAs(o.runsAs),
+      autonomy: AUTONOMY.includes(o.autonomy) || o.autonomy === '' ? (o.autonomy || '') : parseAutonomy(o.autonomy),
+      data: DATA.includes(o.data) || o.data === '' ? (o.data || '') : parseData(o.data),
+      systems: cleanSystems(o.systems), purpose: str(o.purpose, 600),
+      created: normDate(o.created), reviewed: normDate(o.reviewed), sample: !!o.sample
+    };
+  }
+  function cleanPerson(o) {
+    return {
+      id: safeId(o.id) || uid('p'), name: str(o.name, 120),
+      status: STATUSES.includes(o.status) ? o.status : parseStatus(o.status),
+      access: cleanSystems(o.access), sample: !!o.sample
+    };
+  }
+  function cleanSide(s, fallback) {
+    s = s && typeof s === 'object' ? s : {};
+    return { duty: str(s.duty, 80) || fallback, systems: cleanSystems(s.systems) };
+  }
+  function cleanPair(o) {
+    return { id: safeId(o.id) || uid('s'), on: o.on !== false, a: cleanSide(o.a, 'Duty one'), b: cleanSide(o.b, 'Duty two') };
+  }
+  function uniqueIds(list, prefix) {
+    const seen = new Set();
+    list.forEach(x => { while (seen.has(x.id)) x.id = uid(prefix); seen.add(x.id); });
+    return list;
+  }
+  function migrate(raw) {
+    const s = emptyState();
+    if (!raw || typeof raw !== 'object') return s;
+    if (Array.isArray(raw.agents)) s.agents = uniqueIds(raw.agents.filter(o => o && typeof o === 'object').slice(0, 5000).map(cleanAgent), 'a');
+    if (Array.isArray(raw.people)) s.people = uniqueIds(raw.people.filter(o => o && typeof o === 'object').slice(0, 5000).map(cleanPerson), 'p');
+    if (Array.isArray(raw.sod)) s.sod = uniqueIds(raw.sod.filter(o => o && typeof o === 'object').slice(0, 200).map(cleanPair), 's');
+    const d = Number(raw.reviewDays);
+    if (d >= 1 && d <= 3650) s.reviewDays = Math.round(d);
+    const ai = raw.aiSummary;
+    if (ai && typeof ai === 'object' && typeof ai.summary === 'string' && Array.isArray(ai.actions)) {
+      s.aiSummary = { summary: ai.summary.slice(0, 3000), actions: ai.actions.map(x => str(x, 600)).filter(Boolean).slice(0, 3), at: normDate(ai.at) };
+    }
+    return s;
+  }
+
+  /* ------------------------------------------------------------------
+     Rules. Each check is a pure function of (agent, ctx) that returns
+     zero or more { evidence, action } objects.
+     ------------------------------------------------------------------ */
+  function buildCtx(st, today) {
+    const people = new Map();
+    st.people.forEach(p => { const k = norm(p.name); if (k && !people.has(k)) people.set(k, p); });
+    return { people, sod: st.sod.filter(p => p.on), days: st.reviewDays, today };
+  }
+  function ownerOf(a, ctx) { return ctx.people.get(norm(a.owner)) || null; }
+  function ownerStatus(a, ctx) {
+    if (!a.owner.trim()) return 'No owner';
+    const p = ownerOf(a, ctx);
+    return p ? p.status : 'Not on people list';
+  }
+  function reachText(systems) {
+    if (!systems.length) return 'no systems listed for it';
+    const by = l => systems.filter(s => s.level === l).map(s => s.sys);
+    const ad = by('Admin'), w = by('Write'), r = by('Read');
+    const segs = [];
+    if (ad.length) segs.push('has Admin on ' + listText(ad));
+    const can = [];
+    if (w.length) can.push('Write to ' + listText(w));
+    if (r.length) can.push('Read ' + listText(r));
+    if (can.length) segs.push('can ' + can.join(', and '));
+    return 'it ' + segs.join(' and ');
+  }
+  function holds(a, side) {
+    return a.systems.filter(s => side.some(r => norm(r.sys) === norm(s.sys) && RANK[s.level] >= RANK[r.level]));
+  }
+  function reviewAction(a, ctx) {
+    const p = ownerOf(a, ctx);
+    if (!a.owner.trim() || (p && p.status === 'Left')) return 'Review now, once it has a new owner.';
+    return 'Review now: ask ' + a.owner.trim() + ' to confirm keep, change or switch off.';
+  }
+
+  const RULES = [
+    {
+      id: 'owner', title: 'No owner, or owner has left', severity: 'Critical',
+      explain: () => 'No owner is named on the agent, or its owner is marked Left on the People list.',
+      check(a, ctx) {
+        if (!a.owner.trim()) return [{ evidence: 'No owner named; ' + reachText(a.systems) + '.', action: 'Assign a new owner or switch it off.' }];
+        const p = ownerOf(a, ctx);
+        if (p && p.status === 'Left') return [{ evidence: 'Owner ' + p.name.trim() + ' left; ' + reachText(a.systems) + '.', action: 'Assign a new owner or switch it off.' }];
+        return [];
+      },
+      group: n => 'Find a new owner, or switch off: ' + n + '.'
+    },
+    {
+      id: 'role', title: 'Owner changed role', severity: 'High',
+      explain: () => 'The owner is marked Changed role on the People list, so the agent needs re-approval.',
+      check(a, ctx) {
+        const p = ownerOf(a, ctx);
+        if (!p || p.status !== 'Changed role') return [];
+        return [{ evidence: 'Owner ' + p.name.trim() + ' changed role; ' + reachText(a.systems) + '. Needs re-approval.', action: 'Ask ' + p.name.trim() + ' to re-approve it for their new role, or assign a new owner.' }];
+      },
+      group: n => 'Get these re-approved, because the owner changed role: ' + n + '.'
+    },
+    {
+      id: 'exceeds', title: "Access beyond the owner's", severity: 'High',
+      explain: () => "The item has a system its owner doesn't have, or a higher level on it. Only checked when the owner's own systems are listed on People.",
+      check(a, ctx) {
+        const p = ownerOf(a, ctx);
+        if (!p || !p.access.length) return [];
+        const own = new Map(p.access.map(x => [norm(x.sys), x]));
+        const over = [];
+        a.systems.forEach(s => {
+          const o = own.get(norm(s.sys));
+          if (!o) over.push({ s, o: null });
+          else if (RANK[s.level] > RANK[o.level]) over.push({ s, o });
+        });
+        if (!over.length) return [];
+        const ev = over.map(({ s, o }) => o ? s.sys + ': item ' + s.level + ', owner only ' + o.level : s.sys + ': item ' + s.level + ', owner has none').join('; ');
+        const cuts = over.map(({ s, o }) => o ? s.sys + ' (down to ' + o.level + ')' : s.sys + ' (remove)');
+        return [{ evidence: 'Can do more than owner ' + p.name.trim() + '. ' + ev + '.', action: 'Cut access to ' + listText(cuts) + ', or get the owner\'s own access approved first.' }];
+      },
+      group: n => "Cut access back to the owner's own level on: " + n + '.'
+    },
+    {
+      id: 'sod', title: 'Separation-of-duties conflict', severity: 'High',
+      explain: () => 'One item holds both sides of a pair of duties that should be split, such as creating a vendor and approving its payment. A side counts when the item has one of its systems at that level or higher. The pairs are under Rules.',
+      check(a, ctx) {
+        const out = [];
+        ctx.sod.forEach(pair => {
+          const ha = holds(a, pair.a.systems), hb = holds(a, pair.b.systems);
+          if (!ha.length || !hb.length) return;
+          out.push({
+            evidence: 'Holds both "' + pair.a.duty + '" (' + ha.map(fmtSys).join(', ') + ') and "' + pair.b.duty + '" (' + hb.map(fmtSys).join(', ') + ').',
+            action: 'Split it into two, with different owners, or remove ' + ha.map(fmtSys).join(', ') + ' or ' + hb.map(fmtSys).join(', ') + '.'
+          });
+        });
+        return out;
+      },
+      group: n => 'Split these so no single item can do both sides of a conflicting pair of duties: ' + n + '.'
+    },
+    {
+      id: 'token', title: "Runs on a person's own login or token", severity: 'High',
+      explain: () => "Runs as is set to the owner's login or token. If that person leaves, the access goes with them, and logs show the person, not the item.",
+      check(a) {
+        if (a.runsAs !== RUN_OWNER) return [];
+        const who = a.owner.trim();
+        return [{
+          evidence: who
+            ? 'Runs on ' + who + "'s own login or token. If " + who + ' leaves, the access goes with them, and logs show ' + who + ', not this item.'
+            : "Runs on a person's own login or token, and no owner is named. Logs show that person, not this item.",
+          action: 'Move it to its own service account, with only the access it needs.'
+        }];
+      },
+      group: n => 'Move these off personal logins and onto their own service accounts: ' + n + '.'
+    },
+    {
+      id: 'unattended', title: 'Acts on its own with no approver', severity: 'High',
+      explain: () => 'Autonomy is Acts on its own, it has Write or Admin on at least one system, and nobody is named under Approved by.',
+      check(a) {
+        if (a.autonomy !== ACT_ALONE || a.approver.trim()) return [];
+        const w = a.systems.filter(s => RANK[s.level] >= RANK.Write);
+        if (!w.length) return [];
+        return [{ evidence: 'Acts on its own with ' + w.map(fmtSys).join(', ') + ', and nobody is named as approver.', action: 'Name who approved it to act alone, or make it ask for approval before each action.' }];
+      },
+      group: n => 'Name an approver, or make these ask before acting: ' + n + '.'
+    },
+    {
+      id: 'sensitive', title: 'Sensitive data with no approver', severity: 'High',
+      explain: () => 'Data it touches is Customer, Financial or Personal, and nobody is named under Approved by.',
+      check(a) {
+        if (!SENSITIVE.includes(a.data) || a.approver.trim()) return [];
+        const d = a.data.toLowerCase();
+        return [{ evidence: 'Touches ' + d + ' data, and nobody is named as approver.', action: 'Record who approved it to use ' + d + ' data, or cut its access to that data.' }];
+      },
+      group: n => 'Record who approved these to touch sensitive data: ' + n + '.'
+    },
+    {
+      id: 'admin', title: 'Admin access', severity: 'Medium',
+      explain: () => 'The item has Admin on at least one system.',
+      check(a) {
+        const ad = a.systems.filter(s => s.level === 'Admin').map(s => s.sys);
+        if (!ad.length) return [];
+        return [{ evidence: 'Admin on ' + listText(ad) + '.', action: 'Cut ' + listText(ad) + ' to Write unless Admin is needed, and note why.' }];
+      },
+      group: n => 'Cut Admin access unless it is needed on: ' + n + '.'
+    },
+    {
+      id: 'overdue', title: 'Review overdue', severity: 'Medium',
+      explain: ctx => 'Last reviewed more than ' + plural(ctx.days, 'day') + ' ago. Never reviewed counts as overdue.',
+      check(a, ctx) {
+        if (!a.reviewed) return [{ evidence: 'Never reviewed.', action: reviewAction(a, ctx) }];
+        const d = daysBetween(a.reviewed, ctx.today);
+        if (d !== null && d > ctx.days) return [{ evidence: 'Last reviewed ' + a.reviewed + ', ' + plural(d, 'day') + ' ago (limit ' + ctx.days + ').', action: reviewAction(a, ctx) }];
+        return [];
+      },
+      group: n => 'Review now: ' + n + '.'
+    },
+    {
+      id: 'runas', title: 'Runs as unknown', severity: 'Medium',
+      explain: () => 'Runs as is set to Unknown: nobody has said whose account or token it uses.',
+      check(a) {
+        if (a.runsAs !== RUN_UNKNOWN) return [];
+        const who = a.owner.trim();
+        return [{ evidence: 'Nobody has said whose account or token it uses.', action: 'Ask ' + (who || 'whoever set it up') + ' which account or token it runs as.' }];
+      },
+      group: n => 'Find out which account or token each of these uses: ' + n + '.'
+    },
+    {
+      id: 'purpose', title: 'No stated purpose', severity: 'Low',
+      explain: () => 'The purpose field is empty.',
+      check(a) {
+        if (a.purpose.trim()) return [];
+        return [{ evidence: 'No stated purpose.', action: 'Ask the owner for one line on what it does. Switch it off if nobody can say.' }];
+      },
+      group: n => 'Get a one-line purpose for: ' + n + '.'
+    }
+  ];
+
+  function runRules(st) {
+    const ctx = buildCtx(st, todayStr());
+    const out = [];
+    st.agents.forEach(a => {
+      RULES.forEach(r => {
+        let res = [];
+        try { res = r.check(a, ctx) || []; } catch (e) { res = []; }
+        res.forEach(f => out.push({
+          rule: r.id, title: r.title, severity: r.severity, agentId: a.id,
+          agent: agentLabel(a), owner: a.owner.trim(), evidence: f.evidence, action: f.action
+        }));
+      });
+    });
+    return out;
+  }
+  function sevCounts(list) {
+    const c = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+    list.forEach(f => { c[f.severity]++; });
+    return c;
+  }
+  function findingsByAgent() {
+    const m = new Map();
+    F.forEach(f => { if (!m.has(f.agentId)) m.set(f.agentId, []); m.get(f.agentId).push(f); });
+    return m;
+  }
+  function noCurrentOwnerCount() {
+    const ids = new Set(F.filter(f => f.rule === 'owner').map(f => f.agentId));
+    return ids.size;
+  }
+  function unlistedOwners() {
+    const known = new Set(state.people.map(p => norm(p.name)).filter(Boolean));
+    const m = new Map();
+    state.agents.forEach(a => {
+      const k = norm(a.owner);
+      if (!k || known.has(k)) return;
+      if (!m.has(k)) m.set(k, { name: a.owner.trim(), agents: [] });
+      m.get(k).agents.push(agentLabel(a));
+    });
+    return [...m.values()];
+  }
+
+  /* ------------------------------------------------------------------
+     Summaries: from the rules (always) and from Claude (when available)
+     ------------------------------------------------------------------ */
+  function ruleSummary() {
+    const n = state.agents.length;
+    if (!n) return { sentences: ['There is nothing in the inventory yet.'], actions: [] };
+    const c = sevCounts(F);
+    const platforms = new Set(state.agents.map(a => norm(a.platform)).filter(Boolean)).size;
+    const owners = new Set(state.agents.map(a => norm(a.owner)).filter(Boolean)).size;
+    const noOwner = noCurrentOwnerCount();
+    const withFindings = new Set(F.map(f => f.agentId));
+    const clean = state.agents.filter(a => !withFindings.has(a.id)).length;
+    const s = [];
+    s.push('There ' + (n === 1 ? 'is ' : 'are ') + plural(n, 'item') + ' in the AI inventory, across ' + plural(platforms, 'platform') + ' and ' + plural(owners, 'named owner') + '.');
+    s.push(noOwner ? noOwner + ' ' + (noOwner === 1 ? 'has' : 'have') + ' no current owner: none is named, or the owner has left.' : 'Every agent has a current owner.');
+    s.push(F.length ? 'The rules found ' + plural(F.length, 'finding') + ': ' + c.Critical + ' critical, ' + c.High + ' high, ' + c.Medium + ' medium and ' + c.Low + ' low.' : 'The rules found nothing to flag.');
+    const top = RULES.map(r => ({ r, n: new Set(F.filter(f => f.rule === r.id).map(f => f.agentId)).size })).sort((x, y) => y.n - x.n)[0];
+    if (top && top.n) s.push('The most common is "' + top.r.title.toLowerCase() + '", on ' + plural(top.n, 'item') + '.');
+    s.push(clean === n ? 'No item has a finding.' : plural(clean, 'item') + ' ' + (clean === 1 ? 'has' : 'have') + ' no findings.');
+    // Next steps: rule groups ranked by severity, then by how many items they cover.
+    const actions = RULES.map((r, i) => ({ r, i, names: [...new Set(F.filter(f => f.rule === r.id).map(f => f.agent))] }))
+      .filter(g => g.names.length)
+      .sort((x, y) => SEVS.indexOf(x.r.severity) - SEVS.indexOf(y.r.severity) || y.names.length - x.names.length || x.i - y.i)
+      .slice(0, 3)
+      .map(g => g.r.group(shortList(g.names)));
+    return { sentences: s, actions };
+  }
+  function ruleSummaryText() {
+    const r = ruleSummary();
+    return r.sentences.join(' ') + (r.actions.length ? '\n\nNext steps:\n' + r.actions.map((a, i) => (i + 1) + '. ' + a).join('\n') : '');
+  }
+  function buildPrompt() {
+    const ctx = buildCtx(state, todayStr());
+    const c = sevCounts(F);
+    const data = {
+      today: todayStr(),
+      counts: { items: state.agents.length, critical: c.Critical, high: c.High, medium: c.Medium, low: c.Low, itemsWithoutCurrentOwner: noCurrentOwnerCount(), reviewWindowDays: state.reviewDays },
+      findings: F.slice(0, 150).map(f => ({ severity: f.severity, item: f.agent, owner: f.owner || 'none', problem: f.title, evidence: f.evidence })),
+      items: state.agents.slice(0, 150).map(a => ({ name: agentLabel(a), type: a.type, platform: a.platform, owner: a.owner.trim() || 'none', ownerStatus: ownerStatus(a, ctx), approvedBy: a.approver.trim() || 'none', runsAs: a.runsAs, autonomy: a.autonomy || 'not set', data: a.data || 'not set', systems: a.systems.map(fmtSys).join('; '), lastReviewed: a.reviewed || 'never' }))
+    };
+    return [
+      'You are writing for the leadership team of a company. The data below is an inventory of AI agents, custom GPTs, automations, MCP servers, shared skills, browser extensions and employee-built apps that someone at the company entered by hand, checked by fixed rules. It is a review of that list, not an audit, and nothing has been changed.',
+      '',
+      'Write:',
+      '- "summary": exactly 5 plain sentences on where things stand: how many items there are, how many lack a current owner, the most serious problems, and why they matter to the business. Use only facts in the data. Do not invent numbers, names, costs or causes. No hype and no jargon.',
+      '- "actions": the 3 most important things to do next, most important first. One sentence each, naming the items or owners they apply to.',
+      '',
+      'Reply with JSON only, no other text, in exactly this shape:',
+      '{"summary": "Sentence one. Sentence two. Sentence three. Sentence four. Sentence five.", "actions": ["First action.", "Second action.", "Third action."]}',
+      '',
+      'Data:',
+      JSON.stringify(data, null, 1)
+    ].join('\n');
+  }
+  function validateAi(out) {
+    if (!out || typeof out !== 'object') return null;
+    let summary = out.summary;
+    if (Array.isArray(summary)) summary = summary.filter(x => typeof x === 'string').join(' ');
+    if (typeof summary !== 'string' || !summary.trim()) return null;
+    if (!Array.isArray(out.actions)) return null;
+    const actions = out.actions.map(x => typeof x === 'string' ? x.trim() : (x && typeof x.action === 'string' ? x.action.trim() : '')).filter(Boolean).slice(0, 3).map(x => x.slice(0, 600));
+    if (!actions.length) return null;
+    return { summary: summary.trim().slice(0, 3000), actions };
+  }
+  async function ask(prompt) {
+    try {
+      if (typeof claudeSample.json === 'function') return await claudeSample.json(prompt, { modelTier: 'default' });
+      const r = await claudeSample(prompt, { modelTier: 'default' });
+      return JSON.parse(String(r.text).trim().replace(/^```(json)?|```$/g, ''));
+    } catch (e) {
+      if (e && e.code === 'not_granted') { claudeSample = null; renderSummary(); }
+      throw e;
+    }
+  }
+  async function askSummary() {
+    if (!claudeSample || aiBusy) return;
+    const token = ++aiToken;
+    aiBusy = true; aiError = ''; aiDraft = null;
+    renderSummary();
+    try {
+      const out = await ask(buildPrompt());
+      if (token !== aiToken) return;
+      const v = validateAi(out);
+      if (!v) throw { code: 'bad_shape' };
+      aiDraft = v;
+    } catch (e) {
+      if (token !== aiToken) return;
+      aiError = e && e.code === 'rate_limited' ? 'Claude is busy: try again in a minute.' : "Claude couldn't answer: try again in a minute.";
+    }
+    aiBusy = false;
+    renderSummary();
+  }
+  function initAI() {
+    (async () => {
+      try { claudeSample = (await self.claude?.use?.('sample')) || null; } catch (e) { claudeSample = null; }
+      try { renderSummary(); } catch (e) { /* keep going */ }
+    })();
+  }
+
+  /* ------------------------------------------------------------------
+     Storage: hot snapshot, localStorage, private Claude storage
+     ------------------------------------------------------------------ */
+  function testLocal() {
+    try { localStorage.setItem(LS_KEY + '-test', '1'); localStorage.removeItem(LS_KEY + '-test'); return true; } catch (e) { return false; }
+  }
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return null;
+      const d = JSON.parse(raw);
+      if (isState(d && d.state)) return d.state;
+      if (isState(d)) return d;
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ v: 1, at: Date.now(), state })); localOK = true; }
+    catch (e) { localOK = false; }
+  }
+  function changed() {
+    dirty = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 600);
+  }
+  function saveNow() {
+    clearTimeout(saveTimer); saveTimer = null;
+    saveLocal();
+    if (cloudRef) writeCloud();
+    storageStatus();
+  }
+  async function writeCloud() {
+    if (writing) { writeAgain = true; return; }
+    writing = true;
+    try { await cloudRef.set({ v: 1, at: Date.now(), state: JSON.parse(JSON.stringify(state)) }); cloudOK = true; }
+    catch (e) { cloudOK = false; }
+    writing = false;
+    storageStatus();
+    if (writeAgain) { writeAgain = false; writeCloud(); }
+  }
+  async function connectCloud() {
+    if (cloudTried) return;
+    cloudTried = true;
+    try {
+      const use = self.claude?.use;
+      const [db, user] = use ? await Promise.all([use('db'), use('user')]) : [null, null];
+      if (!db || !user) return;
+      const id = await user.id();
+      if (!id) return;
+      const ref = db.doc('data/users/' + id + '/' + SLUG);
+      const snap = await ref.get();
+      cloudRef = ref;
+      const d = snap && snap.exists ? snap.data() : null;
+      if (d && isState(d.state)) {
+        cloudOK = true;
+        if (!dirty) { state = migrate(clone(d.state)); saveLocal(); render(); }
+        else writeCloud();
+      } else if (dirty) {
+        writeCloud();
+      }
+      storageStatus();
+    } catch (e) { /* stay on browser storage */ }
+  }
+  function storageStatus() {
+    const el = $('save-status');
+    if (!el) return;
+    el.textContent = cloudOK ? 'Saved to your Claude account' : localOK ? 'Saved in this browser' : 'Not saved: copy your data before closing';
+  }
+
+  /* ------------------------------------------------------------------
+     Rendering
+     ------------------------------------------------------------------ */
+  function safe(boxId, fn) {
+    try { fn(); }
+    catch (e) {
+      const box = $(boxId);
+      if (box) box.innerHTML = '<p class="err">Something went wrong drawing this part. Your data is safe: use Copy data to keep a copy.</p>';
+    }
+  }
+  function render() {
+    F = runRules(state);
+    renderTabs();
+    updateDatalists();
+    if (view === 'agents') { safe('sample-note', renderSampleNote); safe('agents-glance', renderGlance); safe('agents-table', renderAgents); }
+    else if (view === 'people') { safe('people-table', renderPeople); safe('people-missing', renderMissing); }
+    else if (view === 'findings') { renderFindingsParts(); safe('f-rules-body', renderRules); safe('f-how-body', renderHow); }
+    else if (view === 'register') { safe('reg-table', renderRegister); }
+    storageStatus();
+  }
+  // After an edit: refresh counts and derived parts without redrawing inputs being typed in.
+  function refreshDerived() {
+    F = runRules(state);
+    renderTabs();
+    updateDatalists();
+    if (view === 'agents') {
+      safe('sample-note', renderSampleNote); safe('agents-glance', renderGlance);
+      const by = findingsByAgent();
+      state.agents.forEach(a => { const el = $('ag-' + a.id + '-flags'); if (el) el.innerHTML = flagsHtml(by.get(a.id) || []); });
+    } else if (view === 'people') {
+      state.people.forEach(p => { const el = $('pp-' + p.id + '-owned'); if (el) el.innerHTML = ownedHtml(p); });
+      safe('people-missing', renderMissing);
+    } else if (view === 'findings') {
+      renderFindingsParts(); safe('f-how-body', renderHow);
+    } else if (view === 'register') {
+      safe('reg-table', renderRegister);
+    }
+  }
+  function renderTabs() {
+    VIEWS.forEach(v => {
+      const t = $('tab-' + v);
+      if (v === view) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+      const v2 = $('view-' + v);
+      v2.hidden = v !== view;
+    });
+    $('count-agents').textContent = state.agents.length;
+    $('count-people').textContent = state.people.length;
+    $('count-findings').textContent = F.length;
+  }
+  function updateDatalists() {
+    const opts = list => [...new Set(list.map(x => String(x).trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)).map(x => '<option value="' + esc(x) + '"></option>').join('');
+    $('people-list').innerHTML = opts(state.people.map(p => p.name));
+    $('platform-list').innerHTML = opts(PLATFORMS.concat(state.agents.map(a => a.platform)));
+    const sys = [];
+    state.agents.forEach(a => a.systems.forEach(s => sys.push(s.sys)));
+    state.people.forEach(p => p.access.forEach(s => sys.push(s.sys)));
+    state.sod.forEach(p => p.a.systems.concat(p.b.systems).forEach(s => sys.push(s.sys)));
+    $('system-list').innerHTML = opts(sys);
+  }
+
+  function chipEditor(kind, id, list) {
+    const base = kind + '-' + id;
+    const chips = list.map((s, i) =>
+      '<span class="chip' + (s.level === 'Admin' ? ' admin' : '') + '">' +
+        '<span class="chip-sys" title="' + esc(s.sys) + '">' + esc(s.sys) + '</span>' +
+        '<label class="sr" for="' + base + '-lvl-' + i + '">Access level for ' + esc(s.sys) + '</label>' +
+        '<select id="' + base + '-lvl-' + i + '" data-act="chip-level" data-kind="' + kind + '" data-id="' + id + '" data-i="' + i + '">' +
+          LEVELS.map(l => '<option' + (l === s.level ? ' selected' : '') + '>' + l + '</option>').join('') +
+        '</select>' +
+        '<button type="button" id="' + base + '-rm-' + i + '" data-act="chip-rm" data-kind="' + kind + '" data-id="' + id + '" data-i="' + i + '" aria-label="Remove ' + esc(s.sys) + '">×</button>' +
+      '</span>').join('');
+    return '<div class="chips" id="' + base + '-chips">' + chips +
+      '<input class="chip-add" id="' + base + '-add" data-act="chip-add" data-kind="' + kind + '" data-id="' + id + '" list="system-list" autocomplete="off" ' +
+      'placeholder="' + (list.length ? 'Add another' : 'Add a system, like CRM: Write') + '" aria-label="Add a system, like CRM: Write">' +
+      '</div>';
+  }
+  function chipList(kind, id) {
+    if (kind === 'agent') { const a = state.agents.find(x => x.id === id); return a ? a.systems : null; }
+    if (kind === 'person') { const p = state.people.find(x => x.id === id); return p ? p.access : null; }
+    const pair = state.sod.find(x => x.id === id);
+    if (!pair) return null;
+    return kind === 'sodA' ? pair.a.systems : pair.b.systems;
+  }
+  function redrawChips(kind, id, focusAdd) {
+    const box = $(kind + '-' + id + '-chips');
+    const list = chipList(kind, id);
+    if (!box || !list) return;
+    box.outerHTML = chipEditor(kind, id, list);
+    if (focusAdd) { const inp = $(kind + '-' + id + '-add'); if (inp) inp.focus(); }
+  }
+  function readOnlyChips(list) {
+    if (!list.length) return '<span class="quiet">None listed</span>';
+    return '<span class="chips ro">' + list.map(s => '<span class="chip' + (s.level === 'Admin' ? ' admin' : '') + '">' + esc(fmtSys(s)) + '</span>').join('') + '</span>';
+  }
+  function flagsHtml(fs) {
+    if (!fs.length) return '<span class="quiet">None</span>';
+    const worst = SEVS.find(s => fs.some(f => f.severity === s));
+    return '<span class="sev sev-' + worst + '">' + worst + '</span><a class="nfind quiet" href="#findings">' + plural(fs.length, 'finding') + '</a>';
+  }
+
+  /* Agents view */
+  function renderSampleNote() {
+    const na = state.agents.filter(a => a.sample).length, np = state.people.filter(p => p.sample).length;
+    const box = $('sample-note');
+    if (!na && !np) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="samplenote"><p><strong>Sample data: replace it with your own.</strong> <span class="quiet">' +
+      plural(na, 'item') + ' and ' + plural(np, 'person', 'people') + ' at a fictional company.</span></p>' +
+      '<button class="btn" type="button" id="clear-sample" data-act="clear-sample">Clear sample</button></div>';
+  }
+  function renderGlance() {
+    const box = $('agents-glance');
+    if (!state.agents.length) { box.innerHTML = ''; return; }
+    const c = sevCounts(F);
+    const no = noCurrentOwnerCount();
+    box.innerHTML = '<span><strong>' + no + '</strong> without a current owner</span>' +
+      '<span><strong>' + c.Critical + '</strong> critical</span>' +
+      '<span><strong>' + c.High + '</strong> high</span>' +
+      '<a href="#findings">See all findings</a>';
+  }
+  function agentHay(a) {
+    return norm([a.name, a.type, a.platform, a.owner, a.approver, a.runsAs, a.autonomy, a.data, a.purpose, a.systems.map(fmtSys).join(' ')].join(' '));
+  }
+  function renderAgents() {
+    const box = $('agents-table');
+    const qRaw = $('agent-search').value;
+    const q = norm(qRaw);
+    if (!state.agents.length) {
+      box.innerHTML = '<div class="empty"><h3>Nothing in the inventory yet</h3><p class="quiet">Add the AI agents, custom GPTs, automations, MCP servers, shared skills, extensions and employee-built apps people run, or import them from a spreadsheet.</p>' +
+        '<div class="toolbar"><button class="btn primary" type="button" id="empty-add" data-act="agent-add">Add item</button>' +
+        '<button class="btn" type="button" id="empty-import" data-act="import-open" data-kind="agent">Import CSV</button>' +
+        '<button class="btn plain" type="button" id="load-sample" data-act="load-sample">Load sample data</button></div></div>';
+      return;
+    }
+    const rows = state.agents.filter(a => !q || agentHay(a).includes(q));
+    if (!rows.length) {
+      box.innerHTML = '<div class="empty"><p>Nothing matches "' + esc(qRaw.trim()) + '".</p><button class="btn" type="button" id="search-clear" data-act="clear-search">Clear search</button></div>';
+      return;
+    }
+    const by = findingsByAgent();
+    box.innerHTML = (q ? '<p class="quiet small" id="agents-count">Showing ' + rows.length + ' of ' + plural(state.agents.length, 'item') + '.</p>' : '') +
+      '<div class="recs" role="list" id="agents-grid">' + rows.map(a => agentRow(a, by.get(a.id) || [])).join('') + '</div>';
+  }
+  function agentRow(a, fs) {
+    const id = a.id, label = esc(agentLabel(a));
+    const fid = f => 'ag-' + id + '-' + f;
+    const attr = f => 'id="' + fid(f) + '" data-act="agent-field" data-id="' + id + '" data-f="' + f + '"';
+    const fld = (cls, f, label, control) => '<div class="fld ' + cls + '"><label class="lab" for="' + fid(f) + '">' + label + '</label>' + control + '</div>';
+    const text = (f, ph, extra) => '<input ' + attr(f) + ' placeholder="' + ph + '" autocomplete="off" ' + (extra || '') + ' value="' + esc(a[f]) + '">';
+    const select = (f, opts, notSet) => '<select ' + attr(f) + '>' +
+      (notSet ? '<option value=""' + (a[f] === '' ? ' selected' : '') + '>' + notSet + '</option>' : '') +
+      opts.map(o => '<option value="' + esc(o) + '"' + (o === a[f] ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
+    return '<div class="rec" role="listitem" id="ag-' + id + '" data-id="' + id + '">' +
+      fld('f-name', 'name', 'Name', text('name', 'Name of the agent or tool', 'class="strong"')) +
+      fld('f-type', 'type', 'Type', select('type', TYPES)) +
+      fld('f-platform', 'platform', 'Platform or vendor', text('platform', 'Platform', 'list="platform-list"')) +
+      fld('f-purpose', 'purpose', 'Purpose', '<textarea rows="2" ' + attr('purpose') + ' placeholder="What it does">' + esc(a.purpose) + '</textarea>') +
+      fld('f-owner', 'owner', 'Owner', text('owner', 'No owner', 'list="people-list"')) +
+      fld('f-approver', 'approver', 'Approved by', text('approver', 'Nobody named', 'list="people-list"')) +
+      fld('f-runs', 'runsAs', 'Runs as', select('runsAs', RUNS)) +
+      fld('f-auto', 'autonomy', 'Autonomy', select('autonomy', AUTONOMY, 'Not set')) +
+      fld('f-data', 'data', 'Data it touches', select('data', DATA, 'Not set')) +
+      '<div class="fld f-systems"><span class="lab" id="' + fid('sys-lab') + '">Systems it can reach</span>' + chipEditor('agent', id, a.systems) + '</div>' +
+      fld('f-created', 'created', 'Created', '<input type="date" ' + attr('created') + ' value="' + esc(a.created) + '">') +
+      fld('f-reviewed', 'reviewed', 'Last reviewed', '<input type="date" ' + attr('reviewed') + ' value="' + esc(a.reviewed) + '">') +
+      '<div class="fld f-flags"><span class="lab">Findings</span><div class="flags" id="ag-' + id + '-flags">' + flagsHtml(fs) + '</div>' +
+        '<button class="btn plain" type="button" id="ag-' + id + '-del" data-act="agent-del" data-id="' + id + '" aria-label="Delete ' + label + '">Delete</button></div>' +
+      '</div>';
+  }
+
+  /* People view */
+  function ownedList(p) {
+    const k = norm(p.name);
+    return k ? state.agents.filter(a => norm(a.owner) === k) : [];
+  }
+  function ownedHtml(p) {
+    const l = ownedList(p);
+    return l.length ? esc(l.map(agentLabel).join(', ')) : '<span class="quiet">None</span>';
+  }
+  function renderPeople() {
+    const box = $('people-table');
+    if (!state.people.length) {
+      box.innerHTML = '<div class="empty"><h3>No people yet</h3><p class="quiet">Add the people who own items. Owners named in the inventory are listed below so you can add them in one go.</p></div>';
+      return;
+    }
+    box.innerHTML = '<div class="tablewrap"><table class="grid stack" id="people-grid">' +
+      '<colgroup><col style="width:20%"><col style="width:15%"><col style="width:35%"><col style="width:22%"><col style="width:8%"></colgroup>' +
+      '<thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Systems they may use</th><th scope="col">Items they own</th><th scope="col"><span class="sr">Delete</span></th></tr></thead><tbody>' +
+      state.people.map(personRow).join('') + '</tbody></table></div>';
+  }
+  function personRow(p) {
+    const id = p.id, label = esc(p.name.trim() || 'this person');
+    return '<tr id="pp-' + id + '">' +
+      '<td data-label="Name"><input class="cell-in strong" id="pp-' + id + '-name" data-act="person-field" data-f="name" data-id="' + id + '" aria-label="Name" placeholder="Name" autocomplete="off" value="' + esc(p.name) + '"></td>' +
+      '<td data-label="Status"><select id="pp-' + id + '-status" data-act="person-field" data-f="status" data-id="' + id + '" aria-label="Status of ' + label + '">' +
+        STATUSES.map(s => '<option' + (s === p.status ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></td>' +
+      '<td data-label="Systems they may use" class="full">' + chipEditor('person', id, p.access) + '</td>' +
+      '<td data-label="Items they own" class="full" id="pp-' + id + '-owned">' + ownedHtml(p) + '</td>' +
+      '<td><button class="btn plain" type="button" id="pp-' + id + '-del" data-act="person-del" data-id="' + id + '" aria-label="Delete ' + label + '">Delete</button></td>' +
+      '</tr>';
+  }
+  function renderMissing() {
+    const box = $('people-missing');
+    const miss = unlistedOwners();
+    if (!miss.length) {
+      box.innerHTML = '<div class="viewhead"><h3>Not on the people list</h3><p>Every owner named in the inventory is on this list.</p></div>';
+      return;
+    }
+    const used = new Set();
+    box.innerHTML = '<div class="viewhead"><h3>Not on the people list</h3><p>These owners are named in the inventory but aren\'t listed above, so their status and access can\'t be checked.</p></div>' +
+      '<div class="tablewrap"><table class="fstack" id="missing-grid"><thead><tr><th scope="col">Owner</th><th scope="col">Items</th><th scope="col"><span class="sr">Add</span></th></tr></thead><tbody>' +
+      miss.map(m => {
+        let k = 'miss-' + slug(m.name); while (used.has(k)) k += '-x'; used.add(k);
+        return '<tr><td data-label="Owner"><strong>' + esc(m.name) + '</strong></td><td data-label="Items">' + esc(m.agents.join(', ')) + '</td>' +
+          '<td><button class="btn" type="button" id="' + k + '-add" data-act="miss-add" data-name="' + esc(m.name) + '">Add to people list</button></td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      (miss.length > 1 ? '<div class="toolbar"><button class="btn" type="button" id="miss-add-all" data-act="miss-add-all">Add all ' + miss.length + '</button></div>' : '');
+  }
+
+  /* Findings view */
+  function renderFindingsParts() {
+    safe('f-figures', renderFigures);
+    safe('f-unlisted', renderUnlisted);
+    safe('f-summary', renderSummary);
+    safe('f-filters', renderFilters);
+    safe('f-list', renderFindingList);
+  }
+  function renderFigures() {
+    const c = sevCounts(F);
+    const fig = (id, n, l) => '<div class="fig"><div class="n" id="' + id + '">' + n + '</div><div class="l">' + l + '</div></div>';
+    $('f-figures').innerHTML = '<div class="figs">' +
+      fig('fig-agents', state.agents.length, 'Items in the inventory') +
+      fig('fig-critical', c.Critical, 'Critical findings') +
+      fig('fig-high', c.High, 'High findings') +
+      fig('fig-noowner', noCurrentOwnerCount(), 'Without a current owner') + '</div>';
+  }
+  function renderUnlisted() {
+    const miss = unlistedOwners();
+    $('f-unlisted').innerHTML = miss.length
+      ? '<p class="quiet">' + plural(miss.length, 'owner') + (miss.length === 1 ? " isn't" : " aren't") + ' on the People list, so status and access aren\'t checked for ' + esc(listText(miss.map(m => m.name))) + '. <a href="#people">Add them on People</a>.</p>'
+      : '';
+  }
+  function renderSummary() {
+    const box = $('f-summary');
+    if (!box || view !== 'findings') return;
+    const rs = ruleSummary();
+    let html = '<div class="panel summary" id="summary-panel"><h3>Leadership summary</h3>' +
+      '<p id="rule-summary">' + esc(rs.sentences.join(' ')) + '</p>' +
+      (rs.actions.length ? '<div><p class="strong">Next steps</p><ol id="rule-actions">' + rs.actions.map(a => '<li>' + esc(a) + '</li>').join('') + '</ol></div>' : '') +
+      '<div class="toolbar"><button class="btn" type="button" id="summary-copy" data-act="copy-summary">Copy summary</button>';
+    if (claudeSample) {
+      html += aiBusy
+        ? '<button class="btn primary" type="button" id="ai-summary-btn" disabled>Asking Claude…</button><button class="btn plain" type="button" id="ai-cancel" data-act="ai-cancel">Cancel</button>'
+        : '<button class="btn primary" type="button" id="ai-summary-btn" data-act="ai-ask">Ask Claude for a leadership summary</button>';
+    }
+    html += '</div>';
+    if (aiError) html += '<p class="err" id="ai-error" role="alert">' + esc(aiError) + '</p>';
+    if (aiDraft) {
+      html += '<div class="ai-box" id="ai-draft"><p class="drafttag">Draft by Claude: check it before you use it.</p>' +
+        '<p id="ai-draft-summary">' + esc(aiDraft.summary) + '</p><ol>' + aiDraft.actions.map(a => '<li>' + esc(a) + '</li>').join('') + '</ol>' +
+        '<div class="toolbar"><button class="btn primary" type="button" id="ai-accept" data-act="ai-accept">Accept</button>' +
+        '<button class="btn" type="button" id="ai-discard" data-act="ai-discard">Discard</button></div></div>';
+    }
+    if (state.aiSummary) {
+      const s = state.aiSummary;
+      html += '<div class="ai-box" id="ai-accepted"><p class="drafttag">Draft by Claude: check it before you use it.' + (s.at ? ' Accepted ' + esc(s.at) + '.' : '') + '</p>' +
+        '<p id="ai-accepted-summary">' + esc(s.summary) + '</p><ol id="ai-accepted-actions">' + s.actions.map(a => '<li>' + esc(a) + '</li>').join('') + '</ol>' +
+        '<div class="toolbar"><button class="btn" type="button" id="ai-copy" data-act="copy-ai">Copy Claude\'s summary</button>' +
+        '<button class="btn plain" type="button" id="ai-remove" data-act="ai-remove">Remove</button></div></div>';
+    }
+    if (claudeSample) {
+      html += '<details id="ai-sends"><summary>What this sends to Claude</summary><div class="inner"><pre class="msg" id="ai-prompt">' + esc(buildPrompt()) + '</pre></div></details>';
+    }
+    html += '</div>';
+    const wasOpen = !!(document.getElementById('ai-sends') && document.getElementById('ai-sends').open);
+    box.innerHTML = html;
+    if (wasOpen && $('ai-sends')) $('ai-sends').open = true;
+  }
+  function ownerOptions() {
+    const m = new Map();
+    state.agents.forEach(a => { const k = norm(a.owner); if (k && !m.has(k)) m.set(k, a.owner.trim()); });
+    return [...m.entries()].sort((x, y) => x[1].localeCompare(y[1]));
+  }
+  function filteredFindings() {
+    return F.filter(f => (fsev === 'all' || f.severity === fsev) &&
+      (fowner === 'all' || (fowner === '__none' ? !f.owner : norm(f.owner) === fowner)));
+  }
+  function renderFilters() {
+    const c = sevCounts(F);
+    const opts = ownerOptions();
+    if (fowner !== 'all' && fowner !== '__none' && !opts.some(o => o[0] === fowner)) fowner = 'all';
+    const b = (key, label, n) => '<button class="btn" type="button" id="fsev-' + key + '" data-act="fsev" data-sev="' + key + '" aria-pressed="' + (fsev === key) + '">' + label + ' <span class="quiet">' + n + '</span></button>';
+    $('f-filters').innerHTML = '<div class="filters"><div><p class="strong small" id="fsev-label">Severity</p><div class="seg" role="group" aria-labelledby="fsev-label">' +
+      b('all', 'All', F.length) + SEVS.map(s => b(s, s, c[s])).join('') + '</div></div>' +
+      '<label class="ownerfilter" for="fowner">Owner<select id="fowner" data-act="fowner">' +
+      '<option value="all"' + (fowner === 'all' ? ' selected' : '') + '>All owners</option>' +
+      '<option value="__none"' + (fowner === '__none' ? ' selected' : '') + '>No owner</option>' +
+      opts.map(o => '<option value="' + esc(o[0]) + '"' + (fowner === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') +
+      '</select></label></div>';
+  }
+  function renderFindingList() {
+    const box = $('f-list');
+    if (!state.agents.length) { box.innerHTML = '<div class="empty"><p>Add items to the AI inventory to see findings.</p><a class="btn" href="#agents">Go to the AI inventory</a></div>'; return; }
+    if (!F.length) { box.innerHTML = '<div class="empty"><p>No findings. Every item has a current owner, its own account, an approver where needed, access within the owner\'s, no conflicting duties, no Admin, a recent review and a purpose.</p></div>'; return; }
+    const list = filteredFindings();
+    if (!list.length) { box.innerHTML = '<div class="empty"><p>No findings match these filters.</p><button class="btn" type="button" id="filters-reset" data-act="filters-reset">Show all findings</button></div>'; return; }
+    box.innerHTML = SEVS.map(sev => {
+      const items = list.filter(f => f.severity === sev);
+      if (!items.length) return '';
+      return '<div class="group" id="group-' + sev + '"><h3 class="grouphead"><span class="sev sev-' + sev + '">' + sev + '</span>' + plural(items.length, 'finding') + '</h3>' +
+        '<div class="tablewrap"><table class="grid fstack"><colgroup><col style="width:24%"><col style="width:42%"><col style="width:34%"></colgroup>' +
+        '<thead><tr><th scope="col">Item</th><th scope="col">What was found</th><th scope="col">Recommended action</th></tr></thead><tbody>' +
+        items.map(f => '<tr class="finding" data-rule="' + f.rule + '" data-sev="' + f.severity + '" data-agent="' + esc(f.agentId) + '">' +
+          '<td data-label="Item"><button class="linkbtn" type="button" data-act="goto-agent" data-id="' + f.agentId + '">' + esc(f.agent) + '</button><div class="quiet small">' + esc(itemKind(f.agentId)) + (f.owner ? ' · Owner: ' + esc(f.owner) : ' · No owner') + '</div></td>' +
+          '<td data-label="What was found"><strong>' + esc(f.title) + '</strong><div>' + esc(f.evidence) + '</div></td>' +
+          '<td data-label="Recommended action">' + esc(f.action) + '</td></tr>').join('') +
+        '</tbody></table></div></div>';
+    }).join('');
+  }
+  function itemKind(id) { const a = findAgent(id); return a ? a.type : ''; }
+  function renderRules() {
+    $('f-rules-body').innerHTML =
+      '<div class="inline-field"><label class="strong" for="review-days">Review window</label><input id="review-days" type="number" min="1" max="3650" inputmode="numeric" data-act="review-days" value="' + state.reviewDays + '"><span class="quiet">days. An agent not reviewed within this is overdue.</span></div>' +
+      '<div class="viewhead"><h3>Separation-of-duties pairs</h3><p>An item that holds both sides of a pair is flagged. A side matches when the item has one of its systems at that level or higher. Name the systems you use for each duty, or keep it simple with one system per side, like ERP: Write with Payments: Write.</p></div>' +
+      '<div class="group" id="sod-list">' + (state.sod.length ? state.sod.map(pairHtml).join('') : '<p class="quiet">No pairs. Add one, or restore the built-in pairs.</p>') + '</div>' +
+      '<div class="toolbar"><button class="btn" type="button" id="sod-add" data-act="sod-add">Add pair</button><button class="btn plain" type="button" id="sod-reset" data-act="sod-reset">Restore built-in pairs</button></div>';
+  }
+  function pairHtml(p) {
+    const side = (k, s) => '<div class="pair-side"><label class="field" for="sod-' + p.id + '-' + k + '">Duty<input id="sod-' + p.id + '-' + k + '" data-act="sod-duty" data-side="' + k + '" data-id="' + p.id + '" value="' + esc(s.duty) + '" autocomplete="off"></label>' +
+      '<span class="minilabel">Systems that let an item do it</span>' + chipEditor(k === 'a' ? 'sodA' : 'sodB', p.id, s.systems) + '</div>';
+    return '<div class="pair" id="sod-' + p.id + '"><div class="pair-head"><label class="check"><input type="checkbox" id="sod-' + p.id + '-on" data-act="sod-on" data-id="' + p.id + '"' + (p.on ? ' checked' : '') + '> Check this pair</label>' +
+      '<button class="btn plain" type="button" id="sod-' + p.id + '-del" data-act="sod-del" data-id="' + p.id + '">Delete pair</button></div>' +
+      '<div class="pair-grid">' + side('a', p.a) + '<div class="pair-x">conflicts with</div>' + side('b', p.b) + '</div></div>';
+  }
+  function renderHow() {
+    const ctx = buildCtx(state, todayStr());
+    $('f-how-body').innerHTML = '<p>Each rule runs on every item in the inventory, whatever its type: MCP servers, shared skills, extensions and employee-built apps are checked like agents, each with its own owner. One item can have several findings.</p>' +
+      '<ul class="rulelist">' + RULES.map(r => '<li><span><span class="sev sev-' + r.severity + '">' + r.severity + '</span></span><span><strong>' + esc(r.title) + '.</strong> ' + esc(r.explain(ctx)) + '</span></li>').join('') + '</ul>' +
+      '<pre class="formula">Items in the inventory = entries on the AI inventory tab.\nCritical and High = number of findings at that severity.\nWithout a current owner = items with no owner named, plus items whose owner is marked Left.</pre>' +
+      '<p class="quiet">Owner names match the People list by name, ignoring capitals and extra spaces. System names match the same way, so "CRM" on an item matches "crm" on a person. Levels rank Read, then Write, then Admin. Data categories rank None, Internal, Customer, Financial, then Personal; pick the most sensitive one an item touches. Recommends only means it suggests and a person acts. Approval for each action means a person approves every action before it happens.</p>';
+  }
+
+  /* Register view */
+  function openFindingsText(fs) {
+    if (!fs.length) return 'None';
+    const c = sevCounts(fs);
+    return SEVS.filter(s => c[s]).map(s => c[s] + ' ' + s.toLowerCase()).join(', ');
+  }
+  function reviewedText(a) {
+    if (!a.reviewed) return 'Never';
+    const d = daysBetween(a.reviewed, todayStr());
+    return a.reviewed + (d === null ? '' : d === 0 ? ' (today)' : d > 0 ? ' (' + plural(d, 'day') + ' ago)' : '');
+  }
+  function renderRegister() {
+    const box = $('reg-table');
+    const ctx = buildCtx(state, todayStr());
+    const by = findingsByAgent();
+    const n = state.agents.length;
+    const named = state.agents.filter(a => a.owner.trim()).length;
+    const current = n - noCurrentOwnerCount();
+    const approved = state.agents.filter(a => a.approver.trim()).length;
+    $('reg-glance').innerHTML = n
+      ? '<span><strong id="reg-n">' + n + '</strong> ' + (n === 1 ? 'item' : 'items') + '</span><span><strong>' + named + '</strong> with a named owner</span><span><strong>' + current + '</strong> with a current owner</span><span><strong>' + approved + '</strong> with a named approver</span>'
+      : '';
+    if (!n) {
+      box.innerHTML = '<div class="empty"><p>Nothing in the inventory yet.</p><a class="btn" href="#agents">Go to the AI inventory</a></div>';
+    } else {
+      box.innerHTML = '<div class="tablewrap"><table class="grid stack" id="register-grid">' +
+        '<colgroup><col style="width:16%"><col style="width:13%"><col style="width:9%"><col style="width:13%"><col style="width:8%"><col style="width:17%"><col style="width:15%"><col style="width:9%"></colgroup>' +
+        '<thead><tr><th scope="col">Item</th><th scope="col">Owner and approver</th><th scope="col">Owner status</th><th scope="col">Runs as and autonomy</th><th scope="col">Data</th><th scope="col">Systems</th><th scope="col">Last reviewed</th><th scope="col">Open findings</th></tr></thead><tbody>' +
+        state.agents.map(a => {
+          const fs = by.get(a.id) || [];
+          const done = a.reviewed === todayStr();
+          return '<tr id="reg-' + a.id + '"><td data-label="Item"><strong>' + esc(agentLabel(a)) + '</strong><div class="quiet small">' + esc(a.type + (a.platform.trim() ? ' · ' + a.platform.trim() : '')) + '</div></td>' +
+            '<td data-label="Owner and approver">' + (a.owner.trim() ? esc(a.owner) : '<span class="quiet">No owner</span>') + '<div class="quiet small">' + (a.approver.trim() ? 'Approved by ' + esc(a.approver) : 'No approver named') + '</div></td>' +
+            '<td data-label="Owner status">' + esc(ownerStatus(a, ctx)) + '</td>' +
+            '<td data-label="Runs as and autonomy">' + esc(a.runsAs) + '<div class="quiet small">' + esc(a.autonomy || 'Autonomy not set') + '</div></td>' +
+            '<td data-label="Data">' + esc(a.data || 'Not set') + '</td>' +
+            '<td data-label="Systems" class="full">' + readOnlyChips(a.systems) + '</td>' +
+            '<td data-label="Last reviewed"><div id="reg-' + a.id + '-last">' + esc(reviewedText(a)) + '</div>' +
+              '<button class="btn wrapbtn" type="button" id="reg-' + a.id + '-reviewed" data-act="mark-reviewed" data-id="' + a.id + '"' + (done ? ' disabled' : '') + '>' + (done ? 'Reviewed today' : 'Mark reviewed today') + '</button></td>' +
+            '<td data-label="Open findings">' + esc(openFindingsText(fs)) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    renderVendors();
+    renderCheckins(ctx);
+  }
+  function vendorRows() {
+    const m = new Map();
+    state.agents.forEach(a => {
+      const k = norm(a.platform) || '__none';
+      if (!m.has(k)) m.set(k, { name: a.platform.trim() || 'Not stated', items: 0, data: '', types: [] });
+      const g = m.get(k);
+      g.items++;
+      if (!g.types.includes(a.type)) g.types.push(a.type);
+      if (dataRank(a.data) > dataRank(g.data)) g.data = a.data;
+    });
+    return [...m.values()].sort((x, y) => y.items - x.items || x.name.localeCompare(y.name));
+  }
+  function renderVendors() {
+    const box = $('vendors');
+    const rows = vendorRows();
+    if (!rows.length) { box.innerHTML = '<p class="quiet">Vendors and platforms appear here once items are in the inventory.</p>'; return; }
+    box.innerHTML = '<div class="tablewrap"><table class="grid fstack" id="vendor-grid"><colgroup><col style="width:28%"><col style="width:12%"><col style="width:22%"><col style="width:38%"></colgroup>' +
+      '<thead><tr><th scope="col">Platform or vendor</th><th scope="col">Items</th><th scope="col">Most sensitive data</th><th scope="col">Types</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td data-label="Platform or vendor"><strong>' + esc(r.name) + '</strong></td><td data-label="Items">' + r.items + '</td>' +
+        '<td data-label="Most sensitive data">' + esc(r.data || 'Not set') + '</td><td data-label="Types">' + esc(r.types.join(', ')) + '</td></tr>').join('') +
+      '</tbody></table></div><div class="toolbar"><button class="btn" type="button" id="vendors-copy" data-act="copy-vendors">Copy vendors and platforms as CSV</button></div>';
+  }
+  function vendorCSV() {
+    const rows = [['Platform or vendor', 'Items', 'Most sensitive data', 'Types']];
+    vendorRows().forEach(r => rows.push([r.name, r.items, r.data || 'Not set', r.types.join('; ')]));
+    return rows.map(r => r.map(csvCell).join(',')).join('\n');
+  }
+  function checkinGroups(ctx) {
+    const groups = new Map();
+    const order = [];
+    state.people.forEach(p => { const k = norm(p.name); if (k && !groups.has(k)) { groups.set(k, { key: k, name: p.name.trim(), status: p.status, kind: 'person', agents: [] }); order.push(k); } });
+    state.agents.forEach(a => {
+      const k = norm(a.owner);
+      if (!k) {
+        if (!groups.has('__none')) groups.set('__none', { key: '__none', name: 'No owner', status: 'No owner', kind: 'none', agents: [] });
+        groups.get('__none').agents.push(a);
+        return;
+      }
+      if (!groups.has(k)) { groups.set(k, { key: k, name: a.owner.trim(), status: 'Not on people list', kind: 'unlisted', agents: [] }); order.push(k); }
+      groups.get(k).agents.push(a);
+    });
+    if (groups.has('__none')) order.push('__none');
+    return order.map(k => groups.get(k)).filter(g => g.agents.length);
+  }
+  function checkinText(g) {
+    const n = g.agents.length;
+    const it = n === 1 ? 'it' : 'them';
+    const L = [];
+    if (g.kind === 'none') {
+      L.push('Subject: AI tools with no owner', '', 'Hi,', '',
+        (n === 1 ? 'This item has' : 'These ' + n + ' items have') + ' no owner in our AI inventory, the list of AI agents, automations and other AI tools we use. Who should own ' + (n === 1 ? 'it' : 'each one') + '? If nobody claims ' + it + ', we plan to switch ' + it + ' off.');
+    } else if (g.status === 'Left') {
+      L.push('Subject: AI tools that ' + g.name + ' owned', '', 'Hi,', '',
+        g.name + ' has left, and our AI inventory, the list of AI agents, automations and other AI tools we use, still shows them as the owner of ' + (n === 1 ? 'this one' : 'these ' + n) + '. Can you take ' + it + ' over, or should we switch ' + it + ' off?');
+    } else {
+      L.push('Subject: Please check the AI tools you own', '', 'Hi ' + (g.name.split(' ')[0] || g.name) + ',', '',
+        'We keep an AI inventory: the AI agents, automations and other AI tools people use at work, who owns each one and what it can reach. You\'re listed as the owner of ' + (n === 1 ? 'this one' : 'these ' + n) + '.');
+      if (g.status === 'Changed role') L.push('', 'Your role has changed since some of these were set up, so please check each one still fits your new role.');
+    }
+    L.push('');
+    g.agents.forEach((a, i) => {
+      L.push((i + 1) + '. ' + agentLabel(a) + ' (' + a.type + (a.platform.trim() ? ', ' + a.platform.trim() : '') + ')',
+        '   Can reach: ' + (a.systems.length ? a.systems.map(fmtSys).join(', ') : 'nothing listed'),
+        '   Runs as: ' + a.runsAs + (a.runsAs === RUN_UNKNOWN ? ' (which account or token does it use?)' : ''),
+        '   Last reviewed: ' + (a.reviewed || 'never'),
+        '   Keep, change or switch off?', '');
+    });
+    L.push('Please reply with keep, change or switch off for each one. If anything here is wrong, or you run an AI tool that isn\'t on this list, tell us.', '', 'Thanks');
+    return L.join('\n');
+  }
+  function renderCheckins(ctx) {
+    const box = $('checkins');
+    const groups = checkinGroups(ctx);
+    if (!groups.length) { box.innerHTML = '<p class="quiet">Check-ins appear here once items are in the inventory.</p>'; return; }
+    const used = new Set();
+    box.innerHTML = '<div class="checkins">' + groups.map(g => {
+      let k = 'ci-' + slug(g.key === '__none' ? 'no-owner' : g.name); while (used.has(k)) k += '-x'; used.add(k);
+      const note = g.kind === 'none' ? 'Send this to whoever approves AI tools, such as IT or the leadership team.'
+        : g.status === 'Left' ? g.name + ' has left. Send this to their manager, or to whoever takes these items over.'
+        : g.kind === 'unlisted' ? g.name + ' isn\'t on the People list.'
+        : g.status === 'Changed role' ? g.name + ' changed role, so these need re-approval.' : '';
+      return '<article class="ci" id="' + k + '"><div class="ci-head"><h4>' + esc(g.name) + ' <span class="quiet small">' + esc(g.kind === 'none' ? '' : g.status) + ' · ' + plural(g.agents.length, 'item') + '</span></h4>' +
+        '<button class="btn" type="button" id="' + k + '-copy" data-act="copy-checkin" data-key="' + esc(g.key) + '">Copy</button></div>' +
+        (note ? '<p class="quiet small">' + esc(note) + '</p>' : '') +
+        '<pre class="msg" id="' + k + '-text">' + esc(checkinText(g)) + '</pre></article>';
+    }).join('') + '</div>';
+  }
+  function csvCell(v) {
+    let s = String(v ?? '');
+    if (/^[=+@\t\r]/.test(s)) s = "'" + s;
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function registerCSV() {
+    const ctx = buildCtx(state, todayStr());
+    const by = findingsByAgent();
+    const rows = [['Name', 'Type', 'Platform', 'Owner', 'Owner status', 'Approved by', 'Runs as', 'Autonomy', 'Data it touches', 'Systems', 'Purpose', 'Created', 'Last reviewed', 'Open findings']];
+    state.agents.forEach(a => rows.push([agentLabel(a), a.type, a.platform.trim(), a.owner.trim(), ownerStatus(a, ctx), a.approver.trim(), a.runsAs, a.autonomy || 'Not set', a.data || 'Not set',
+      a.systems.map(fmtSys).join('; '), a.purpose, a.created, a.reviewed || 'never', openFindingsText(by.get(a.id) || [])]));
+    return rows.map(r => r.map(csvCell).join(',')).join('\n');
+  }
+
+  /* ------------------------------------------------------------------
+     Copy, toast and dialogs
+     ------------------------------------------------------------------ */
+  function copyText(text, label) {
+    try {
+      const p = navigator.clipboard.writeText(text);
+      Promise.resolve(p).then(() => toast(label + ' copied.'), () => copyFallback(text));
+    } catch (e) { copyFallback(text); }
+  }
+  function copyFallback(text) {
+    const t = $('copy-text');
+    t.value = text;
+    openDialog('copy-dialog');
+    setTimeout(() => { try { t.focus(); t.select(); } catch (e) { /* ignore */ } }, 30);
+  }
+  function toast(msg, undo) {
+    const t = $('toast');
+    undoFn = undo || null;
+    t.innerHTML = '<span>' + esc(msg) + '</span>' + (undo ? '<button class="btn" type="button" id="toast-undo" data-act="undo">Undo</button>' : '');
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.classList.remove('show'); undoFn = null; }, undo ? 10000 : 3500);
+  }
+  function openDialog(id) {
+    const d = $(id);
+    try { if (!d.open) d.showModal(); } catch (e) { d.setAttribute('open', ''); }
+  }
+  function closeDialog(id) {
+    const d = $(id);
+    try { d.close(); } catch (e) { d.removeAttribute('open'); }
+  }
+
+  /* CSV import */
+  function parseCSV(text) {
+    text = String(text || '').replace(/^\uFEFF/, '');
+    const firstLine = text.split(/\r?\n/)[0] || '';
+    const count = ch => firstLine.split(ch).length - 1;
+    const delim = count('\t') > 0 && count('\t') >= count(',') ? '\t' : (count(';') > count(',') ? ';' : ',');
+    const rows = [];
+    let row = [], field = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+        else field += c;
+      } else if (c === '"' && field.trim() === '') { field = ''; q = true; }
+      else if (c === delim) { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(r => r.some(v => v.trim() !== ''));
+  }
+  const IMPORT_FIELDS = {
+    agent: [
+      { f: 'name', label: 'Name', syn: ['name', 'agent', 'agentname', 'item', 'itemname', 'tool', 'toolname', 'bot', 'botname', 'automation', 'gpt', 'assistant', 'title'] },
+      { f: 'type', label: 'Type', syn: ['type', 'kind', 'category', 'itemtype', 'tooltype'] },
+      { f: 'platform', label: 'Platform or vendor', syn: ['platform', 'vendor', 'builtwith', 'builtin', 'product', 'provider', 'platformvendor', 'platformorvendor'] },
+      { f: 'owner', label: 'Owner', syn: ['owner', 'ownedby', 'ownername', 'createdby', 'builder', 'responsible', 'accountable', 'person', 'contact'] },
+      { f: 'approver', label: 'Approved by', syn: ['approvedby', 'approver', 'approved', 'signoff', 'signedoffby', 'authorisedby', 'authorizedby'] },
+      { f: 'runsAs', label: 'Runs as', syn: ['runsas', 'runas', 'identity', 'credentials', 'credential', 'account', 'serviceaccount', 'authenticatesas', 'auth', 'runsunder'] },
+      { f: 'autonomy', label: 'Autonomy', syn: ['autonomy', 'mode', 'actsalone', 'autonomous', 'humanintheloop', 'approvalmode', 'control'] },
+      { f: 'data', label: 'Data it touches', syn: ['data', 'dataittouches', 'datatouched', 'datacategory', 'sensitivity', 'dataclass', 'classification', 'datatype'] },
+      { f: 'systems', label: 'Systems and access', syn: ['systems', 'access', 'permissions', 'scopes', 'canreach', 'reach', 'connections', 'integrations', 'apps', 'systemaccess'] },
+      { f: 'purpose', label: 'Purpose', syn: ['purpose', 'description', 'whatitdoes', 'use', 'usecase', 'notes', 'summary', 'job'] },
+      { f: 'created', label: 'Created', syn: ['created', 'createdon', 'createddate', 'datecreated', 'built', 'launched', 'startdate'] },
+      { f: 'reviewed', label: 'Last reviewed', syn: ['lastreviewed', 'reviewed', 'lastreview', 'reviewdate', 'reviewedon', 'lastreviewdate'] }
+    ],
+    person: [
+      { f: 'name', label: 'Name', syn: ['name', 'person', 'owner', 'employee', 'fullname', 'user', 'staff'] },
+      { f: 'status', label: 'Status', syn: ['status', 'state', 'employment', 'employmentstatus'] },
+      { f: 'access', label: 'Systems they may use', syn: ['systems', 'access', 'permissions', 'scopes', 'apps', 'systemaccess'] }
+    ]
+  };
+  function hnorm(h) { return String(h || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+  function guessMap(kind, headers) {
+    const hs = headers.map(hnorm), used = new Set(), map = {};
+    const fields = IMPORT_FIELDS[kind];
+    fields.forEach(fd => { map[fd.f] = -1; });
+    fields.forEach(fd => {
+      const i = hs.findIndex((h, j) => !used.has(j) && fd.syn.includes(h));
+      if (i >= 0) { map[fd.f] = i; used.add(i); }
+    });
+    fields.forEach(fd => {
+      if (map[fd.f] >= 0) return;
+      const i = hs.findIndex((h, j) => !used.has(j) && h && fd.syn.some(s => s.length >= 4 && h.includes(s)));
+      if (i >= 0) { map[fd.f] = i; used.add(i); }
+    });
+    return map;
+  }
+  function impRecords() {
+    const fields = IMPORT_FIELDS[imp.kind];
+    return imp.rows.map(r => {
+      const o = {};
+      fields.forEach(fd => { const i = imp.map[fd.f]; o[fd.f] = i >= 0 ? String(r[i] ?? '').trim() : ''; });
+      return o;
+    });
+  }
+  function openImport(kind) {
+    imp = { kind, headers: [], rows: [], map: {} };
+    $('imp-title').textContent = kind === 'agent' ? 'Import the AI inventory from CSV' : 'Import people from CSV';
+    $('imp-help').textContent = kind === 'agent'
+      ? 'Choose a .csv file or paste rows from a spreadsheet. Put systems in one column, like "CRM:write; Email:read". A system with no level is set to Read. Runs as, autonomy, type and data are matched from plain words such as "service account", "my token", "acts on its own" or "customer; financial". Dates can be 2026-03-31 or 3/31/2026.'
+      : 'Choose a .csv file or paste rows from a spreadsheet. Status can be Active, Left or Changed role. Put systems in one column, like "CRM:write; Email:read".';
+    $('imp-text').value = '';
+    $('imp-file').value = '';
+    $('imp-mode-add').checked = true;
+    renderImport();
+    openDialog('import-dialog');
+  }
+  function impParse() {
+    const rows = parseCSV($('imp-text').value);
+    imp.headers = rows[0] || [];
+    imp.rows = rows.slice(1);
+    imp.map = guessMap(imp.kind, imp.headers);
+    renderImport();
+  }
+  function renderImport() {
+    const fields = IMPORT_FIELDS[imp.kind];
+    const go = $('imp-go');
+    if (!imp.headers.length) {
+      $('imp-map').innerHTML = '';
+      $('imp-preview').innerHTML = '';
+      go.disabled = true; go.textContent = 'Import';
+      return;
+    }
+    $('imp-map').innerHTML = '<p class="strong">Match your columns</p><div class="mapgrid">' + fields.map(fd =>
+      '<label class="field" for="imp-map-' + fd.f + '">' + esc(fd.label) + '<select id="imp-map-' + fd.f + '" data-act="imp-map" data-f="' + fd.f + '">' +
+      '<option value="-1">Not in this file</option>' +
+      imp.headers.map((h, i) => '<option value="' + i + '"' + (imp.map[fd.f] === i ? ' selected' : '') + '>' + esc(h.trim() || 'Column ' + (i + 1)) + '</option>').join('') +
+      '</select></label>').join('') + '</div>';
+    renderImpPreview();
+  }
+  function renderImpPreview() {
+    const fields = IMPORT_FIELDS[imp.kind];
+    const recs = impRecords();
+    const ok = recs.filter(r => r.name);
+    const skipped = recs.length - ok.length;
+    const go = $('imp-go');
+    const noun = imp.kind === 'agent' ? ['item', 'items'] : ['person', 'people'];
+    go.disabled = !ok.length;
+    go.textContent = ok.length ? 'Import ' + plural(ok.length, noun[0], noun[1]) : 'Import';
+    const show = (fd, r) => {
+      if (fd.f === 'systems' || fd.f === 'access') return mergeSystems(parseSystems(r[fd.f])).map(fmtSys).join(', ');
+      if (fd.f === 'created' || fd.f === 'reviewed') return normDate(r[fd.f]) || (r[fd.f] ? 'not a date' : '');
+      if (fd.f === 'status') return parseStatus(r[fd.f]);
+      if (fd.f === 'type') return parseType(r[fd.f]);
+      if (fd.f === 'runsAs') return parseRunsAs(r[fd.f]);
+      if (fd.f === 'autonomy') return parseAutonomy(r[fd.f]) || 'Not set';
+      if (fd.f === 'data') return parseData(r[fd.f]) || 'Not set';
+      return r[fd.f];
+    };
+    $('imp-preview').innerHTML = '<p id="imp-summary">' + plural(recs.length, 'row') + ' found' + (skipped ? ', ' + skipped + ' without a name will be skipped' : '') + '. First rows as they will import:</p>' +
+      (imp.map.name < 0 ? '<p class="err">Pick the column that holds the name.</p>' : '') +
+      '<div class="tablewrap"><table class="preview" id="imp-preview-table"><thead><tr>' + fields.map(fd => '<th scope="col">' + esc(fd.label) + '</th>').join('') + '</tr></thead><tbody>' +
+      ok.slice(0, 5).map(r => '<tr>' + fields.map(fd => '<td>' + esc(show(fd, r)) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  }
+  function doImport() {
+    const recs = impRecords().filter(r => r.name);
+    if (!recs.length) return;
+    const replace = $('imp-mode-replace').checked;
+    if (imp.kind === 'agent') {
+      const before = clone(state.agents);
+      const list = replace ? [] : state.agents;
+      let added = 0, updated = 0;
+      recs.forEach(r => {
+        const rec = { name: r.name.slice(0, 120), type: parseType(r.type), platform: r.platform.slice(0, 80), owner: r.owner.slice(0, 120), approver: r.approver.slice(0, 120),
+          runsAs: parseRunsAs(r.runsAs), autonomy: parseAutonomy(r.autonomy), data: parseData(r.data),
+          systems: mergeSystems(parseSystems(r.systems)), purpose: r.purpose.slice(0, 600), created: normDate(r.created), reviewed: normDate(r.reviewed) };
+        const ex = list.find(a => norm(a.name) === norm(rec.name));
+        if (ex) {
+          Object.keys(rec).forEach(k => { if (imp.map[k] >= 0) ex[k] = rec[k]; });
+          ex.sample = false; updated++;
+        } else { list.push(Object.assign({ id: uid('a'), sample: false }, rec)); added++; }
+      });
+      state.agents = list;
+      afterChange(true);
+      closeDialog('import-dialog');
+      toast('Imported ' + plural(added, 'item') + (updated ? ', updated ' + updated : '') + '.', () => { state.agents = before; afterChange(true); });
+    } else {
+      const before = clone(state.people);
+      const list = replace ? [] : state.people;
+      let added = 0, updated = 0;
+      recs.forEach(r => {
+        const rec = { name: r.name.slice(0, 120), status: parseStatus(r.status), access: mergeSystems(parseSystems(r.access)) };
+        const ex = list.find(p => norm(p.name) === norm(rec.name));
+        if (ex) {
+          if (imp.map.status >= 0) ex.status = rec.status;
+          if (imp.map.access >= 0) ex.access = rec.access;
+          ex.sample = false; updated++;
+        } else { list.push(Object.assign({ id: uid('p'), sample: false }, rec)); added++; }
+      });
+      state.people = list;
+      afterChange(true);
+      closeDialog('import-dialog');
+      toast('Imported ' + plural(added, 'person', 'people') + (updated ? ', updated ' + updated : '') + '.', () => { state.people = before; afterChange(true); });
+    }
+  }
+  function templateCSV(kind) {
+    return kind === 'agent'
+      ? 'Name,Type,Platform,Owner,Approved by,Runs as,Autonomy,Data it touches,Systems,Purpose,Created,Last reviewed\n"Example agent",Agent,Zapier,"Full name","Approver name",Own service account,Recommends only,Internal,"CRM:write; Email:read","What it does",2026-01-31,2026-06-30'
+      : 'Name,Status,Systems\n"Full name",Active,"CRM:write; Email:write"';
+  }
+
+  /* Paste data */
+  function openPaste() {
+    $('paste-text').value = '';
+    $('paste-error').textContent = '';
+    $('paste-confirm').hidden = true;
+    $('paste-actions').hidden = false;
+    pastePending = null;
+    openDialog('paste-dialog');
+  }
+  function checkPaste() {
+    const raw = $('paste-text').value.trim();
+    $('paste-error').textContent = '';
+    if (!raw) { $('paste-error').textContent = 'Paste the data first.'; return; }
+    let d;
+    try { d = JSON.parse(raw); } catch (e) { $('paste-error').textContent = "That isn't data from Agent Roster: it doesn't read as JSON."; return; }
+    const s = d && isState(d.state) ? d.state : d;
+    if (!isState(s)) { $('paste-error').textContent = "That isn't data from Agent Roster: it has no list of agents and people."; return; }
+    pastePending = migrate(s);
+    $('paste-confirm-text').textContent = 'Replace ' + plural(state.agents.length, 'agent') + ' and ' + plural(state.people.length, 'person', 'people') +
+      ' with ' + plural(pastePending.agents.length, 'agent') + ' and ' + plural(pastePending.people.length, 'person', 'people') + '? Copy your current data first if you might want it back.';
+    $('paste-confirm').hidden = false;
+    $('paste-actions').hidden = true;
+    $('paste-replace').focus();
+  }
+
+  /* ------------------------------------------------------------------
+     Actions
+     ------------------------------------------------------------------ */
+  function afterChange(full) { changed(); if (full) render(); else refreshDerived(); }
+  function findAgent(id) { return state.agents.find(a => a.id === id); }
+  function findPerson(id) { return state.people.find(p => p.id === id); }
+
+  function addAgent() {
+    const a = { id: uid('a'), name: '', type: 'Agent', platform: '', owner: '', approver: '', runsAs: RUN_UNKNOWN, autonomy: '', data: '', systems: [], purpose: '', created: todayStr(), reviewed: '', sample: false };
+    state.agents.unshift(a);
+    $('agent-search').value = '';
+    if (view !== 'agents') { view = 'agents'; location.hash = 'agents'; }
+    afterChange(true);
+    const el = $('ag-' + a.id + '-name');
+    if (el) el.focus();
+  }
+  function deleteAgent(id) {
+    const i = state.agents.findIndex(a => a.id === id);
+    if (i < 0) return;
+    const [a] = state.agents.splice(i, 1);
+    afterChange(true);
+    toast('Deleted ' + agentLabel(a) + '.', () => { state.agents.splice(Math.min(i, state.agents.length), 0, a); afterChange(true); });
+  }
+  function addPerson(name) {
+    const p = { id: uid('p'), name: name || '', status: 'Active', access: [], sample: false };
+    state.people.push(p);
+    return p;
+  }
+  function deletePerson(id) {
+    const i = state.people.findIndex(p => p.id === id);
+    if (i < 0) return;
+    const [p] = state.people.splice(i, 1);
+    afterChange(true);
+    toast('Deleted ' + (p.name.trim() || 'person') + '.', () => { state.people.splice(Math.min(i, state.people.length), 0, p); afterChange(true); });
+  }
+  function clearSample() {
+    const beforeA = state.agents.slice(), beforeP = state.people.slice();
+    const na = state.agents.filter(a => a.sample).length, np = state.people.filter(p => p.sample).length;
+    state.agents = state.agents.filter(a => !a.sample);
+    state.people = state.people.filter(p => !p.sample);
+    afterChange(true);
+    toast('Cleared ' + plural(na, 'sample agent') + ' and ' + plural(np, 'sample person', 'sample people') + '.', () => { state.agents = beforeA; state.people = beforeP; afterChange(true); });
+  }
+  function loadSample() {
+    state.agents = state.agents.concat(sampleAgents());
+    const known = new Set(state.people.map(p => norm(p.name)));
+    state.people = state.people.concat(samplePeople().filter(p => !known.has(norm(p.name))));
+    afterChange(true);
+  }
+  function gotoAgent(id) {
+    $('agent-search').value = '';
+    view = 'agents';
+    if (location.hash !== '#agents') location.hash = 'agents';
+    render();
+    const row = $('ag-' + id);
+    if (!row) return;
+    const smooth = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    try { row.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { /* ignore */ }
+    row.classList.add('flash');
+    setTimeout(() => row.classList.remove('flash'), 2200);
+    const inp = $('ag-' + id + '-name');
+    if (inp) inp.focus({ preventScroll: true });
+  }
+  function addChips(input, refocus) {
+    const kind = input.dataset.kind, id = input.dataset.id;
+    const list = chipList(kind, id);
+    const val = input.value;
+    input.value = '';
+    if (!list) return;
+    const parsed = parseSystems(val);
+    if (!parsed.length) return;
+    parsed.forEach(p => {
+      const ex = list.find(s => norm(s.sys) === norm(p.sys));
+      if (ex) { if (p.given) ex.level = p.level; }
+      else list.push({ sys: p.sys, level: p.level });
+    });
+    redrawChips(kind, id, refocus);
+    changed();
+    refreshDerived();
+  }
+
+  /* ------------------------------------------------------------------
+     Events (delegated)
+     ------------------------------------------------------------------ */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    const act = el.dataset.act, id = el.dataset.id;
+    switch (act) {
+      case 'agent-add': addAgent(); break;
+      case 'agent-del': deleteAgent(id); break;
+      case 'clear-search': $('agent-search').value = ''; renderAgents(); $('agent-search').focus(); break;
+      case 'clear-sample': clearSample(); break;
+      case 'load-sample': loadSample(); break;
+      case 'chip-rm': {
+        const list = chipList(el.dataset.kind, id);
+        if (!list) break;
+        const i = +el.dataset.i;
+        const [rm] = list.splice(i, 1);
+        redrawChips(el.dataset.kind, id, true);
+        changed(); refreshDerived();
+        if (rm) toast('Removed ' + fmtSys(rm) + '.', () => { const l = chipList(el.dataset.kind, id); if (l) { l.splice(Math.min(i, l.length), 0, rm); afterChange(true); } });
+        break;
+      }
+      case 'person-add': {
+        const p = addPerson('');
+        afterChange(true);
+        const inp = $('pp-' + p.id + '-name'); if (inp) inp.focus();
+        break;
+      }
+      case 'person-del': deletePerson(id); break;
+      case 'miss-add': addPerson(el.dataset.name); afterChange(true); toast('Added ' + el.dataset.name + ' to the people list.'); break;
+      case 'miss-add-all': { const m = unlistedOwners(); m.forEach(x => addPerson(x.name)); afterChange(true); toast('Added ' + plural(m.length, 'person', 'people') + '.'); break; }
+      case 'import-open': openImport(el.dataset.kind); break;
+      case 'copy-template': copyText(templateCSV(imp.kind), 'Template'); break;
+      case 'dialog-close': closeDialog(el.dataset.dialog); break;
+      case 'paste-open': openPaste(); break;
+      case 'paste-back': $('paste-confirm').hidden = true; $('paste-actions').hidden = false; pastePending = null; break;
+      case 'paste-replace':
+        if (pastePending) { state = pastePending; pastePending = null; aiDraft = null; closeDialog('paste-dialog'); afterChange(true); toast('Data replaced.'); }
+        break;
+      case 'copy-data': copyText(JSON.stringify({ app: SLUG, v: 1, state }, null, 2), 'Data'); break;
+      case 'undo': if (undoFn) { const f = undoFn; undoFn = null; $('toast').classList.remove('show'); f(); } break;
+      case 'fsev': fsev = el.dataset.sev; renderFilters(); renderFindingList(); { const b = $('fsev-' + fsev); if (b) b.focus(); } break;
+      case 'filters-reset': fsev = 'all'; fowner = 'all'; renderFilters(); renderFindingList(); break;
+      case 'goto-agent': gotoAgent(id); break;
+      case 'copy-summary': copyText(ruleSummaryText(), 'Summary'); break;
+      case 'ai-ask': askSummary(); break;
+      case 'ai-cancel': aiToken++; aiBusy = false; renderSummary(); break;
+      case 'ai-accept':
+        if (aiDraft) { state.aiSummary = { summary: aiDraft.summary, actions: aiDraft.actions.slice(), at: todayStr() }; aiDraft = null; changed(); renderSummary(); toast("Claude's summary kept."); }
+        break;
+      case 'ai-discard': aiDraft = null; renderSummary(); break;
+      case 'ai-remove': { const prev = state.aiSummary; state.aiSummary = null; changed(); renderSummary(); toast("Removed Claude's summary.", () => { state.aiSummary = prev; changed(); renderSummary(); }); break; }
+      case 'copy-ai': if (state.aiSummary) copyText(state.aiSummary.summary + '\n\nNext steps:\n' + state.aiSummary.actions.map((a, i) => (i + 1) + '. ' + a).join('\n'), "Claude's summary"); break;
+      case 'copy-register': copyText(registerCSV(), 'AI inventory'); break;
+      case 'copy-vendors': copyText(vendorCSV(), 'Vendors and platforms'); break;
+      case 'copy-checkin': {
+        const g = checkinGroups(buildCtx(state, todayStr())).find(x => x.key === el.dataset.key);
+        if (g) copyText(checkinText(g), 'Check-in for ' + g.name);
+        break;
+      }
+      case 'mark-reviewed': {
+        const a = findAgent(id); if (!a) break;
+        const prev = a.reviewed;
+        a.reviewed = todayStr();
+        afterChange(true);
+        toast('Marked ' + agentLabel(a) + ' reviewed today.', () => { a.reviewed = prev; afterChange(true); });
+        break;
+      }
+      case 'sod-add': {
+        const p = { id: uid('s'), on: true, a: { duty: 'Duty one', systems: [] }, b: { duty: 'Duty two', systems: [] } };
+        state.sod.push(p); changed(); renderRules(); refreshDerived();
+        const inp = $('sod-' + p.id + '-a'); if (inp) { inp.focus(); inp.select(); }
+        break;
+      }
+      case 'sod-del': {
+        const i = state.sod.findIndex(p => p.id === id); if (i < 0) break;
+        const [p] = state.sod.splice(i, 1);
+        changed(); renderRules(); refreshDerived();
+        toast('Deleted the pair ' + p.a.duty + ' and ' + p.b.duty + '.', () => { state.sod.splice(Math.min(i, state.sod.length), 0, p); changed(); renderRules(); refreshDerived(); });
+        break;
+      }
+      case 'sod-reset': {
+        const prev = state.sod;
+        state.sod = defaultSod(); changed(); renderRules(); refreshDerived();
+        toast('Restored the built-in pairs.', () => { state.sod = prev; changed(); renderRules(); refreshDerived(); });
+        break;
+      }
+    }
+  });
+
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (el.id === 'agent-search') { renderAgents(); return; }
+    if (el.id === 'imp-text') { clearTimeout(impTimer); impTimer = setTimeout(impParse, 200); return; }
+    if (el.id === 'paste-text') { $('paste-error').textContent = ''; return; }
+    const act = el.dataset && el.dataset.act;
+    if (act === 'agent-field') {
+      const a = findAgent(el.dataset.id); if (!a) return;
+      const f = el.dataset.f;
+      const lists = { type: TYPES, runsAs: RUNS, autonomy: [''].concat(AUTONOMY), data: [''].concat(DATA) };
+      if (lists[f]) { if (!lists[f].includes(el.value)) return; a[f] = el.value; }
+      else a[f] = (f === 'created' || f === 'reviewed') ? normDate(el.value) : el.value.slice(0, f === 'purpose' ? 600 : 120);
+      changed();
+      if (f === 'created' || f === 'reviewed' || lists[f]) refreshDerived();
+    } else if (act === 'person-field' && el.dataset.f === 'name') {
+      const p = findPerson(el.dataset.id); if (!p) return;
+      p.name = el.value.slice(0, 120);
+      changed();
+    } else if (act === 'sod-duty') {
+      const p = state.sod.find(x => x.id === el.dataset.id); if (!p) return;
+      p[el.dataset.side].duty = el.value.slice(0, 80);
+      changed();
+    } else if (act === 'review-days') {
+      const n = Math.round(Number(el.value));
+      if (n >= 1 && n <= 3650) { state.reviewDays = n; changed(); refreshDerived(); }
+    }
+  });
+
+  document.addEventListener('change', e => {
+    const el = e.target;
+    const act = el.dataset && el.dataset.act;
+    if (el.id === 'imp-file') {
+      const file = el.files && el.files[0];
+      if (!file) return;
+      if (file.size > 3 * 1024 * 1024) { $('imp-preview').innerHTML = '<p class="err">That file is over 3 MB. Split it, or paste part of it.</p>'; return; }
+      file.text().then(t => { $('imp-text').value = t; impParse(); }).catch(() => { $('imp-preview').innerHTML = '<p class="err">That file couldn\'t be read.</p>'; });
+      return;
+    }
+    switch (act) {
+      case 'agent-field': refreshDerived(); break;
+      case 'person-field': {
+        const p = findPerson(el.dataset.id); if (!p) return;
+        if (el.dataset.f === 'status') { p.status = STATUSES.includes(el.value) ? el.value : 'Active'; changed(); refreshDerived(); }
+        else {
+          const from = renameFrom[p.id];
+          delete renameFrom[p.id];
+          let moved = 0;
+          if (from && p.name.trim() && norm(from) !== norm(p.name)) {
+            state.agents.forEach(a => { if (norm(a.owner) === norm(from)) { a.owner = p.name.trim(); moved++; } });
+          }
+          changed(); refreshDerived();
+          if (moved) toast('Updated the owner on ' + plural(moved, 'agent') + '.');
+        }
+        break;
+      }
+      case 'chip-level': {
+        const list = chipList(el.dataset.kind, el.dataset.id); if (!list) return;
+        const s = list[+el.dataset.i]; if (!s) return;
+        s.level = LEVELS.includes(el.value) ? el.value : 'Read';
+        const chip = el.closest('.chip'); if (chip) chip.classList.toggle('admin', s.level === 'Admin');
+        changed(); refreshDerived();
+        break;
+      }
+      case 'chip-add': if (el.value.trim()) addChips(el, false); break;
+      case 'sod-on': { const p = state.sod.find(x => x.id === el.dataset.id); if (p) { p.on = el.checked; changed(); refreshDerived(); } break; }
+      case 'sod-duty': refreshDerived(); break;
+      case 'fowner': fowner = el.value; renderFindingList(); break;
+      case 'imp-map': imp.map[el.dataset.f] = +el.value; renderImpPreview(); break;
+      case 'review-days': if (!(Number(el.value) >= 1)) el.value = state.reviewDays; break;
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    const el = e.target;
+    if (e.key === 'Enter' && el.dataset && el.dataset.act === 'chip-add') {
+      e.preventDefault();
+      if (el.value.trim()) addChips(el, true);
+    }
+  });
+  document.addEventListener('focusin', e => {
+    const el = e.target;
+    if (el.dataset && el.dataset.act === 'person-field' && el.dataset.f === 'name') {
+      const p = findPerson(el.dataset.id);
+      if (p && !(p.id in renameFrom)) renameFrom[p.id] = p.name;
+    }
+  });
+  $('imp-form').addEventListener('submit', e => { e.preventDefault(); doImport(); });
+  $('paste-form').addEventListener('submit', e => { e.preventDefault(); checkPaste(); });
+  window.addEventListener('hashchange', route);
+  window.addEventListener('pagehide', () => { if (saveTimer) saveNow(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && saveTimer) saveNow(); });
+
+  /* ------------------------------------------------------------------
+     Routing and start-up
+     ------------------------------------------------------------------ */
+  function route() {
+    const h = location.hash.replace(/^#/, '');
+    const next = VIEWS.includes(h) ? h : 'agents';
+    if (next === view) return;
+    view = next;
+    if (state) render();
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
+  }
+  function start(data) {
+    try {
+      localOK = testLocal();
+      let s = null;
+      if (isState(data)) s = data;
+      else if (data && isState(data.state)) s = data.state;
+      else s = loadLocal();
+      state = s ? migrate(clone(s)) : sampleState();
+    } catch (e) {
+      state = sampleState();
+    }
+    const h = location.hash.replace(/^#/, '');
+    view = VIEWS.includes(h) ? h : 'agents';
+    render();
+    if (!started) {
+      started = true;
+      setTimeout(connectCloud, 0);
+      initAI();
+    }
+  }
+  try { self.claude?.hot?.snapshot?.(() => state); } catch (e) { /* ignore */ }
+  try {
+    self.claude?.hot?.ready ? self.claude.hot.ready(start) : start(self.claude?.hot?.data ?? {});
+  } catch (e) {
+    start({});
+  }
+}
+</script>
+</body>
+</html>

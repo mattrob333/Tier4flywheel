@@ -20,6 +20,7 @@ The public company site at `/` is plain HTML (no React): `index.html`, `public/s
 
 - `/` - the Tier 4 Intelligence company site: a static page that links off to products (DutyGraph). Its contact form posts to `/api/lead`.
 - `/privacy/` - the site's privacy notice.
+- `/tools/<name>/` - free tools, one self-contained HTML page each in `public/tools/<name>/index.html` (Task Triage, Backup Plan, Price Check, Payout Tie-Out, Meter to Invoice, Seat Sweep, Agent Roster, Problem Radar). They run entirely in the browser: no network calls, data kept in `localStorage` only. The same pages run as claude.ai artifacts, where they can also call Claude and save to the visitor's own Claude account; on this site those features stay hidden. To add a tool, add its folder and one card in the "Free tools" grid of `index.html`, then list it in `public/llms.txt` and `public/sitemap.xml`.
 - `/audit` - public AI readiness/GEO audit entry point (React). Kept out of search (`noindex`), like `/admin`.
 - `/about`, `/contact`, `/services` and `/services/*` - the old marketing pages; they redirect (307) to sections of `/`. Their source is still in the repo but is no longer built.
 - `/llms-full.txt` - redirects (307) to `/llms.txt`.

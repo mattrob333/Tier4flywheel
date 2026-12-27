@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backup Plan</title>
+<meta name="description" content="Backup Plan is a free tool that finds the work your business can&#x27;t do without one person, scores key-person risk, captures what they know as a procedure, and builds a handover pack when someone leaves.">
+<link rel="canonical" href="https://www.tier4intelligence.com/tools/backup-plan/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Backup Plan is a key-person risk tool for small and mid-sized businesses. You list your critical processes, who does each one and who else can step in, then get a transparent 0 to 100 risk score, an interview guide to capture what the expert knows, and a written procedure to hand to a backup. It is a calm ruled table on stone and white with one cobalt accent. Also called a key-person risk calculator, bus factor map, knowledge capture worksheet or SOP builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{
+  color-scheme: light dark;
+  --page:#e7e4df; --panel:#ffffff; --ink:#111111; --quiet:#5b5752; --rule:#cfcac2;
+  --accent:#2f5bea; --on-accent:#ffffff; --shade:rgba(17,17,17,.45);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --page:#171513; --panel:#211e1b; --ink:#f2efea; --quiet:#a49d94; --rule:#3a3530;
+    --accent:#7d9bff; --on-accent:#111111; --shade:rgba(0,0,0,.6); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#171513; --panel:#211e1b; --ink:#f2efea; --quiet:#a49d94; --rule:#3a3530;
+  --accent:#7d9bff; --on-accent:#111111; --shade:rgba(0,0,0,.6); color-scheme: dark;
+}
+:root[data-theme="light"]{ color-scheme: light; }
+
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.5}
+[hidden]{display:none!important}
+a{color:var(--accent);text-underline-offset:3px}
+h1,h2,h3{margin:0;font-weight:800}
+p{margin:0 0 10px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr,.lbl{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.quiet{color:var(--quiet)}
+.small{font-size:14px}
+.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 20px}
+@media (max-width:600px){.wrap{padding:0 16px}}
+
+/* Top bar */
+.top{padding-top:22px}
+.top-row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.brand h1{font-size:40px;line-height:1.05;letter-spacing:-0.01em}
+.purpose{margin:8px 0 0;color:var(--quiet);font-size:17px;max-width:62ch}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.status{font-size:14px;color:var(--quiet);margin-right:4px}
+.tabs{display:flex;gap:2px;margin-top:18px;border-bottom:1px solid var(--rule);overflow-x:auto}
+.tabs a{display:inline-flex;align-items:center;min-height:48px;padding:0 14px;color:var(--quiet);font-weight:600;text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current="page"]{color:var(--accent);border-bottom-color:var(--accent)}
+@media (max-width:600px){.brand h1{font-size:32px}.tabs a{padding:0 10px}.status{flex-basis:100%}}
+
+/* Controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:6px;background:var(--panel);color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;cursor:pointer;text-decoration:none;text-align:center}
+.btn:hover{background:var(--page)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.quiet{border-color:var(--rule)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.ai{display:none!important}
+body.ai-on .ai{display:inline-flex!important}
+body.ai-on .no-ai{display:none}
+.ai-block{display:none}
+body.ai-on .ai-block{display:block}
+input[type="text"],input[type="number"],input[type="date"],input:not([type]),select,textarea{font-family:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:9px 10px;min-height:44px;width:100%;line-height:1.4}
+textarea{resize:vertical;display:block}
+textarea.grow{field-sizing:content;min-height:5.4em;max-height:60vh}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+label{font-weight:600}
+.field label{display:block;margin-bottom:4px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.msg{min-height:0;margin:8px 0 0;font-weight:600}
+.msg:empty{display:none}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 10px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--quiet);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.icon-btn:hover{border-color:var(--rule);color:var(--ink)}
+.icon-btn .del-text{display:none}
+
+/* Layout pieces */
+main{padding-bottom:24px}
+.view-head{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin:28px 0 18px}
+.view-head h2{font-size:32px;line-height:1.05;margin-bottom:10px}
+.lede{color:var(--quiet);max-width:70ch;margin:0}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:20px}
+.panel h3{font-size:20px;line-height:1.2;margin-bottom:10px}
+@media (max-width:600px){.panel{padding:16px}}
+.sample-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:16px;padding:10px 12px 10px 16px;border:1px dashed var(--quiet);border-radius:8px}
+.sample-bar p{margin:0}
+.note{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--rule);border-radius:8px;padding:10px 14px;margin:0 0 14px;background:var(--panel)}
+.note p{margin:0}
+.empty{text-align:left}
+.empty .btn{margin-top:6px}
+.suggest{display:flex;flex-wrap:wrap;gap:8px}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.ruled{width:100%;border-collapse:collapse}
+.ruled th,.ruled td{text-align:left;vertical-align:top;padding:10px 8px;border-bottom:1px solid var(--rule)}
+.ruled thead th{font-size:14px;font-weight:600;color:var(--quiet);vertical-align:bottom;line-height:1.3}
+.ruled tbody tr:last-child > *{border-bottom:0}
+
+/* Score badges and bands */
+.score{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:30px;padding:0 8px;border-radius:6px;font-weight:800;font-size:16px;line-height:1;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.score-top{background:var(--accent);color:var(--on-accent)}
+.score-next{background:var(--ink);color:var(--panel)}
+.score-later{border-color:var(--quiet);color:var(--ink)}
+.score-low{border-color:var(--rule);color:var(--quiet)}
+.fill-top{background:var(--accent)}
+.fill-next{background:var(--ink)}
+.fill-later{background:var(--quiet)}
+.fill-low{background:var(--rule)}
+
+/* Map */
+.map-wrap{background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+.map-table{min-width:1100px;table-layout:fixed}
+.map-table col.c1{width:17%}.map-table col.c2{width:9.5%}.map-table col.c3{width:14.5%}.map-table col.c4{width:9.5%}.map-table col.c5{width:10%}.map-table col.c6{width:9%}.map-table col.c7{width:13%}.map-table col.c8{width:14%}.map-table col.c9{width:3.5%}
+.map-table td{padding:8px 6px}
+.map-table thead th{padding:12px 6px 10px}
+.map-table thead th:first-child,.map-table td:first-child{padding-left:12px}
+.map-table select{padding:8px 6px}
+.cell-input{border-color:transparent!important;background:transparent!important}
+.cell-input:hover{border-color:var(--rule)!important}
+.cell-input:focus{border-color:var(--accent)!important;background:var(--panel)!important}
+.name-input{font-weight:800;resize:none;overflow:hidden;field-sizing:content;min-height:44px}
+.map-table textarea.cell-input{min-height:44px;field-sizing:content;max-height:220px}
+.row-risk{display:flex;align-items:center;gap:8px;padding:2px 10px 0;font-size:14px}
+.row-risk .score{height:26px;min-width:36px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding-left:12px;border:1px solid var(--rule);border-radius:999px;background:var(--page);font-size:15px;font-weight:600;max-width:100%}
+.chip-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip-x{display:inline-flex;align-items:center;justify-content:center;width:40px;height:42px;border:0;border-radius:999px;background:transparent;color:var(--quiet);cursor:pointer;flex:none}
+.chip-x:hover{color:var(--ink)}
+.none-yet{color:var(--quiet);font-size:15px;padding:0 4px}
+.chip-input{flex:1 1 110px;width:auto!important;border-style:dashed!important}
+.c-del{text-align:right}
+@media (max-width:1000px){
+  .map-table{min-width:0;table-layout:auto}
+  .map-table thead{display:none}
+  .map-table,.map-table tbody{display:block}
+  .map-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:16px;border-bottom:1px solid var(--rule)}
+  .map-table tbody tr:last-child{border-bottom:0}
+  .map-table td,.map-table td:first-child{display:block;padding:0;border:0!important}
+  .map-table td.c-name,.map-table td.c-backups,.map-table td.c-notes,.map-table td.c-del{grid-column:1/-1}
+  .map-table .lbl{position:static!important;width:auto;height:auto;margin:0 0 4px;clip:auto;overflow:visible;white-space:normal;display:block;font-size:14px;font-weight:600;color:var(--quiet)}
+  .cell-input{border-color:var(--rule)!important;background:var(--panel)!important}
+  .name-input{font-size:20px}
+  .row-risk{padding:8px 0 0}
+  .icon-btn{border-color:var(--rule)}
+  .icon-btn .del-text{display:inline}
+}
+@media (max-width:560px){.map-table tr{grid-template-columns:minmax(0,1fr)}}
+.csv-help{margin:10px 2px 0}
+.file-btn{position:relative;display:inline-flex}
+.sr-file{position:absolute;inset:0;width:1px;height:1px;opacity:0;overflow:hidden}
+.sr-file:focus-visible + label{outline:3px solid var(--accent);outline-offset:2px}
+.people-panel{margin-top:20px}
+.people-list{list-style:none;margin:6px 0 0;padding:0}
+.people-list li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto;gap:6px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
+.people-list .pl-name{font-weight:800;overflow-wrap:anywhere}
+@media (max-width:640px){.people-list li{grid-template-columns:minmax(0,1fr)}}
+
+/* Risk */
+.figures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media (max-width:760px){.figures{grid-template-columns:minmax(0,1fr)}}
+.fig-n{font-size:44px;font-weight:800;line-height:1.05;color:var(--accent);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.fig-l{margin-top:6px;color:var(--quiet)}
+.how{margin-bottom:16px;padding:0}
+.how summary{cursor:pointer;min-height:52px;display:flex;align-items:center;padding:0 20px;font-weight:800;font-size:18px;list-style-position:inside}
+.how summary::-webkit-details-marker{margin-right:8px}
+.how-body{padding:0 20px 20px}
+.how-table input{width:84px}
+.how-table td,.how-table th{vertical-align:middle}
+@media (max-width:600px){
+  .how-table thead{display:none}
+  .how-table,.how-table tbody{display:block}
+  .how-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+  .how-table th,.how-table td{display:block;padding:0;border:0!important}
+  .how-table td:last-child{grid-column:1/-1}
+  .how summary{padding:0 16px}
+  .how-body{padding:0 16px 16px}
+}
+.risk-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:1000px){.risk-grid{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);align-items:start}}
+.rank-table .rk-name{display:block;font-weight:800}
+.rank-table .rk-sub{display:block;font-weight:400;font-size:14px}
+.rk-score{white-space:nowrap;width:150px}
+.sbar{height:8px;background:var(--page);border-radius:4px;margin-top:8px;overflow:hidden;width:120px;max-width:100%}
+.sbar-fill{height:100%;border-radius:4px}
+.pts{list-style:none;margin:0;padding:0;font-size:14px;display:flex;flex-wrap:wrap;gap:2px 12px}
+.pts b{font-variant-numeric:tabular-nums}
+.rk-action{width:200px}
+.rk-action .btn{width:100%}
+.rk-action .small{margin-top:4px}
+.covered{display:inline-flex;align-items:center;min-height:44px;font-weight:800}
+@media (max-width:760px){
+  .rank-table thead{display:none}
+  .rank-table,.rank-table tbody,.rank-table tr,.rank-table td,.rank-table th{display:block;width:auto}
+  .rank-table tr{padding:14px 0;border-bottom:1px solid var(--rule)}
+  .rank-table tbody tr:last-child{border-bottom:0}
+  .rank-table td,.rank-table th{border:0!important;padding:4px 0}
+  .rk-score{white-space:normal}
+}
+.dep-list{list-style:none;margin:8px 0 0;padding:0}
+.dep-list li{padding:12px 0;border-top:1px solid var(--rule)}
+.dep-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.dep-head strong{font-size:18px;overflow-wrap:anywhere}
+.dep-n{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.dep-track{display:flex;height:14px;background:var(--page);border-radius:4px;overflow:hidden;margin:8px 0 6px}
+.dep-hi{background:var(--accent)}
+.dep-lo{background:var(--quiet)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:14px;color:var(--quiet);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.key{display:inline-block;width:14px;height:14px;border-radius:3px}
+.key-hi{background:var(--accent)}
+.key-lo{background:var(--quiet)}
+
+/* Capture */
+.picker-row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;margin-bottom:16px}
+.picker-row .field{flex:1 1 320px;max-width:520px}
+.progress{font-weight:800;min-height:44px;display:flex;align-items:center}
+.cap-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:1000px){
+  .cap-grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-areas:"q n"}
+  .cap-questions{grid-area:q}
+  .cap-notes{grid-area:n;position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}
+}
+.cap-questions{display:grid;gap:16px}
+.q{padding:12px 0;border-top:1px solid var(--rule)}
+.q:first-of-type{border-top:0;padding-top:0}
+.q label{display:block;margin-bottom:6px;line-height:1.4}
+.cap-notes .h-label{display:block;font-size:20px;font-weight:800;margin:18px 0 8px}
+.cap-notes .actions{margin-top:10px}
+.draft{border:1px dashed var(--quiet);border-radius:8px;padding:12px 14px;margin-top:10px;background:var(--page)}
+.draft-label{font-size:14px;font-weight:600;color:var(--quiet);margin-bottom:6px}
+.draft-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.draft ul{margin:4px 0 10px;padding-left:1.2em}
+
+/* SOP */
+.sop-status{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;min-height:44px}
+.sop-actions{margin-bottom:14px}
+.sop{max-width:860px}
+.sop-title{font-size:32px;line-height:1.05;margin-bottom:6px}
+.sop-sub{color:var(--quiet);margin-bottom:8px}
+.sop section{padding-top:16px;margin-top:14px;border-top:1px solid var(--rule)}
+.sop h3{font-size:19px;margin-bottom:8px}
+.sop ol,.sop ul{margin:0;padding-left:1.4em}
+.sop li{margin:4px 0;overflow-wrap:anywhere}
+.sop p{overflow-wrap:anywhere}
+.sop-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--ink)}
+.sop-meta dt{font-size:14px;color:var(--quiet);font-weight:600}
+.sop-meta dd{margin:0;font-weight:800;overflow-wrap:anywhere}
+@media (max-width:560px){.sop-meta{grid-template-columns:minmax(0,1fr)}}
+.sop-draft{max-width:none}
+.sop-draft section:first-of-type{border-top:0}
+
+/* Handover */
+.picker-row .field-date{flex:0 1 220px}
+.ho-table .rk-name{display:block;font-weight:800;font-size:17px}
+.ho-status{display:block;font-size:15px;font-weight:400}
+.ho-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:400;margin-top:4px}
+.ho-meta .score{height:26px;min-width:36px;font-size:15px}
+.gaps{margin:6px 0 8px;padding-left:1.2em;font-size:14px;font-weight:400;color:var(--quiet)}
+.gaps li{margin:2px 0}
+.ho-table th[scope="row"]{width:37%}
+.ho-table td{width:21%}
+.ho-table td:last-child{width:21%}
+.ho-cap{margin-top:4px}
+@media (max-width:860px){
+  .ho-table thead{display:none}
+  .ho-table,.ho-table tbody,.ho-table tr,.ho-table td,.ho-table th{display:block;width:auto!important}
+  .ho-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px;padding:16px 0;border-bottom:1px solid var(--rule)}
+  .ho-table tbody tr:last-child{border-bottom:0}
+  .ho-table th,.ho-table td{padding:0;border:0!important}
+  .ho-table th{grid-column:1/-1}
+  .ho-table .lbl{position:static!important;width:auto;height:auto;margin:0 0 4px;clip:auto;overflow:visible;white-space:normal;display:block;font-size:14px;font-weight:600;color:var(--quiet)}
+}
+@media (max-width:560px){.ho-table tr{grid-template-columns:minmax(0,1fr)}}
+.plain-list{margin:6px 0 0;padding-left:1.2em}
+.plain-list li{margin:4px 0}
+.hq-h{display:block;font-weight:800;font-size:17px;margin-bottom:2px}
+.creds-note{border:1px solid var(--ink);border-radius:6px;padding:8px 12px;font-weight:600;margin:0 0 8px}
+.secret-warn{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:2px solid var(--accent);border-radius:6px;padding:8px 8px 8px 12px;margin-top:8px;background:var(--panel)}
+.secret-warn p{margin:0;font-weight:600;flex:1 1 220px}
+.ho-section{margin-top:16px}
+.buyer{margin-top:16px}
+.buyer .actions{margin-top:10px}
+
+/* Footer, toast, dialog */
+.foot{border-top:1px solid var(--rule);padding-top:16px;padding-bottom:40px;margin-top:24px;color:var(--quiet);font-size:14px}
+.foot a{font-weight:600}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);width:max-content;max-width:calc(100% - 32px);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--ink);color:var(--panel);padding:10px 10px 10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:30}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast-msg{flex:1 1 220px}
+.toast-btn{min-height:40px;padding:0 12px;border:1px solid var(--panel);border-radius:6px;background:transparent;color:var(--panel);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.toast-close{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border:0;background:transparent;color:var(--panel);cursor:pointer;border-radius:6px}
+.overlay{position:fixed;inset:0;background:var(--shade);display:flex;align-items:center;justify-content:center;padding:16px;z-index:40}
+.dialog{background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:24px;width:100%;max-width:580px;max-height:calc(100vh - 32px);overflow:auto}
+.dialog h2{font-size:24px;line-height:1.15;margin-bottom:12px}
+.dlg-body label{display:block;margin:12px 0 4px}
+.dlg-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.dlg-err{color:var(--ink);font-weight:600;margin:8px 0 0}
+.dlg-err:empty{display:none}
+.dlg-err::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--accent);margin-right:8px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div class="brand">
+        <h1>Backup Plan</h1>
+        <p class="purpose">Find the work your business can't do without one person, then get it written down.</p>
+      </div>
+      <div class="tools">
+        <span class="status" id="save-status" role="status"></span>
+        <button type="button" class="btn quiet" id="copy-data">Copy data</button>
+        <button type="button" class="btn quiet" id="paste-data">Paste data</button>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Views">
+      <a href="#map" id="tab-map">Map</a>
+      <a href="#risk" id="tab-risk">Risk</a>
+      <a href="#capture" id="tab-capture">Capture</a>
+      <a href="#sops" id="tab-sops">SOPs</a>
+      <a href="#handover" id="tab-handover">Handover</a>
+    </nav>
+  </div>
+</header>
+<div class="wrap" id="sample-slot"></div>
+<main class="wrap" id="view"></main>
+<footer class="wrap foot">
+  <p><a href="https://tier4intelligence.com" target="_blank" rel="noopener" id="t4-link">Made by Tier 4 Intelligence</a></p>
+  <p>Your data stays in this browser. Nothing you enter is sent anywhere.</p>
+</footer>
+<div id="dialog-root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ---------- Constants ---------- */
+const KEY = 't4-backup-plan-v1';
+const SLUG = 'backup-plan';
+
+const DOC = [['none', 'None'], ['outdated', 'Outdated'], ['current', 'Current']];
+const FREQ = [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['quarterly', 'Quarterly'], ['yearly', 'Yearly']];
+const IMPACT = [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['critical', 'Critical']];
+const LAST = [['never', 'Never'], ['year_plus', 'Over a year ago'], ['year', 'Within a year'], ['d90', 'Within 90 days']];
+const keysOf = list => list.map(x => x[0]);
+const labelOf = (list, v) => (list.find(x => x[0] === v) || list[0])[1];
+
+// How bad each answer is, from 0 (fine) to 1 (worst). The score is a weighted sum of these.
+const FRAC = {
+  backups: n => (n <= 0 ? 1 : n === 1 ? 0.5 : n === 2 ? 0.25 : 0),
+  doc: { none: 1, outdated: 0.6, current: 0 },
+  impact: { low: 0, medium: 0.35, high: 0.7, critical: 1 },
+  rarity: { daily: 0, weekly: 0.25, monthly: 0.5, quarterly: 0.75, yearly: 1 },
+  practice: { never: 1, year_plus: 0.65, year: 0.3, d90: 0 },
+};
+const pct = f => Math.round(f * 100) + '%';
+const scaleText = (list, table) => list.map(([k, l]) => `${l}: ${pct(table[k])}`).join(' · ');
+const FACTORS = [
+  { key: 'backups', name: 'Backups', long: 'Who else can do it',
+    scale: `No one: 100% · 1 person: 50% · 2 people: 25% · 3 or more: 0%`, note: 'Counts the names under "Who else can do it".' },
+  { key: 'doc', name: 'Documentation', long: 'Documentation', scale: scaleText(DOC, FRAC.doc), note: '' },
+  { key: 'impact', name: 'Impact', long: 'Impact if it stopped for a week', scale: IMPACT.slice().reverse().map(([k, l]) => `${l}: ${pct(FRAC.impact[k])}`).join(' · '), note: '' },
+  { key: 'rarity', name: 'Rarity', long: 'How rarely it happens', scale: FREQ.slice().reverse().map(([k, l]) => `${l}: ${pct(FRAC.rarity[k])}`).join(' · '), note: 'Rare tasks are the easiest to forget between runs.' },
+  { key: 'practice', name: 'Backup practice', long: 'Last time a backup did it', scale: LAST.map(([k, l]) => `${l}: ${pct(FRAC.practice[k])}`).join(' · '), note: 'With no backup listed, this counts as Never.' },
+];
+const FKEYS = FACTORS.map(f => f.key);
+const DEFAULT_WEIGHTS = { backups: 30, doc: 20, impact: 30, rarity: 10, practice: 10 };
+const BANDS = [
+  { key: 'top', min: 75, label: 'Top priority' },
+  { key: 'next', min: 50, label: 'Next' },
+  { key: 'later', min: 25, label: 'Later' },
+  { key: 'low', min: 0, label: 'Low' },
+];
+
+const GROUPS = [
+  { id: 'g-trigger', h: 'Trigger and outcome', qs: [
+    ['q_trigger', 'What starts this work? A date, a request, an email, a report?'],
+    ['q_outcome', 'What does "done" look like? What gets produced, sent or updated, and for whom?'] ] },
+  { id: 'g-inputs', h: 'Inputs and systems', qs: [
+    ['q_inputs', 'What information, files or paperwork do you need before you start, and where do they come from?'],
+    ['q_systems', 'Which systems, logins, spreadsheets and folders do you use? Who else has access?'] ] },
+  { id: 'g-steps', h: 'Steps', qs: [
+    ['q_steps', 'Walk through it from start to finish. What do you do first, next and last? One step per line.'],
+    ['q_time', 'How long does it take, and which deadlines or cut-off times matter?'] ] },
+  { id: 'g-decisions', h: 'Decisions and rules', qs: [
+    ['q_decisions', 'When do you do X instead of Y? Which choices do you make along the way, and how do you decide?'],
+    ['q_rules', 'What limits, thresholds or rules do you apply? Are they written down anywhere?'] ] },
+  { id: 'g-exceptions', h: 'Exceptions and what goes wrong', qs: [
+    ['q_exceptions', 'What unusual cases come up, and what do you do differently?'],
+    ['q_problems', 'What goes wrong most often, and how do you fix it?'] ] },
+  { id: 'g-people', h: 'People and handoffs', qs: [
+    ['q_people', 'Who gives you what you need, and who do you hand the result to?'],
+    ['q_approvals', 'Who has to approve or check anything? Who do you call when you are stuck?'] ] },
+  { id: 'g-checks', h: "Checks: how you know it's done right", qs: [
+    ['q_checks', 'How do you check the result is right before you call it done?'],
+    ['q_signs', 'If it were done wrong, how would anyone notice, and how soon?'],
+    ['q_tips', 'What do you know about this that a new person would miss?'] ] },
+];
+const QUESTIONS = GROUPS.flatMap(g => g.qs.map(([id, text]) => ({ id, text, group: g.h })));
+const QIDS = new Set(QUESTIONS.map(q => q.id));
+
+const SOP_SECTIONS = [
+  { key: 'purpose', h: 'Purpose', kind: 'para' },
+  { key: 'when', h: 'When it starts', kind: 'para' },
+  { key: 'needs', h: 'What you need', kind: 'list' },
+  { key: 'steps', h: 'Steps', kind: 'steps' },
+  { key: 'decisions', h: 'Decision rules', kind: 'list' },
+  { key: 'exceptions', h: 'Exceptions and fixes', kind: 'list' },
+  { key: 'people', h: "Who's involved", kind: 'list' },
+  { key: 'checks', h: "How to check it's done", kind: 'list' },
+  { key: 'good', h: 'Good to know', kind: 'list' },
+];
+
+const STAGES = [['not_started', 'Not started'], ['shadowed', 'Shadowed once'], ['with_help', 'Did it with help'], ['alone', 'Did it alone']];
+const HQ = [
+  { id: 'hq_systems', h: 'Systems only they log into', text: 'Which systems, accounts or tools do only you log into? For each one, where is the login kept?', creds: true },
+  { id: 'hq_calendar', h: 'Recurring work by calendar', text: 'What comes up monthly, quarterly or yearly that you look after? When is each one next due?' },
+  { id: 'hq_lastcase', h: 'The last real case', text: 'Walk through the last real case you handled, start to finish. What did you do, and why?' },
+  { id: 'hq_unwritten', h: "What isn't written anywhere", text: "What do you know about the work that isn't written down anywhere?" },
+  { id: 'hq_stuck', h: 'Who they call when stuck', text: "Who do you call when you're stuck, inside or outside the company?" },
+  { id: 'hq_contacts', h: 'Vendors or customers who only deal with them', text: 'Which vendors or customers deal only with you? Who should they contact after you leave?' },
+];
+const CREDS_NOTE = "Don't record passwords here. Note where each one is kept, such as the company password manager.";
+const SECRET_WARN = "This looks like a password or key. Please remove it, and note where it's kept instead.";
+// Simple checks for text that looks like a password or key.
+const SECRET_LABEL = /\b(password|passwd|passcode|passphrase|pwd|pin|api[ _-]?key|secret|token)s?\s*[:=]\s*(\S+)/gi;
+const SECRET_SAFE_NEXT = new Set(['in', 'kept', 'stored', 'see', 'ask', 'on', 'the', 'held', 'saved', 'managed', 'via', 'from', 'at', 'with', 'none', 'n/a', '-', 'lives', 'is', 'removed]', '[removed]']);
+const SECRET_KEY = /\b(sk-[A-Za-z0-9_-]{10,}|AKIA[0-9A-Z]{12,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[abpr]-[A-Za-z0-9-]{10,})|-----BEGIN [A-Z ]*PRIVATE KEY-----/g;
+
+const SUGGEST = ['Payroll', 'Month-end close', 'Customer invoicing', 'Ordering stock', 'Quotes and pricing', 'IT and system admin', 'Year-end tax prep', 'Hiring and onboarding'];
+const ROUTES = ['map', 'risk', 'capture', 'sops', 'handover'];
+const ICON_X = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+const ICON_X_SM = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>';
+
+/* ---------- Small helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function str(v) { return typeof v === 'string' ? v : ''; }
+function pick(v, list, fallback) { return keysOf(list).includes(v) ? v : fallback; }
+function newId() { return 'p' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4); }
+function cleanName(v) { return str(v).replace(/\s+/g, ' ').trim().slice(0, 80); }
+function uniqNames(list) {
+  const seen = new Set();
+  return list.filter(n => { const k = n.toLowerCase(); if (!n || seen.has(k)) return false; seen.add(k); return true; });
+}
+function plural(n, one, many) { return `${n} ${n === 1 ? one : many}`; }
+function today() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function fmtDate(ymd) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(ymd || '')) return '';
+  const [y, m, d] = ymd.split('-').map(Number);
+  try { return new Date(y, m - 1, d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }); }
+  catch { return ymd; }
+}
+function hashText(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+function slugName(n) { return n.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'person'; }
+function splitItems(text) {
+  return str(text).split(/\r?\n/).map(l => l.replace(/^\s*(?:[-*\u2022]+|\d+[.)])\s*/, '').trim()).filter(Boolean);
+}
+function isRandomToken(w) {
+  w = w.replace(/^[("'\[<]+|[)"'\].,;:>]+$/g, '');
+  if (w.length < 20 || /^https?:\/\//i.test(w) || w.includes('@') || /[\\/]/.test(w)) return false;
+  if (/^[0-9a-f]{32,}$/i.test(w)) return true;
+  return /[a-z]/.test(w) && /[A-Z]/.test(w) && /\d/.test(w);
+}
+function findSecrets(text) {
+  const s = str(text);
+  if (!s) return [];
+  const hits = [];
+  for (const m of s.matchAll(SECRET_LABEL)) {
+    const next = m[2].toLowerCase().replace(/[.,;:]+$/, '');
+    if (!SECRET_SAFE_NEXT.has(next)) hits.push(m[2]);
+  }
+  for (const m of s.matchAll(SECRET_KEY)) hits.push(m[0]);
+  for (const w of s.split(/\s+/)) if (isRandomToken(w)) hits.push(w.replace(/^[("'\[<]+|[)"'\].,;:>]+$/g, ''));
+  return [...new Set(hits)].filter(Boolean);
+}
+function redactSecrets(text) {
+  let s = str(text);
+  for (const h of findSecrets(s).sort((a, b) => b.length - a.length)) s = s.split(h).join('[removed]');
+  return s;
+}
+function warnHtml(fieldId, value) {
+  return `<div class="secret-warn" id="warn-${fieldId}" role="alert"${findSecrets(value).length ? '' : ' hidden'}><p>${esc(SECRET_WARN)}</p><button type="button" class="btn quiet" id="redact-${fieldId}" data-redact="${fieldId}">Remove it</button></div>`;
+}
+function splitSteps(text) {
+  const lines = splitItems(text);
+  if (lines.length === 1) return lines[0].split(/(?<=[.!?])\s+(?=[A-Z0-9"'])/).map(s => s.trim()).filter(Boolean);
+  return lines;
+}
+
+/* ---------- State ---------- */
+let state = null;
+let lsOk = false, cloudRef = null, cloudOk = false, cloudBusy = false, cloudAgain = false, dirty = false;
+let saveTimer = null;
+let sample = null;              // Claude sampling function, when available
+let fillDraft = null;           // { pid, answers: {qid: text}, open: [] } from Claude, not yet accepted
+let tidyDraft = null;           // { pid, sop, basis } from Claude, not yet accepted
+const tokens = { fill: 0, tidy: 0 };
+let howOpen = false;
+let toastTimer = null;
+let lastFocus = null;
+
+function blankProcess(o = {}) {
+  return { id: newId(), name: '', owner: '', backups: [], doc: 'none', freq: 'monthly', impact: 'medium', last: 'never', notes: '', answers: {}, transcript: '', open: '', reviewed: '', tidy: null, nextOwner: '', training: { learner: '', stage: 'not_started' }, ...o };
+}
+const BAD_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+function migrateHandovers(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [k, h] of Object.entries(raw).slice(0, 300)) {
+    const key = cleanName(k).toLowerCase();
+    if (!key || BAD_KEYS.has(key) || !h || typeof h !== 'object') continue;
+    const answers = {};
+    if (h.answers && typeof h.answers === 'object') for (const q of HQ) if (typeof h.answers[q.id] === 'string' && h.answers[q.id]) answers[q.id] = h.answers[q.id].slice(0, 8000);
+    out[key] = { lastDay: /^\d{4}-\d{2}-\d{2}$/.test(h.lastDay || '') ? h.lastDay : '', answers };
+  }
+  return out;
+}
+
+function cleanSop(r) {
+  if (!r || typeof r !== 'object') return null;
+  const arr = x => (Array.isArray(x) ? x : (typeof x === 'string' && x.trim() ? [x] : []))
+    .filter(s => typeof s === 'string' && s.trim())
+    .map(s => s.replace(/^\s*(?:[-*\u2022]+|\d+[.)])\s*/, '').trim().slice(0, 2000))
+    .filter(Boolean).slice(0, 80);
+  const out = {
+    title: typeof r.title === 'string' ? r.title.trim().slice(0, 200) : '',
+    purpose: arr(r.purpose), when: arr(r.when), needs: arr(r.needs), steps: arr(r.steps),
+    decisions: arr(r.decisions), exceptions: arr(r.exceptions), people: arr(r.people),
+    checks: arr(r.checks), good: arr(r.good_to_know ?? r.good),
+  };
+  const any = SOP_SECTIONS.some(s => out[s.key].length);
+  return any ? out : null;
+}
+
+function normalizeNames(processes) {
+  const canon = new Map();
+  const c = n => { const k = n.toLowerCase(); if (!canon.has(k)) canon.set(k, n); return canon.get(k); };
+  for (const p of processes) {
+    if (p.owner) p.owner = c(p.owner);
+    p.backups = uniqNames(p.backups.map(c)).filter(b => b.toLowerCase() !== p.owner.toLowerCase());
+  }
+}
+
+function migrate(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  const out = { v: 1, sample: !!s.sample, weights: { ...DEFAULT_WEIGHTS }, processes: [], focusId: typeof s.focusId === 'string' ? s.focusId : null };
+  if (s.weights && typeof s.weights === 'object') {
+    for (const k of FKEYS) { const n = Number(s.weights[k]); if (Number.isFinite(n) && n >= 0 && n <= 100) out.weights[k] = Math.round(n); }
+  }
+  const seen = new Set();
+  for (const p of Array.isArray(s.processes) ? s.processes.slice(0, 1000) : []) {
+    if (!p || typeof p !== 'object') continue;
+    const id = typeof p.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(p.id) && !seen.has(p.id) ? p.id : newId();
+    seen.add(id);
+    const owner = cleanName(p.owner);
+    const backups = uniqNames((Array.isArray(p.backups) ? p.backups : []).map(cleanName).filter(Boolean));
+    const answers = {};
+    if (p.answers && typeof p.answers === 'object') {
+      for (const q of QUESTIONS) if (typeof p.answers[q.id] === 'string' && p.answers[q.id]) answers[q.id] = p.answers[q.id].slice(0, 8000);
+    }
+    let tidy = null;
+    if (p.tidy && typeof p.tidy === 'object') {
+      const t = cleanSop(p.tidy.sop);
+      if (t) tidy = { sop: t, at: /^\d{4}-\d{2}-\d{2}$/.test(p.tidy.at || '') ? p.tidy.at : today(), basis: str(p.tidy.basis).slice(0, 40) };
+    }
+    out.processes.push({
+      id, name: str(p.name).slice(0, 200), owner, backups,
+      doc: pick(p.doc, DOC, 'none'), freq: pick(p.freq, FREQ, 'monthly'), impact: pick(p.impact, IMPACT, 'medium'), last: pick(p.last, LAST, 'never'),
+      notes: str(p.notes).slice(0, 4000), answers, transcript: str(p.transcript).slice(0, 60000), open: str(p.open).slice(0, 4000),
+      reviewed: /^\d{4}-\d{2}-\d{2}$/.test(p.reviewed || '') ? p.reviewed : '', tidy,
+      nextOwner: cleanName(p.nextOwner),
+      training: { learner: cleanName(p.training && p.training.learner), stage: pick(p.training && p.training.stage, STAGES, 'not_started') },
+    });
+  }
+  out.handovers = migrateHandovers(s.handovers);
+  out.hoPerson = cleanName(s.hoPerson);
+  normalizeNames(out.processes);
+  if (!out.processes.some(p => p.id === out.focusId)) out.focusId = null;
+  return out;
+}
+
+function sampleState() {
+  const P = o => blankProcess(o);
+  return migrate({ v: 1, sample: true, weights: DEFAULT_WEIGHTS, processes: [
+    P({ name: 'Month-end close', owner: 'Dana', doc: 'none', freq: 'monthly', impact: 'critical', last: 'never',
+      notes: 'Dana works from her own checklist spreadsheet.',
+      answers: {
+        q_trigger: 'The last working day of the month, once the final customer invoices are posted. Usually about 4pm.',
+        q_outcome: 'The month is closed in the accounting system, and the profit and loss and balance sheet are emailed to the owner by the 5th working day.',
+        q_inputs: 'Bank statements for both accounts\nInventory valuation report from the warehouse system\nOpen purchase orders\nThe accruals list',
+        q_systems: 'Accounting system\nOnline banking\nWarehouse system (valuation report)\n"Close checklist" spreadsheet in the Finance shared folder',
+        q_steps: 'Check that every customer invoice for the month is posted.\nReconcile both bank accounts to the statements.\nPull the inventory valuation report and post the inventory adjustment.\nPost the accruals from the accruals list.\nCompare the profit and loss with last month and look into anything that moved by more than 10%.\nLock the period in the accounting system.\nEmail the reports to the owner.',
+        q_decisions: 'If a vendor invoice arrives after the cut-off but the goods arrived this month, accrue it instead of waiting for the invoice.',
+        q_problems: 'The valuation report sometimes counts goods in transit twice. Check the in-transit report and reverse those lines.',
+        q_people: 'Luis sends the inventory valuation.\nGrace sends the company card receipts.\nThe reports go to the owner.',
+        q_checks: 'Bank balances match the statements.\nThe balance sheet balances.\nInventory on the books matches the valuation report.',
+      },
+      transcript: 'Rough notes from a call with Dana about month-end.\n- Takes about two days start to finish if nothing goes wrong.\n- Owner wants the reports by the 5th working day, sooner at year end.\n- Any journal over 5,000 needs the owner to sign off before it is posted.\n- If the valuation report is late, Dana uses last month\'s numbers and corrects it the month after.\n- New people always forget to lock the period, and then someone posts into the closed month.',
+      open: 'Where is the accruals list kept, and who updates it?',
+      nextOwner: 'Grace', training: { learner: 'Grace', stage: 'shadowed' } }),
+    P({ name: 'Large-order credit approvals', owner: 'Dana', doc: 'none', freq: 'daily', impact: 'critical', last: 'never',
+      notes: 'Orders over a customer\'s credit limit wait until Dana approves them.' }),
+    P({ name: 'Vendor rebate claims', owner: 'Dana', doc: 'none', freq: 'quarterly', impact: 'high', last: 'never',
+      notes: 'Each vendor has its own claim form and deadline.' }),
+    P({ name: 'Annual inventory count', owner: 'Dana', doc: 'outdated', freq: 'yearly', impact: 'high', last: 'never',
+      notes: 'Last year\'s count instructions are in a binder in the office.' }),
+    P({ name: 'Customer pricing exceptions', owner: 'Priya', backups: ['Dana'], doc: 'none', freq: 'daily', impact: 'high', last: 'year_plus',
+      notes: 'Special prices are agreed by email and keyed in by hand.' }),
+    P({ name: 'Warehouse system admin', owner: 'Owen', backups: ['Luis'], doc: 'outdated', freq: 'monthly', impact: 'high', last: 'year_plus',
+      notes: 'New user setups, label printer fixes, bin location codes.' }),
+    P({ name: 'Payroll', owner: 'Dana', backups: ['Grace'], doc: 'current', freq: 'weekly', impact: 'critical', last: 'year',
+      notes: 'Runs every other Thursday through the payroll provider.' }),
+    P({ name: 'Website product updates', owner: 'Grace', doc: 'outdated', freq: 'weekly', impact: 'medium', last: 'never',
+      notes: 'New items, photos and prices from vendor sheets.' }),
+  ],
+  handovers: { dana: { lastDay: '', answers: {
+    hq_calendar: 'Monthly: month-end close, last working day.\nQuarterly: vendor rebate claims, due 30 days after each quarter ends.\nYearly: inventory count, first week of January.',
+  } } },
+  });
+}
+
+/* ---------- Scoring ---------- */
+function factorsFor(p) {
+  const nb = p.backups.length;
+  return {
+    backups: FRAC.backups(nb),
+    doc: FRAC.doc[p.doc] ?? 1,
+    impact: FRAC.impact[p.impact] ?? 0.35,
+    rarity: FRAC.rarity[p.freq] ?? 0.5,
+    practice: nb === 0 ? 1 : (FRAC.practice[p.last] ?? 1),
+  };
+}
+function scoreOf(p, w = state.weights) {
+  const f = factorsFor(p);
+  const total = FKEYS.reduce((s, k) => s + Math.max(0, Number(w[k]) || 0), 0);
+  const points = {};
+  let sum = 0;
+  for (const k of FKEYS) {
+    const pts = total ? Math.round(100 * Math.max(0, Number(w[k]) || 0) * f[k] / total) : 0;
+    points[k] = pts; sum += pts;
+  }
+  return { score: Math.max(0, Math.min(100, sum)), points, f };
+}
+function bandOf(score) { return BANDS.find(b => score >= b.min) || BANDS[BANDS.length - 1]; }
+const IMPACT_RANK = { low: 0, medium: 1, high: 2, critical: 3 };
+function ranked() {
+  return state.processes.map(p => ({ p, r: scoreOf(p) }))
+    .sort((a, b) => b.r.score - a.r.score || IMPACT_RANK[b.p.impact] - IMPACT_RANK[a.p.impact] || a.p.name.localeCompare(b.p.name));
+}
+function nextAction(p) {
+  if (p.doc === 'none') return { key: 'capture', label: 'Capture it now', why: 'Nothing is written down yet.' };
+  if (p.doc === 'outdated') return { key: 'update', label: 'Update the document', why: 'The written steps are out of date.' };
+  if (!p.backups.length) return { key: 'train', label: 'Train a backup', why: "It's written down, but no one else can do it yet." };
+  if (p.last === 'never') return { key: 'train', label: 'Train a backup', why: "No backup has done it yet." };
+  if (p.last === 'year_plus') return { key: 'train', label: 'Train a backup', why: 'A backup last did it over a year ago.' };
+  return { key: 'covered', label: 'Covered', why: 'Written down, and a backup has done it in the last year.' };
+}
+function people() {
+  const map = new Map();
+  const get = n => { const k = n.toLowerCase(); if (!map.has(k)) map.set(k, { name: n, owns: 0, sole: 0, soleHigh: 0, backupFor: 0 }); return map.get(k); };
+  for (const p of state.processes) {
+    const owner = cleanName(p.owner);
+    if (owner) {
+      const r = get(owner); r.owns++;
+      if (!p.backups.length) { r.sole++; if (p.impact === 'high' || p.impact === 'critical') r.soleHigh++; }
+    }
+    for (const b of p.backups) get(b).backupFor++;
+  }
+  return [...map.values()].sort((a, b) => b.sole - a.sole || b.soleHigh - a.soleHigh || b.owns - a.owns || a.name.localeCompare(b.name));
+}
+function canonical(name, skipOwnerOf) {
+  const k = name.toLowerCase();
+  for (const p of state.processes) {
+    if (p.id !== skipOwnerOf && p.owner.toLowerCase() === k) return p.owner;
+    for (const b of p.backups) if (b.toLowerCase() === k) return b;
+  }
+  return name;
+}
+function renamePerson(from, to) {
+  const f = from.toLowerCase();
+  const t = to.toLowerCase();
+  const sw = n => (n && n.toLowerCase() === f ? to : n);
+  for (const p of state.processes) {
+    p.owner = sw(p.owner);
+    p.backups = uniqNames(p.backups.map(sw)).filter(b => b.toLowerCase() !== p.owner.toLowerCase());
+    p.nextOwner = sw(p.nextOwner);
+    p.training.learner = sw(p.training.learner);
+  }
+  if (f !== t && state.handovers[f]) {
+    const src = state.handovers[f];
+    const dst = state.handovers[t];
+    state.handovers[t] = dst ? { lastDay: dst.lastDay || src.lastDay, answers: { ...src.answers, ...dst.answers } } : src;
+    delete state.handovers[f];
+  }
+  if (state.hoPerson.toLowerCase() === f) state.hoPerson = to;
+}
+const byId = id => state.processes.find(p => p.id === id);
+function focusProcess() {
+  if (!state.processes.length) return null;
+  return byId(state.focusId) || ranked()[0].p;
+}
+
+/* ---------- Saving ---------- */
+function changed() {
+  dirty = true;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 600);
+}
+function saveNow() {
+  saveTimer = null;
+  try { localStorage.setItem(KEY, JSON.stringify(state)); lsOk = true; } catch { lsOk = false; }
+  cloudSave();
+  updateStatus();
+}
+async function cloudSave() {
+  if (!cloudRef) return;
+  if (cloudBusy) { cloudAgain = true; return; }
+  cloudBusy = true;
+  try {
+    await cloudRef.set({ v: 1, at: Date.now(), state: JSON.parse(JSON.stringify(state)) });
+    cloudOk = true;
+  } catch { cloudOk = false; }
+  cloudBusy = false;
+  updateStatus();
+  if (cloudAgain) { cloudAgain = false; cloudSave(); }
+}
+function updateStatus() {
+  const el = $('#save-status');
+  if (el) el.textContent = cloudOk ? 'Saved to your Claude account' : lsOk ? 'Saved in this browser' : 'Not saved: copy your data before closing';
+}
+async function connectCloud() {
+  try {
+    const use = self.claude?.use;
+    if (!use) return;
+    const [db, user] = await Promise.all([use('db'), use('user')]);
+    if (!db || !user) return;
+    const id = await user.id();
+    if (!id) return;
+    const ref = db.doc(`data/users/${id}/${SLUG}`);
+    const snap = await ref.get();
+    if (snap && snap.exists && !dirty) {
+      const d = snap.data();
+      if (d && d.state && Array.isArray(d.state.processes)) {
+        state = migrate(structuredClone(d.state));
+        cloudOk = true;
+        fillDraft = null; tidyDraft = null;
+        render();
+      }
+    }
+    cloudRef = ref;
+    updateStatus();
+    if (dirty) cloudSave();
+  } catch { /* stay on browser storage */ }
+}
+
+/* ---------- Toast and dialogs ---------- */
+function hideToast() { const el = $('#toast'); el.classList.remove('show'); clearTimeout(toastTimer); }
+function toast(msg, actions = []) {
+  const el = $('#toast');
+  el.innerHTML = `<span class="toast-msg">${esc(msg)}</span>${actions.map(a => `<button type="button" class="toast-btn" id="${a.id}">${esc(a.label)}</button>`).join('')}<button type="button" class="toast-close" id="toast-close" aria-label="Dismiss message">${ICON_X_SM}</button>`;
+  actions.forEach(a => $('#' + a.id).addEventListener('click', () => { hideToast(); a.fn(); }));
+  $('#toast-close').addEventListener('click', hideToast);
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, actions.length ? 10000 : 5000);
+}
+function closeDialog() {
+  $('#dialog-root').innerHTML = '';
+  if (lastFocus && document.contains(lastFocus)) { try { lastFocus.focus(); } catch {} }
+  lastFocus = null;
+}
+function openDialog({ title, body, buttons, focus }) {
+  const root = $('#dialog-root');
+  lastFocus = document.activeElement;
+  root.innerHTML = `<div class="overlay" id="dlg-overlay"><form class="dialog" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-title" novalidate>
+    <h2 id="dlg-title">${esc(title)}</h2>
+    <div class="dlg-body">${body}</div>
+    <div class="dlg-actions">${buttons.map((b, i) => `<button type="${i === 0 ? 'submit' : 'button'}" class="btn ${b.kind || (i === 0 ? '' : 'quiet')}" id="${b.id}">${esc(b.label)}</button>`).join('')}</div>
+  </form></div>`;
+  const form = $('#dlg');
+  const run = b => {
+    let keep = false;
+    try { keep = b.fn ? b.fn() === false : false; } catch { keep = false; }
+    if (!keep) closeDialog();
+  };
+  form.addEventListener('submit', e => { e.preventDefault(); run(buttons[0]); });
+  buttons.slice(1).forEach(b => $('#' + b.id).addEventListener('click', () => run(b)));
+  form.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); closeDialog(); return; }
+    if (e.key !== 'Tab') return;
+    const f = $$('button, input, select, textarea, a[href]', form).filter(x => !x.disabled);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+  $('#dlg-overlay').addEventListener('mousedown', e => { if (e.target.id === 'dlg-overlay') closeDialog(); });
+  const target = focus ? $(focus) : form.querySelector('input, textarea, select, button');
+  target?.focus();
+}
+function confirmBox({ title, msg, ok, onOk, cancel = 'Cancel', extra }) {
+  const buttons = [{ id: 'confirm-ok', label: ok, kind: 'primary', fn: onOk }];
+  if (extra) buttons.push(extra);
+  buttons.push({ id: 'confirm-cancel', label: cancel });
+  openDialog({ title, body: `<p>${esc(msg)}</p>`, buttons });
+}
+function withUndo(mutate, extra = []) {
+  const before = structuredClone(state);
+  const msg = mutate();
+  changed();
+  render();
+  toast(msg, [{ id: 'toast-undo', label: 'Undo', fn: () => { state = migrate(before); fillDraft = null; tidyDraft = null; changed(); render(); toast('Undone.'); } }, ...extra]);
+}
+async function copyText(text, okMsg) {
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('No clipboard');
+    await navigator.clipboard.writeText(text);
+    toast(okMsg);
+  } catch {
+    openDialog({
+      title: 'Copy this text',
+      body: `<p>The browser didn't let this page copy. Select the text below and copy it yourself.</p><label class="sr" for="copy-fallback">Text to copy</label><textarea id="copy-fallback" rows="12" readonly spellcheck="false">${esc(text)}</textarea>`,
+      buttons: [{ id: 'copy-done', label: 'Done', kind: 'primary' }],
+      focus: '#copy-fallback',
+    });
+    try { $('#copy-fallback').select(); } catch {}
+  }
+}
+
+/* ---------- AI (optional) ---------- */
+function showAi(on) { document.body.classList.toggle('ai-on', !!on); }
+async function ask(prompt) {
+  try {
+    if (typeof sample.json === 'function') return await sample.json(prompt, { modelTier: 'default' });
+    const r = await sample(prompt, { modelTier: 'default' });
+    return JSON.parse(String(r.text).trim().replace(/^```(json)?/, '').replace(/```$/, ''));
+  } catch (e) {
+    if (e?.code === 'not_granted') { sample = null; showAi(false); }
+    throw e;
+  }
+}
+function aiError(e) { return e?.code === 'rate_limited' ? 'Claude is busy: try again in a minute.' : "Claude couldn't answer: try again in a minute."; }
+function setBusy(id, on, text) {
+  const b = document.getElementById(id);
+  if (!b) return;
+  if (on) { if (!b.dataset.label) b.dataset.label = b.textContent; b.textContent = text; b.disabled = true; }
+  else { if (b.dataset.label) b.textContent = b.dataset.label; b.disabled = false; }
+  const c = document.getElementById(id + '-cancel');
+  if (c) c.hidden = !on;
+}
+function fillPrompt(p, notes) {
+  return [
+    'You help a small business write down how one of its processes is done, so that a backup can do it.',
+    `Process: ${p.name || 'Untitled'}. Usually done by: ${p.owner || 'not named'}. Happens: ${labelOf(FREQ, p.freq).toLowerCase()}.`,
+    'Below are interview questions, each with an id, and then rough notes or a call transcript.',
+    "For each question the notes answer, write the answer using only what the notes say. Keep the expert's wording where you can, in short plain sentences. For q_steps, put one step per line, in order.",
+    'Do not invent names, numbers, systems, rules or steps. If the notes do not answer a question, leave it out of "answers".',
+    'In "open_questions", list short questions someone should still ask the expert, because the notes leave them unclear or unanswered.',
+    'Return JSON only, with no other text, in exactly this shape:',
+    '{"answers":[{"id":"q_trigger","answer":"..."}],"open_questions":["..."]}',
+    '',
+    'Questions:',
+    ...QUESTIONS.map(q => `${q.id}: ${q.text}`),
+    '',
+    'Notes:',
+    '"""',
+    notes.slice(0, 30000),
+    '"""',
+  ].join('\n');
+}
+function validateFill(r) {
+  if (!r || typeof r !== 'object') return null;
+  const answers = {};
+  const put = (id, a) => { if (typeof id === 'string' && QIDS.has(id) && typeof a === 'string' && a.trim()) answers[id] = a.trim().slice(0, 4000); };
+  if (Array.isArray(r.answers)) r.answers.forEach(a => a && put(a.id, a.answer));
+  else if (r.answers && typeof r.answers === 'object') Object.keys(r.answers).forEach(k => put(k, r.answers[k]));
+  const open = Array.isArray(r.open_questions)
+    ? r.open_questions.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 300)).slice(0, 20) : [];
+  if (!Object.keys(answers).length && !open.length) return null;
+  return { answers, open };
+}
+function tidyPrompt(md) {
+  return [
+    'Rewrite this procedure so that a backup who has never done the work can follow it.',
+    'Keep every fact in it. Do not add facts, names, numbers, systems, rules or steps that are not in the text.',
+    'Use short, plain sentences. Write the steps as clear steps in order, one action per step, starting with a verb where you can. Do not number them: numbers are added later.',
+    "Keep each section's content in its own section. Use an empty list for a section with nothing in it.",
+    'Return JSON only, with no other text, in exactly this shape:',
+    '{"title":"...","purpose":["..."],"when":["..."],"needs":["..."],"steps":["..."],"decisions":["..."],"exceptions":["..."],"people":["..."],"checks":["..."],"good_to_know":["..."]}',
+    '',
+    'Procedure:',
+    '"""',
+    md,
+    '"""',
+  ].join('\n');
+}
+
+/* ---------- SOP building ---------- */
+function answeredCount(p) { return QUESTIONS.filter(q => str(p.answers[q.id]).trim()).length; }
+function progressText(n) { return `${n} of ${QUESTIONS.length} answered`; }
+function openList(p) {
+  const own = splitItems(p.open);
+  const missing = QUESTIONS.filter(q => !str(p.answers[q.id]).trim()).map(q => `Not answered yet: ${q.text}`);
+  return [...own, ...missing];
+}
+function generateSop(p) {
+  const A = id => str(p.answers[id]).trim();
+  const items = (...ids) => ids.flatMap(id => splitItems(A(id)));
+  return {
+    title: p.name || 'Untitled process',
+    purpose: splitItems(A('q_outcome')),
+    when: [`Happens ${labelOf(FREQ, p.freq).toLowerCase()}.`, ...splitItems(A('q_trigger')), ...splitItems(A('q_time'))],
+    needs: items('q_inputs', 'q_systems'),
+    steps: splitSteps(A('q_steps')),
+    decisions: items('q_decisions', 'q_rules'),
+    exceptions: items('q_exceptions', 'q_problems'),
+    people: items('q_people', 'q_approvals'),
+    checks: items('q_checks', 'q_signs'),
+    good: items('q_tips'),
+    open: openList(p),
+    owner: p.owner || 'Not named',
+    backup: p.backups.length ? p.backups.join(', ') : 'None yet',
+    reviewed: p.reviewed ? fmtDate(p.reviewed) : 'Not yet',
+  };
+}
+function shownSop(p) {
+  const gen = generateSop(p);
+  return p.tidy && p.tidy.sop ? { ...gen, ...p.tidy.sop, title: p.tidy.sop.title || gen.title } : gen;
+}
+function sopContentMd(s) {
+  const out = [`# ${s.title}: procedure`, ''];
+  for (const sec of SOP_SECTIONS) {
+    out.push(`## ${sec.h}`, '');
+    const items = s[sec.key] || [];
+    if (!items.length) out.push('_Not captured yet._');
+    else if (sec.kind === 'para') out.push(items.join('\n\n'));
+    else if (sec.kind === 'steps') items.forEach((t, i) => out.push(`${i + 1}. ${t}`));
+    else items.forEach(t => out.push(`- ${t}`));
+    out.push('');
+  }
+  return out;
+}
+function sopMarkdown(s) {
+  const out = sopContentMd(s);
+  out.push('## Open questions', '');
+  if (s.open.length) s.open.forEach(t => out.push(`- ${t}`)); else out.push('None.');
+  out.push('', '---', '', `**Owner:** ${s.owner}  `, `**Backup:** ${s.backup}  `, `**Last reviewed:** ${s.reviewed}`, '');
+  return out.join('\n');
+}
+function sopHtml(s, withMeta = true) {
+  const secs = SOP_SECTIONS.map(x => {
+    const items = s[x.key] || [];
+    let body;
+    if (!items.length) body = '<p class="quiet">Not captured yet.</p>';
+    else if (x.kind === 'para') body = items.map(t => `<p>${esc(t)}</p>`).join('');
+    else if (x.kind === 'steps') body = `<ol>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`;
+    else body = `<ul>${items.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+    return `<section><h3>${esc(x.h)}</h3>${body}</section>`;
+  }).join('');
+  const open = `<section><h3>Open questions</h3>${s.open.length ? `<ul>${s.open.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p class="quiet">None.</p>'}</section>`;
+  const meta = `<dl class="sop-meta"><div><dt>Owner</dt><dd>${esc(s.owner)}</dd></div><div><dt>Backup</dt><dd>${esc(s.backup)}</dd></div><div><dt>Last reviewed</dt><dd>${esc(s.reviewed)}</dd></div></dl>`;
+  return `<h2 class="sop-title">${esc(s.title)}</h2><p class="sop-sub">Procedure</p>${secs}${withMeta ? open + meta : ''}`;
+}
+function questionsText(p) {
+  const lines = [`Questions about: ${p.name || 'Untitled process'}`];
+  if (p.owner) lines.push(`For: ${p.owner}`);
+  lines.push('', "We're writing down how this work gets done, so someone else can cover it during holidays, sick days or busy weeks. Short answers and bullet points are fine. Skip anything that doesn't apply.");
+  let n = 0;
+  for (const g of GROUPS) {
+    lines.push('', g.h);
+    for (const [, text] of g.qs) { n++; lines.push(`${n}. ${text}`); }
+  }
+  return lines.join('\n');
+}
+
+/* ---------- CSV import ---------- */
+function parseCsv(text, delim) {
+  const rows = []; let row = []; let field = ''; let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === delim) { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); rows.push(row); row = []; field = '';
+    } else field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+function mapHeader(h) {
+  const s = h.toLowerCase().trim();
+  if (/last|recent|backup did|practi/.test(s)) return 'last';
+  if (/who else|backup|cover|also/.test(s)) return 'backups';
+  if (/who does|owner|person|done by|responsible/.test(s)) return 'owner';
+  if (/doc/.test(s)) return 'doc';
+  if (/often|freq|cadence/.test(s)) return 'freq';
+  if (/impact|importan/.test(s)) return 'impact';
+  if (/note|comment/.test(s)) return 'notes';
+  if (/process|name|task|work|activity/.test(s)) return 'name';
+  return null;
+}
+function parseDoc(s) { s = s.toLowerCase(); if (/current|up.?to.?date|^yes|complete/.test(s)) return 'current'; if (/out|old|partial|stale/.test(s)) return 'outdated'; return 'none'; }
+function parseFreq(s) { s = s.toLowerCase(); if (/dai|day/.test(s)) return 'daily'; if (/week/.test(s)) return 'weekly'; if (/quarter/.test(s)) return 'quarterly'; if (/month/.test(s)) return 'monthly'; if (/year|annual/.test(s)) return 'yearly'; return 'monthly'; }
+function parseImpact(s) { s = s.toLowerCase(); if (/crit/.test(s)) return 'critical'; if (/high/.test(s)) return 'high'; if (/low/.test(s)) return 'low'; return 'medium'; }
+function parseLast(s) { s = s.toLowerCase(); if (/90|recent|quarter|weeks?|last month/.test(s)) return 'd90'; if (/over|more than|\+|>|years ago/.test(s)) return 'year_plus'; if (/year|12/.test(s)) return 'year'; return 'never'; }
+function csvToProcesses(text) {
+  text = text.replace(/^\uFEFF/, '');
+  const first = text.split(/\r?\n/)[0] || '';
+  const delim = [',', ';', '\t'].map(d => [d, first.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = parseCsv(text, delim);
+  if (!rows.length) return [];
+  const ORDER = ['name', 'owner', 'backups', 'doc', 'freq', 'impact', 'last', 'notes'];
+  let cols = rows[0].map(mapHeader);
+  let body = rows.slice(1);
+  if (!cols.some(Boolean)) { cols = ORDER; body = rows; }
+  else if (!cols.includes('name')) { const i = cols.indexOf(null); if (i < 0) return []; cols[i] = 'name'; }
+  cols = cols.map((c, i) => (c && cols.indexOf(c) === i ? c : null));
+  const out = [];
+  for (const r of body.slice(0, 500)) {
+    const get = k => { const i = cols.indexOf(k); return i >= 0 ? str(r[i]).trim() : ''; };
+    const name = get('name').slice(0, 200);
+    if (!name) continue;
+    out.push(blankProcess({
+      name, owner: cleanName(get('owner')),
+      backups: uniqNames(get('backups').split(/[;|\/,&]|\band\b/i).map(cleanName).filter(Boolean)),
+      doc: parseDoc(get('doc')), freq: parseFreq(get('freq')), impact: parseImpact(get('impact')), last: parseLast(get('last')),
+      notes: get('notes').slice(0, 4000),
+    }));
+  }
+  return out;
+}
+function importCsvText(text) {
+  const procs = csvToProcesses(text);
+  if (!procs.length) { toast('No processes found in that file. Put the column names in the first row, with a "Process" column.'); return; }
+  const apply = replace => withUndo(() => {
+    if (replace) { state.processes = []; state.sample = false; state.focusId = null; }
+    state.processes.push(...procs);
+    normalizeNames(state.processes);
+    return `Imported ${plural(procs.length, 'process', 'processes')}.`;
+  });
+  if (state.sample && state.processes.length) {
+    confirmBox({
+      title: 'Replace the sample data?',
+      msg: `Your file has ${plural(procs.length, 'process', 'processes')}. Replace the sample data with them, or keep both?`,
+      ok: 'Replace sample', onOk: () => apply(true),
+      extra: { id: 'confirm-keep', label: 'Keep both', fn: () => apply(false) },
+    });
+  } else apply(false);
+}
+async function handleCsvFile(file) {
+  if (!file) return;
+  if (file.size > 2000000) { toast('That file is too big. Keep it under 2 MB.'); return; }
+  let text = '';
+  try { text = await file.text(); } catch { toast("Couldn't read that file."); return; }
+  importCsvText(text);
+}
+
+/* ---------- Views ---------- */
+function route() { const h = location.hash.replace(/^#/, ''); return ROUTES.includes(h) ? h : 'map'; }
+function emptyView(title, text) {
+  return `<div class="view-head"><div><h2>${esc(title)}</h2></div></div><div class="panel empty"><p>${esc(text)}</p><a class="btn primary" href="#map" id="go-map">Go to the map</a></div>`;
+}
+function processOptions(sel) {
+  return ranked().map(({ p, r }) => `<option value="${p.id}"${p.id === sel.id ? ' selected' : ''}>${esc(p.name || 'Untitled process')}${p.owner ? ` (${esc(p.owner)})` : ''}, risk ${r.score}</option>`).join('');
+}
+
+/* Map */
+function selectHtml(id, field, pid, list, value, labelText) {
+  return `<label class="lbl" for="${id}">${esc(labelText)}</label><select id="${id}" data-f="${field}" data-id="${pid}">${list.map(([v, l]) => `<option value="${v}"${v === value ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+}
+function riskInline(p) {
+  const r = scoreOf(p); const b = bandOf(r.score);
+  return `<span class="quiet">Risk</span><span class="score score-${b.key}" title="${esc(b.label)}">${r.score}</span><span class="sr">${esc(b.label)}</span>`;
+}
+function chipsHtml(p) {
+  const chips = p.backups.map((b, i) => `<span class="chip"><span class="chip-name">${esc(b)}</span><button type="button" class="chip-x" id="rmbk-${p.id}-${i}" data-rmbk="${p.id}" data-name="${esc(b)}" aria-label="Remove ${esc(b)}">${ICON_X_SM}</button></span>`).join('');
+  return `${chips || '<span class="none-yet">No one yet</span>'}<input type="text" class="chip-input" id="bk-${p.id}" data-addbk="${p.id}" list="people-list" placeholder="Add a name" autocomplete="off" aria-label="Add someone else who can do ${esc(p.name || 'this process')}">`;
+}
+function rowHtml(p) {
+  const id = p.id;
+  return `<tr id="row-${id}" data-id="${id}">
+    <td class="c-name"><label class="lbl" for="name-${id}">Process</label><textarea class="cell-input name-input" id="name-${id}" data-f="name" data-id="${id}" rows="1" placeholder="Name this process" autocomplete="off">${esc(p.name)}</textarea><div class="row-risk" id="risk-${id}">${riskInline(p)}</div></td>
+    <td class="c-owner"><label class="lbl" for="owner-${id}">Who does it</label><input type="text" class="cell-input" id="owner-${id}" data-f="owner" data-id="${id}" value="${esc(p.owner)}" list="people-list" placeholder="Name" autocomplete="off"></td>
+    <td class="c-backups"><span class="lbl" aria-hidden="true">Who else can do it</span><div class="chips" id="bkcell-${id}">${chipsHtml(p)}</div></td>
+    <td class="c-doc">${selectHtml(`doc-${id}`, 'doc', id, DOC, p.doc, 'Documentation')}</td>
+    <td class="c-freq">${selectHtml(`freq-${id}`, 'freq', id, FREQ, p.freq, 'How often')}</td>
+    <td class="c-impact">${selectHtml(`impact-${id}`, 'impact', id, IMPACT, p.impact, 'Impact if it stopped for a week')}</td>
+    <td class="c-last">${selectHtml(`last-${id}`, 'last', id, LAST, p.last, 'Last time a backup did it')}</td>
+    <td class="c-notes"><label class="lbl" for="notes-${id}">Notes</label><textarea class="cell-input" id="notes-${id}" data-f="notes" data-id="${id}" data-secret="1" rows="2" placeholder="Anything worth knowing">${esc(p.notes)}</textarea>${warnHtml(`notes-${id}`, p.notes)}</td>
+    <td class="c-del"><button type="button" class="icon-btn" id="del-${id}" data-del="${id}" aria-label="Delete ${esc(p.name || 'this process')}" title="Delete">${ICON_X}<span class="del-text">Delete process</span></button></td>
+  </tr>`;
+}
+function peopleHtml() {
+  const list = people();
+  if (!list.length) return `<h3 id="people-h">People</h3><p class="quiet">The names you enter in the table show up here.</p>`;
+  const used = new Set();
+  return `<h3 id="people-h">People</h3>
+    <p class="quiet">Built from the names in the table. Rename someone, or merge two spellings of the same person.</p>
+    <ul class="people-list">${list.map(r => {
+      let s = slugName(r.name); while (used.has(s)) s += '-x'; used.add(s);
+      return `<li><div class="pl-name">${esc(r.name)}</div>
+        <div class="pl-stats quiet">Does ${r.owns} · only they can do ${r.sole} · backup on ${r.backupFor}</div>
+        <div class="actions"><button type="button" class="btn quiet" id="rename-${s}" data-rename="${esc(r.name)}">Rename</button>${list.length > 1 ? `<button type="button" class="btn quiet" id="merge-${s}" data-merge="${esc(r.name)}">Merge</button>` : ''}</div></li>`;
+    }).join('')}</ul>`;
+}
+function peopleOptions() { return people().map(r => `<option value="${esc(r.name)}"></option>`).join(''); }
+function mapEmpty() {
+  return `<div class="panel empty" id="map-empty"><h3>No processes yet</h3>
+    <p>Start with the work that has to happen every week, month or year, and that only one or two people know how to do.</p>
+    <p class="quiet">Quick add:</p>
+    <div class="suggest">${SUGGEST.map((s, i) => `<button type="button" class="btn quiet" id="sug-${i}" data-sug="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>`;
+}
+function viewMap() {
+  const ps = state.processes;
+  const table = `<div class="map-wrap"><div class="table-scroll"><table class="ruled map-table" id="map-table">
+    <colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"><col class="c7"><col class="c8"><col class="c9"></colgroup>
+    <thead><tr><th scope="col">Process</th><th scope="col">Who does it</th><th scope="col">Who else can do it</th><th scope="col">Documentation</th><th scope="col">How often</th><th scope="col">Impact if it stopped for a week</th><th scope="col">Last time a backup did it</th><th scope="col">Notes</th><th scope="col"><span class="sr">Delete</span></th></tr></thead>
+    <tbody>${ps.map(rowHtml).join('')}</tbody></table></div></div>`;
+  return `<div class="view-head">
+      <div><h2>Critical processes</h2><p class="lede">List the work that has to keep happening. For each one, note who does it today and who else could step in tomorrow.</p></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="add-process">Add process</button>
+        <span class="file-btn"><input type="file" id="csv-file" class="sr-file" accept=".csv,text/csv,text/plain"><label for="csv-file" class="btn" id="csv-label">Import CSV</label></span>
+      </div>
+    </div>
+    ${ps.length ? table : mapEmpty()}
+    <p class="quiet small csv-help">CSV columns: process, who does it, who else can do it, documentation, how often, impact, last time a backup did it, notes. Separate several names with a semicolon.</p>
+    <section class="panel people-panel" id="people-panel" aria-labelledby="people-h">${peopleHtml()}</section>
+    <datalist id="people-list">${peopleOptions()}</datalist>`;
+}
+
+/* Risk */
+function howWeightsLine() {
+  const t = FKEYS.reduce((s, k) => s + (Number(state.weights[k]) || 0), 0);
+  return t === 100 ? 'The weights add up to 100.' : t === 0 ? 'All weights are 0, so every score is 0.' : `The weights add up to ${t}, so they are scaled to 100.`;
+}
+function howExample() {
+  const top = ranked()[0];
+  if (!top) return '';
+  return `Example: ${esc(top.p.name || 'Untitled process')} scores ${FACTORS.map(f => `${f.name} ${top.r.points[f.key]}`).join(' + ')} = <strong>${top.r.score}</strong>.`;
+}
+function howHtml() {
+  const w = state.weights;
+  return `<details class="panel how" id="how"${howOpen ? ' open' : ''}><summary id="how-summary">How the score works</summary>
+    <div class="how-body">
+      <p>Each process gets points for five things. A factor's points are its weight times how bad the answer is, from 0% to 100%. The score is the sum of the points, from 0 to 100. Change a weight to match what matters most in your business.</p>
+      <div class="table-scroll"><table class="ruled how-table"><thead><tr><th scope="col">Factor</th><th scope="col">Weight</th><th scope="col">How bad each answer is</th></tr></thead><tbody>
+      ${FACTORS.map(f => `<tr><th scope="row">${esc(f.long)}</th><td><input type="number" id="w-${f.key}" data-w="${f.key}" min="0" max="100" step="1" inputmode="numeric" value="${w[f.key]}" aria-label="Weight for ${esc(f.long)}"></td><td>${esc(f.scale)}${f.note ? `<div class="quiet small">${esc(f.note)}</div>` : ''}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="quiet" id="how-total">${howWeightsLine()}</p>
+      <p id="how-example">${howExample()}</p>
+      <p><strong>Bands:</strong> Top priority 75 to 100 · Next 50 to 74 · Later 25 to 49 · Low 0 to 24.</p>
+      <p><strong>Next action:</strong> nothing written down: Capture it now. Outdated document: Update the document. Written down, but no backup, or no backup has done it in the last year: Train a backup. Otherwise: Covered.</p>
+      <button type="button" class="btn quiet" id="reset-weights">Reset weights</button>
+    </div></details>`;
+}
+function rankHtml() {
+  return `<div class="table-scroll"><table class="ruled rank-table"><thead><tr><th scope="col">Process</th><th scope="col">Score</th><th scope="col">Points by factor</th><th scope="col">Next action</th></tr></thead><tbody>
+    ${ranked().map(({ p, r }) => {
+      const b = bandOf(r.score); const a = nextAction(p);
+      const sub = `${esc(p.owner || 'No one named')}${p.backups.length ? ` · backup: ${esc(p.backups.join(', '))}` : ' · no backup'}`;
+      return `<tr id="rank-${p.id}">
+        <th scope="row"><span class="rk-name">${esc(p.name || 'Untitled process')}</span><span class="quiet rk-sub">${sub}</span></th>
+        <td class="rk-score"><span class="score score-${b.key}" id="score-${p.id}">${r.score}</span> <span class="quiet">${esc(b.label)}</span><div class="sbar" aria-hidden="true"><div class="sbar-fill fill-${b.key}" style="width:${r.score}%"></div></div></td>
+        <td class="rk-points"><ul class="pts" aria-label="Points by factor">${FACTORS.map(f => `<li><span class="quiet">${esc(f.name)}</span> <b>${r.points[f.key]}</b></li>`).join('')}</ul></td>
+        <td class="rk-action">${a.key === 'covered' ? '<span class="covered">Covered</span>' : `<button type="button" class="btn" id="act-${p.id}" data-go="${a.key === 'train' ? 'sops' : 'capture'}" data-pid="${p.id}">${esc(a.label)}</button>`}<div class="quiet small">${esc(a.why)}</div></td>
+      </tr>`;
+    }).join('')}</tbody></table></div>`;
+}
+function dependHtml(ppl) {
+  if (!ppl.length) return '<p class="quiet">Add names on the map to see who the work depends on.</p>';
+  const max = Math.max(1, ...ppl.map(r => r.sole));
+  return `<p class="quiet">How many processes only this person can do today.</p>
+    <ul class="dep-list" id="dep-list">${ppl.map(r => `<li>
+      <div class="dep-head"><strong>${esc(r.name)}</strong><span><span class="dep-n">${r.sole}</span> only they can do</span></div>
+      <div class="dep-track" role="img" aria-label="${esc(`${r.sole} only ${r.name} can do, ${r.soleHigh} of them high or critical`)}"><div class="dep-hi" style="width:${(r.soleHigh / max) * 100}%"></div><div class="dep-lo" style="width:${((r.sole - r.soleHigh) / max) * 100}%"></div></div>
+      <div class="quiet small">${r.soleHigh} of them high or critical · does ${r.owns} in all · backup on ${r.backupFor}</div>
+    </li>`).join('')}</ul>
+    <div class="legend"><span><i class="key key-hi"></i>High or critical</span><span><i class="key key-lo"></i>Low or medium</span></div>`;
+}
+function viewRisk() {
+  const ps = state.processes;
+  if (!ps.length) return emptyView('Where to start', 'Add your processes on the map first. Each one gets a risk score here.');
+  const noB = ps.filter(p => !p.backups.length).length;
+  const crit = ps.filter(p => p.impact === 'critical' && p.doc !== 'current').length;
+  const ppl = people();
+  const top = ppl[0] && ppl[0].sole > 0 ? ppl[0] : null;
+  return `<div class="view-head"><div><h2>Where to start</h2>
+      <p class="lede">Each process gets a score from 0 to 100, worked out from what you entered on the map. A higher score means the work leans harder on one person. Use it to choose what to write down first. It doesn't predict whether anyone will leave, and it doesn't measure what the business is worth.</p></div></div>
+    <div class="figures">
+      <div class="panel fig"><div class="fig-n" id="fig-nobackup">${noB}</div><div class="fig-l">${noB === 1 ? 'process has' : 'processes have'} no backup, out of ${ps.length}</div></div>
+      <div class="panel fig"><div class="fig-n" id="fig-critical">${crit}</div><div class="fig-l">critical ${crit === 1 ? 'process has' : 'processes have'} no current document</div></div>
+      <div class="panel fig"><div class="fig-n" id="fig-person">${top ? esc(top.name) : 'No one'}</div><div class="fig-l">${top ? `has the most processes only they can do: ${top.sole}` : 'Every process has at least one backup.'}</div></div>
+    </div>
+    ${howHtml()}
+    <div class="risk-grid">
+      <section class="panel" aria-labelledby="rank-h"><h3 id="rank-h">Processes, highest risk first</h3><div id="risk-rank">${rankHtml()}</div></section>
+      <section class="panel" aria-labelledby="dep-h"><h3 id="dep-h">People your business depends on</h3>${dependHtml(ppl)}</section>
+    </div>
+    <section class="panel buyer" aria-labelledby="buyer-h"><h3 id="buyer-h">Preparing to sell the business?</h3>
+      <p class="quiet">Copy a short buyer summary: how the work runs, which processes depend on one person, which are documented and backed up, and the open handover risks. It lists facts from your entries only, with no claims about value.</p>
+      <div class="actions"><button type="button" class="btn" id="copy-buyer">Copy buyer summary</button><a class="btn quiet" href="#handover" id="go-handover">Plan a handover</a></div>
+    </section>`;
+}
+
+/* Capture */
+function draftHtml(p, q) {
+  if (!fillDraft || fillDraft.pid !== p.id || !fillDraft.answers[q.id]) return '';
+  const has = str(p.answers[q.id]).trim();
+  return `<div class="draft"><div class="draft-label">Draft by Claude: check it before you use it.</div>
+    <p class="draft-text">${esc(fillDraft.answers[q.id])}</p>
+    ${has ? '<p class="quiet small">Accepting replaces the answer above.</p>' : ''}
+    <div class="actions"><button type="button" class="btn" id="acc-${q.id}" data-accept="${q.id}">Accept</button><button type="button" class="btn quiet" id="dis-${q.id}" data-dismiss="${q.id}">Dismiss</button></div></div>`;
+}
+function fillSummaryHtml(p) {
+  if (!fillDraft || fillDraft.pid !== p.id) return '';
+  const n = Object.keys(fillDraft.answers).length;
+  return `<div class="draft" id="fill-summary"><div class="draft-label">Draft by Claude: check it before you use it.</div>
+    <p>${n ? `${plural(n, 'drafted answer', 'drafted answers')} waiting under the questions.` : 'No drafted answers waiting.'}</p>
+    ${n ? '<div class="actions"><button type="button" class="btn primary" id="accept-all">Accept all</button><button type="button" class="btn quiet" id="discard-all">Discard all</button></div>' : ''}
+    ${fillDraft.open.length ? `<p style="margin-top:12px"><strong>Questions the notes didn't answer</strong></p><ul>${fillDraft.open.map(o => `<li>${esc(o)}</li>`).join('')}</ul><button type="button" class="btn" id="add-open">Add to open questions</button>` : ''}
+  </div>`;
+}
+function refreshDrafts(p) {
+  for (const q of QUESTIONS) { const slot = document.getElementById('draft-' + q.id); if (slot) slot.innerHTML = draftHtml(p, q); }
+  const s = $('#ai-fill-draft'); if (s) s.innerHTML = fillSummaryHtml(p);
+  if (fillDraft && !Object.keys(fillDraft.answers).length && !fillDraft.open.length) { fillDraft = null; if (s) s.innerHTML = ''; }
+}
+function viewCapture() {
+  const p = focusProcess();
+  if (!p) return emptyView('Capture what they know', 'Add a process on the map first, then come back to write down how it is done.');
+  const who = p.owner || 'the person who does it';
+  return `<div class="view-head"><div><h2>Capture what they know</h2>
+      <p class="lede">Sit down with ${esc(who)} for half an hour, or send them these questions. Type the answers as you go, or paste your notes afterwards.</p></div></div>
+    <div class="picker-row">
+      <div class="field"><label for="cap-process">Process</label><select id="cap-process">${processOptions(p)}</select></div>
+      <div class="progress" id="cap-progress">${progressText(answeredCount(p))}</div>
+      <div class="actions"><button type="button" class="btn" id="copy-questions">Copy questions</button><a class="btn quiet" id="cap-to-sop" href="#sops">See the procedure</a></div>
+    </div>
+    <div class="cap-grid">
+      <aside class="panel cap-notes" aria-labelledby="notes-h">
+        <h3 id="notes-h">Paste notes or a transcript</h3>
+        <p class="quiet">Rough notes, an emailed reply or a call transcript. <span class="no-ai">Keep them here while you type the answers into the questions.</span></p>
+        <label class="sr" for="cap-notes">Notes or transcript</label>
+        <textarea id="cap-notes" class="grow" data-secret="1" rows="8" placeholder="Paste notes from a conversation with ${esc(who)}">${esc(p.transcript)}</textarea>${warnHtml('cap-notes', p.transcript)}
+        <div class="actions"><button type="button" class="btn primary ai" id="ai-fill">Ask Claude to fill the answers</button><button type="button" class="btn quiet" id="ai-fill-cancel" hidden>Cancel</button></div>
+        <p class="quiet small ai-block" style="margin-top:8px">Sends these notes and the questions to Claude. It drafts answers for you to accept or dismiss.</p>
+        <p class="msg" id="ai-fill-msg" role="status"></p>
+        <div id="ai-fill-draft">${fillSummaryHtml(p)}</div>
+        <label class="h-label" for="cap-open">Open questions</label>
+        <textarea id="cap-open" class="grow" rows="3" placeholder="One per line. They go at the end of the procedure.">${esc(p.open)}</textarea>
+      </aside>
+      <div class="cap-questions">${GROUPS.map(g => `<section class="panel qgroup" aria-labelledby="${g.id}-h"><h3 id="${g.id}-h">${esc(g.h)}</h3>
+        ${g.qs.map(([id, text]) => `<div class="q"><label for="ans-${id}">${esc(text)}</label><textarea id="ans-${id}" class="grow" data-q="${id}" data-secret="1" rows="3">${esc(str(p.answers[id]))}</textarea>${warnHtml(`ans-${id}`, p.answers[id])}<div class="draft-slot" id="draft-${id}">${draftHtml(p, { id })}</div></div>`).join('')}
+      </section>`).join('')}</div>
+    </div>`;
+}
+
+/* SOPs */
+function tidyDraftHtml(p) {
+  if (!tidyDraft || tidyDraft.pid !== p.id) return '';
+  const s = { ...generateSop(p), ...tidyDraft.sop, title: tidyDraft.sop.title || p.name };
+  return `<div class="draft" id="tidy-box"><div class="draft-label">Draft by Claude: check it before you use it.</div>
+    <div class="sop sop-draft">${sopHtml(s, false)}</div>
+    <div class="actions" style="margin-top:14px"><button type="button" class="btn primary" id="tidy-accept">Accept this version</button><button type="button" class="btn quiet" id="tidy-discard">Discard</button></div></div>`;
+}
+function viewSops() {
+  const p = focusProcess();
+  if (!p) return emptyView('Write it down', 'Add a process on the map first. Its procedure is built here from the captured answers.');
+  const r = scoreOf(p); const b = bandOf(r.score);
+  const basis = hashText(sopContentMd(generateSop(p)).join('\n'));
+  const tidyNote = p.tidy ? `<div class="note" id="tidy-note"><p>Showing the version Claude tidied, accepted on ${esc(fmtDate(p.tidy.at))}.${p.tidy.basis !== basis ? ' The answers have changed since then.' : ''}</p><button type="button" class="btn quiet" id="use-generated">Use the generated version</button></div>` : '';
+  const emptyNote = answeredCount(p) === 0 ? `<div class="note"><p>Nothing captured yet for this process.</p><a class="btn quiet" href="#capture" id="go-capture">Start on the Capture tab</a></div>` : '';
+  return `<div class="view-head"><div><h2>Write it down</h2>
+      <p class="lede">A procedure built from the answers on the Capture tab. Ask a backup to follow it once, start to finish, while ${esc(p.owner || 'the owner')} is around to help. Then mark it below.</p></div></div>
+    <div class="picker-row">
+      <div class="field"><label for="sop-process">Process</label><select id="sop-process">${processOptions(p)}</select></div>
+      <div class="sop-status" id="sop-status"><span>Documentation: <strong id="sop-doc-state">${esc(labelOf(DOC, p.doc))}</strong></span><span>Last time a backup did it: <strong id="sop-last-state">${esc(labelOf(LAST, p.last))}</strong></span><span>Risk <span class="score score-${b.key}" id="sop-score">${r.score}</span></span></div>
+    </div>
+    <div class="actions sop-actions">
+      <button type="button" class="btn primary" id="walked">A backup walked through it</button>
+      <button type="button" class="btn" id="copy-md">Copy as Markdown</button>
+      <button type="button" class="btn ai" id="ai-tidy">Ask Claude to tidy this</button>
+      <button type="button" class="btn quiet" id="ai-tidy-cancel" hidden>Cancel</button>
+    </div>
+    <p class="msg" id="ai-tidy-msg" role="status"></p>
+    <div id="tidy-draft">${tidyDraftHtml(p)}</div>
+    ${tidyNote}${emptyNote}
+    <article class="panel sop" id="sop-doc" aria-label="Procedure">${sopHtml(shownSop(p))}</article>`;
+}
+
+/* Handover */
+function hoPersonName() {
+  const ppl = people();
+  if (!ppl.length) return '';
+  const hit = ppl.find(r => r.name.toLowerCase() === state.hoPerson.toLowerCase());
+  return hit ? hit.name : ppl[0].name;
+}
+function hoRecord(name, create) {
+  const k = name.toLowerCase();
+  if (BAD_KEYS.has(k)) return { lastDay: '', answers: {} };
+  if (!state.handovers[k] && create) state.handovers[k] = { lastDay: '', answers: {} };
+  return state.handovers[k] || { lastDay: '', answers: {} };
+}
+function hoProcesses(name) {
+  const k = name.toLowerCase();
+  const own = state.processes.filter(p => p.owner.toLowerCase() === k).map(p => ({ p, r: scoreOf(p) }))
+    .sort((a, b) => (a.p.backups.length ? 1 : 0) - (b.p.backups.length ? 1 : 0) || b.r.score - a.r.score);
+  const covers = state.processes.filter(p => p.backups.some(b => b.toLowerCase() === k));
+  return { own, covers };
+}
+function gapsFor(p, name) {
+  const g = [];
+  if (!p.backups.length) g.push('No one else can do it yet');
+  if (p.doc === 'none') g.push('Nothing written down');
+  else if (p.doc === 'outdated') g.push('The document is out of date');
+  if (p.backups.length && p.last === 'never') g.push('No backup has done it yet');
+  if (p.backups.length && p.last === 'year_plus') g.push('A backup last did it over a year ago');
+  const missing = QUESTIONS.length - answeredCount(p);
+  if (missing) g.push(`${missing} of ${QUESTIONS.length} capture questions not answered`);
+  if (!p.nextOwner) g.push('No owner after handover chosen');
+  if (p.training.stage !== 'alone') g.push(p.training.learner ? `${p.training.learner} hasn't done it alone yet` : 'No one is learning it yet');
+  if (p.freq === 'yearly' || p.freq === 'quarterly') g.push(`Happens ${labelOf(FREQ, p.freq).toLowerCase()}, so it may not come up before ${name} leaves. Walk through the last run together`);
+  return g;
+}
+function gapsHtml(p, name) {
+  const g = gapsFor(p, name);
+  return g.length ? `<ul class="gaps">${g.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="quiet small">No gaps found.</p>';
+}
+function hoFigures(name) {
+  const { own } = hoProcesses(name);
+  return {
+    total: own.length,
+    sole: own.filter(x => !x.p.backups.length).length,
+    chosen: own.filter(x => x.p.nextOwner).length,
+    learned: own.filter(x => x.p.training.stage === 'alone').length,
+  };
+}
+function hoRowHtml({ p, r }, name) {
+  const b = bandOf(r.score);
+  return `<tr id="ho-row-${p.id}">
+    <th scope="row"><span class="rk-name">${esc(p.name || 'Untitled process')}</span>
+      <span class="ho-status">${p.backups.length ? `Can also be done by ${esc(p.backups.join(', '))}` : `<strong>Only ${esc(name)} can do it</strong>`}</span>
+      <span class="ho-meta"><span>Documentation: ${esc(labelOf(DOC, p.doc))}</span><span>· Risk</span><span class="score score-${b.key}" id="ho-score-${p.id}">${r.score}</span></span>
+      <div id="ho-gaps-${p.id}">${gapsHtml(p, name)}</div>
+      <button type="button" class="btn quiet ho-cap" id="ho-cap-${p.id}" data-go="capture" data-pid="${p.id}">Capture it</button>
+    </th>
+    <td><label class="lbl" for="ho-next-${p.id}">Owner after handover</label><input type="text" id="ho-next-${p.id}" data-ho="nextOwner" data-id="${p.id}" list="ho-people" value="${esc(p.nextOwner)}" placeholder="Not chosen yet" autocomplete="off"></td>
+    <td><label class="lbl" for="ho-learner-${p.id}">Who is learning it</label><input type="text" id="ho-learner-${p.id}" data-ho="learner" data-id="${p.id}" list="ho-people" value="${esc(p.training.learner)}" placeholder="No one yet" autocomplete="off"></td>
+    <td><label class="lbl" for="ho-stage-${p.id}">Stage</label><select id="ho-stage-${p.id}" data-stage="${p.id}">${STAGES.map(([v, l]) => `<option value="${v}"${v === p.training.stage ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></td>
+  </tr>`;
+}
+function viewHandover() {
+  const name = hoPersonName();
+  if (!name) return emptyView("Someone's leaving", 'Add processes and the names of the people who do them on the map first.');
+  const rec = hoRecord(name);
+  const { own, covers } = hoProcesses(name);
+  const f = hoFigures(name);
+  return `<div class="view-head"><div><h2>Someone's leaving</h2>
+      <p class="lede">When someone is leaving, retiring or going on long leave, start here. Pull in everything they do, ask the questions that matter in their last weeks, and track who is learning each job.</p></div></div>
+    <div class="picker-row">
+      <div class="field"><label for="ho-person">Who is leaving?</label><select id="ho-person">${people().map(r => `<option value="${esc(r.name)}"${r.name === name ? ' selected' : ''}>${esc(r.name)}</option>`).join('')}</select></div>
+      <div class="field field-date"><label for="ho-lastday">Last day (optional)</label><input type="date" id="ho-lastday" value="${esc(rec.lastDay)}"></div>
+      <div class="actions"><button type="button" class="btn primary" id="copy-pack">Copy handover pack</button><button type="button" class="btn" id="copy-ho-questions">Copy questions</button></div>
+    </div>
+    <div class="figures">
+      <div class="panel fig"><div class="fig-n" id="ho-fig-sole">${f.sole}</div><div class="fig-l">of ${esc(name)}'s ${plural(f.total, 'process', 'processes')} only ${esc(name)} can do</div></div>
+      <div class="panel fig"><div class="fig-n" id="ho-fig-owner">${f.chosen}</div><div class="fig-l">of ${f.total} have an owner after handover</div></div>
+      <div class="panel fig"><div class="fig-n" id="ho-fig-learned">${f.learned}</div><div class="fig-l">of ${f.total} learned: someone else did it alone</div></div>
+    </div>
+    <section class="panel" aria-labelledby="ho-proc-h"><h3 id="ho-proc-h">Their processes</h3>
+      ${own.length ? `<p class="quiet">The ones only ${esc(name)} can do come first. Choose who owns each one after the handover and track how far the person learning it has got. Setting the stage to "Did it alone" counts as a backup having done it.</p>
+      <div class="table-scroll"><table class="ruled ho-table" id="ho-table"><thead><tr><th scope="col">Process, status and gaps</th><th scope="col">Owner after handover</th><th scope="col">Who is learning it</th><th scope="col">Stage</th></tr></thead>
+      <tbody>${own.map(x => hoRowHtml(x, name)).join('')}</tbody></table></div>` : `<p class="quiet">${esc(name)} isn't the main person for any process on the map.</p>`}
+    </section>
+    ${covers.length ? `<section class="panel ho-section" aria-labelledby="ho-cover-h"><h3 id="ho-cover-h">Also a backup for</h3><p class="quiet">These lose a backup when ${esc(name)} leaves.</p>
+      <ul class="plain-list" id="ho-covers">${covers.map(p => `<li><strong>${esc(p.name || 'Untitled process')}</strong> <span class="quiet">(${esc(p.owner || 'no owner named')}${p.backups.length > 1 ? `, other backups: ${esc(p.backups.filter(b => b.toLowerCase() !== name.toLowerCase()).join(', '))}` : ', no other backup'})</span></li>`).join('')}</ul></section>` : ''}
+    <section class="panel ho-section" aria-labelledby="ho-q-h"><h3 id="ho-q-h">Questions for their last weeks</h3>
+      <p class="quiet">Ask these as well as the Capture questions for each process. Answers go into the handover pack.</p>
+      ${HQ.map(q => {
+        const v = str(rec.answers[q.id]);
+        return `<div class="q"><label for="hq-${q.id}"><span class="hq-h">${esc(q.h)}</span>${esc(q.text)}</label>
+          ${q.creds ? `<p class="creds-note" id="creds-note">${esc(CREDS_NOTE)}</p>` : ''}
+          <textarea id="hq-${q.id}" class="grow" data-hq="${q.id}" data-secret="1" rows="3">${esc(v)}</textarea>${warnHtml(`hq-${q.id}`, v)}</div>`;
+      }).join('')}
+    </section>
+    <datalist id="ho-people">${peopleOptions()}</datalist>`;
+}
+function refreshHo(pid) {
+  const name = hoPersonName();
+  const p = byId(pid);
+  if (p) { const g = document.getElementById('ho-gaps-' + pid); if (g) g.innerHTML = gapsHtml(p, name); }
+  const f = hoFigures(name);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('ho-fig-sole', f.sole); set('ho-fig-owner', f.chosen); set('ho-fig-learned', f.learned);
+}
+const mdCell = s => str(s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+function handoverQuestionsText(name) {
+  const lines = [`Questions for ${name}'s last weeks`, '', "We're making sure nothing gets lost when you hand over your work. Short answers and bullet points are fine.", '', CREDS_NOTE, ''];
+  HQ.forEach((q, i) => lines.push(`${i + 1}. ${q.h}: ${q.text}`));
+  return lines.join('\n');
+}
+function handoverPackMd(name) {
+  const rec = hoRecord(name);
+  const { own, covers } = hoProcesses(name);
+  const f = hoFigures(name);
+  const L = [`# Handover pack: ${name}`, '', `Prepared ${fmtDate(today())}${rec.lastDay ? `. Last day: ${fmtDate(rec.lastDay)}` : ''}.`, '', `> ${CREDS_NOTE}`, '', '## Summary', ''];
+  L.push(`- ${name} is the main person for ${plural(f.total, 'process', 'processes')}. Only ${name} can do ${f.sole} of them today.`);
+  L.push(`- ${f.chosen} of ${f.total} have an owner after handover. In ${f.learned} of ${f.total}, the person learning it has done it alone.`);
+  if (covers.length) L.push(`- ${name} is also a backup for ${plural(covers.length, 'process', 'processes')}.`);
+  L.push('', '## Processes', '');
+  if (!own.length) L.push('None on the map.', '');
+  for (const { p, r } of own) {
+    L.push(`### ${p.name || 'Untitled process'}`, '');
+    L.push(`- Owner after handover: ${p.nextOwner || 'Not chosen yet'}`);
+    L.push(`- Status: ${p.backups.length ? `can also be done by ${p.backups.join(', ')}` : `only ${name} can do it`}. Documentation: ${labelOf(DOC, p.doc)}. Last time a backup did it: ${labelOf(LAST, p.last)}. Happens ${labelOf(FREQ, p.freq).toLowerCase()}. Impact if it stopped for a week: ${labelOf(IMPACT, p.impact)}. Risk ${r.score} (${bandOf(r.score).label}).`);
+    const g = gapsFor(p, name);
+    L.push(`- Gaps: ${g.length ? g.join('; ') + '.' : 'none found.'}`);
+    L.push(`- Cross-training: ${p.training.learner ? `${p.training.learner}, ${labelOf(STAGES, p.training.stage)}` : 'no one yet'}`, '');
+  }
+  if (own.length) {
+    L.push('## Cross-training tracker', '', '| Process | Owner after handover | Learning it | Stage |', '|---|---|---|---|');
+    own.forEach(({ p }) => L.push(`| ${mdCell(p.name || 'Untitled process')} | ${mdCell(p.nextOwner || 'Not chosen yet')} | ${mdCell(p.training.learner || 'No one yet')} | ${labelOf(STAGES, p.training.stage)} |`));
+    L.push('');
+  }
+  if (covers.length) {
+    L.push('## Also a backup for', '');
+    covers.forEach(p => L.push(`- ${p.name || 'Untitled process'} (owner: ${p.owner || 'not named'}). This loses a backup when ${name} leaves.`));
+    L.push('');
+  }
+  L.push('## Questions for the last weeks', '');
+  HQ.forEach(q => {
+    L.push(`### ${q.h}`, '', `_${q.text}_`, '');
+    const a = str(rec.answers[q.id]).trim();
+    L.push(a || 'Not answered yet.', '');
+  });
+  return L.join('\n');
+}
+function buyerSummaryMd() {
+  const ps = state.processes;
+  const ppl = people();
+  const doers = ppl.filter(r => r.owns > 0).length;
+  const L = ['# How the work is covered', '', `Prepared ${fmtDate(today())} from the owner's own entries in Backup Plan. It is not an audit, and it says nothing about what the business is worth.`, ''];
+  L.push('## How the business runs', '');
+  L.push(`${plural(ps.length, 'critical process is', 'critical processes are')} listed, done day to day by ${plural(doers, 'person', 'people')}.`, '');
+  if (ps.length) {
+    L.push('| Process | Done by | Who else can do it | How often | Documentation |', '|---|---|---|---|---|');
+    ps.slice().sort((a, b) => IMPACT_RANK[b.impact] - IMPACT_RANK[a.impact] || a.name.localeCompare(b.name))
+      .forEach(p => L.push(`| ${mdCell(p.name || 'Untitled process')} | ${mdCell(p.owner || 'Not named')} | ${mdCell(p.backups.join(', ') || 'No one')} | ${labelOf(FREQ, p.freq)} | ${labelOf(DOC, p.doc)} |`));
+    L.push('');
+  }
+  const sole = ps.filter(p => !p.backups.length);
+  L.push('## Processes that depend on one person', '');
+  if (sole.length) sole.forEach(p => L.push(`- ${p.name || 'Untitled process'} (${p.owner || 'no one named'}). Impact if it stopped for a week: ${labelOf(IMPACT, p.impact)}. Documentation: ${labelOf(DOC, p.doc)}.`));
+  else L.push('None. Every process has at least one backup.');
+  L.push('');
+  const covered = ps.filter(p => p.doc === 'current' && p.backups.length && (p.last === 'd90' || p.last === 'year'));
+  L.push('## Documented and backed up', '');
+  if (covered.length) covered.forEach(p => L.push(`- ${p.name || 'Untitled process'}: current document, and ${p.backups.join(', ')} can do it. A backup did it ${p.last === 'd90' ? 'within the last 90 days' : 'within the last year'}.`));
+  else L.push('None yet.');
+  L.push('');
+  const partial = ps.filter(p => p.backups.length && !covered.includes(p));
+  if (partial.length) {
+    L.push('## Partly covered', '');
+    partial.forEach(p => {
+      const miss = [];
+      if (p.doc !== 'current') miss.push(p.doc === 'none' ? 'nothing written down' : 'document out of date');
+      if (p.last === 'never') miss.push('no backup has done it yet');
+      if (p.last === 'year_plus') miss.push('a backup last did it over a year ago');
+      L.push(`- ${p.name || 'Untitled process'} (backup: ${p.backups.join(', ')}): ${miss.join('; ')}.`);
+    });
+    L.push('');
+  }
+  L.push('## Open handover risks', '');
+  const risks = [];
+  ppl.filter(r => r.sole > 0).forEach(r => risks.push(`${r.name}: ${plural(r.sole, 'process', 'processes')} only ${r.name} can do, ${r.soleHigh} of them high or critical.`));
+  ppl.forEach(r => {
+    const rec = state.handovers[r.name.toLowerCase()];
+    const { own } = hoProcesses(r.name);
+    const started = (rec && (rec.lastDay || Object.keys(rec.answers).length)) || own.some(x => x.p.nextOwner || x.p.training.learner);
+    if (!started || !own.length) return;
+    const noOwner = own.filter(x => !x.p.nextOwner).length;
+    const notAlone = own.filter(x => x.p.training.stage !== 'alone').length;
+    risks.push(`Handover in progress for ${r.name}${rec && rec.lastDay ? ` (last day ${fmtDate(rec.lastDay)})` : ''}: ${noOwner} of ${own.length} processes have no owner after handover, and ${notAlone} of ${own.length} haven't yet been done alone by the person learning them.`);
+  });
+  if (risks.length) risks.forEach(x => L.push(`- ${x}`)); else L.push('None recorded.');
+  L.push('');
+  return L.join('\n');
+}
+
+const VIEWS = { map: viewMap, risk: viewRisk, capture: viewCapture, sops: viewSops, handover: viewHandover };
+
+function renderSampleBar() {
+  const slot = $('#sample-slot');
+  slot.innerHTML = state.sample
+    ? `<div class="sample-bar" id="sample-bar" role="note"><p><strong>Sample data: replace it with your own.</strong> It shows a fictional 30-person distributor.</p><button type="button" class="btn" id="clear-sample">Clear sample</button></div>`
+    : '';
+}
+function render() {
+  const r = route();
+  for (const name of ROUTES) {
+    const t = document.getElementById('tab-' + name);
+    if (!t) continue;
+    if (name === r) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+  }
+  const view = $('#view');
+  try {
+    renderSampleBar();
+    view.innerHTML = VIEWS[r]();
+    view.dataset.view = r;
+  } catch (e) {
+    view.innerHTML = '<div class="panel" style="margin-top:24px"><p>Something went wrong drawing this view. Your data is still here: use Copy data to keep a copy, then reload the page.</p></div>';
+  }
+  updateStatus();
+}
+
+/* ---------- Partial updates on the map ---------- */
+function refreshRow(id) {
+  const p = byId(id); const el = document.getElementById('risk-' + id);
+  if (p && el) el.innerHTML = riskInline(p);
+}
+function refreshPeople() {
+  const panel = $('#people-panel'); if (panel) panel.innerHTML = peopleHtml();
+  const dl = $('#people-list'); if (dl) dl.innerHTML = peopleOptions();
+}
+function refreshChips(id, focus) {
+  const p = byId(id); const cell = document.getElementById('bkcell-' + id);
+  if (!p || !cell) return;
+  cell.innerHTML = chipsHtml(p);
+  if (focus) document.getElementById('bk-' + id)?.focus();
+}
+
+/* ---------- Actions ---------- */
+function addProcess(name = '') {
+  const p = blankProcess({ name: String(name).slice(0, 200) });
+  state.processes.push(p);
+  changed();
+  if (route() !== 'map') location.hash = 'map';
+  render();
+  const target = document.getElementById((name ? 'owner-' : 'name-') + p.id);
+  if (target) { target.focus(); try { target.scrollIntoView({ block: 'center' }); } catch {} }
+}
+function deleteProcess(pid) {
+  const p = byId(pid); if (!p) return;
+  withUndo(() => {
+    state.processes = state.processes.filter(x => x.id !== pid);
+    if (state.focusId === pid) state.focusId = null;
+    if (fillDraft && fillDraft.pid === pid) fillDraft = null;
+    if (tidyDraft && tidyDraft.pid === pid) tidyDraft = null;
+    return `Deleted "${p.name || 'Untitled process'}".`;
+  });
+}
+function addBackup(pid, raw) {
+  const p = byId(pid); if (!p) return;
+  const names = String(raw).split(/[,;]/).map(cleanName).filter(Boolean);
+  if (!names.length) return;
+  for (const n0 of names) {
+    const n = canonical(n0);
+    if (p.owner && n.toLowerCase() === p.owner.toLowerCase()) { toast(`${n} already does this one. Add someone else.`); continue; }
+    if (!p.backups.some(b => b.toLowerCase() === n.toLowerCase())) p.backups.push(n);
+  }
+  changed(); refreshChips(pid, true); refreshRow(pid); refreshPeople();
+}
+function removeBackup(pid, name) {
+  const p = byId(pid); if (!p) return;
+  p.backups = p.backups.filter(b => b !== name);
+  changed(); refreshChips(pid, true); refreshRow(pid); refreshPeople();
+}
+function doMerge(from, to) {
+  withUndo(() => { renamePerson(from, to); return `Merged ${from} into ${to}.`; });
+}
+function renameDialog(name) {
+  openDialog({
+    title: `Rename ${name}`,
+    body: `<label for="dlg-name">New name</label><input type="text" id="dlg-name" value="${esc(name)}" autocomplete="off"><p class="dlg-err" id="dlg-err" role="alert"></p><p class="quiet" style="margin-top:10px">Every process that lists ${esc(name)} will use the new name.</p>`,
+    buttons: [
+      { id: 'dlg-ok', label: 'Rename', kind: 'primary', fn: () => {
+        const to = cleanName($('#dlg-name').value);
+        if (!to) { $('#dlg-err').textContent = 'Type a name.'; return false; }
+        if (to === name) return true;
+        const existing = people().find(r => r.name.toLowerCase() === to.toLowerCase() && r.name.toLowerCase() !== name.toLowerCase());
+        if (existing) {
+          setTimeout(() => confirmBox({ title: `Merge ${name} into ${existing.name}?`, msg: `${existing.name} is already on the list. Every process that lists ${name} will list ${existing.name} instead.`, ok: 'Merge', onOk: () => doMerge(name, existing.name) }), 0);
+          return true;
+        }
+        withUndo(() => { renamePerson(name, to); return `Renamed ${name} to ${to}.`; });
+        return true;
+      } },
+      { id: 'dlg-cancel', label: 'Cancel' },
+    ],
+    focus: '#dlg-name',
+  });
+  try { $('#dlg-name').select(); } catch {}
+}
+function mergeDialog(name) {
+  const others = people().filter(r => r.name !== name);
+  if (!others.length) return;
+  openDialog({
+    title: `Merge ${name} into someone else`,
+    body: `<p>Use this when the same person was entered under two names. Every process that lists ${esc(name)} will list the person you pick instead.</p><label for="dlg-target">Merge into</label><select id="dlg-target">${others.map(r => `<option value="${esc(r.name)}">${esc(r.name)}</option>`).join('')}</select>`,
+    buttons: [
+      { id: 'dlg-ok', label: 'Merge', kind: 'primary', fn: () => { doMerge(name, $('#dlg-target').value); } },
+      { id: 'dlg-cancel', label: 'Cancel' },
+    ],
+    focus: '#dlg-target',
+  });
+}
+function pasteDialog() {
+  openDialog({
+    title: 'Paste data',
+    body: `<p>Paste data you copied from Backup Plan with Copy data. It replaces what is here now.</p><label for="paste-input">Data</label><textarea id="paste-input" rows="10" spellcheck="false"></textarea><p class="dlg-err" id="paste-err" role="alert"></p>`,
+    buttons: [
+      { id: 'paste-ok', label: 'Check and replace', kind: 'primary', fn: () => {
+        let data;
+        try { data = JSON.parse($('#paste-input').value); }
+        catch { $('#paste-err').textContent = "That isn't valid data. Copy it again with Copy data and paste all of it."; return false; }
+        if (data && data.state && Array.isArray(data.state.processes)) data = data.state;
+        if (!data || !Array.isArray(data.processes)) { $('#paste-err').textContent = "That doesn't look like Backup Plan data: there is no list of processes in it."; return false; }
+        const next = migrate(data);
+        setTimeout(() => confirmBox({
+          title: 'Replace your data?',
+          msg: `This replaces your ${plural(state.processes.length, 'process', 'processes')} with the ${plural(next.processes.length, 'process', 'processes')} in the pasted data.`,
+          ok: 'Replace',
+          onOk: () => withUndo(() => { state = next; fillDraft = null; tidyDraft = null; return 'Data replaced.'; }),
+        }), 0);
+        return true;
+      } },
+      { id: 'paste-cancel', label: 'Cancel' },
+    ],
+    focus: '#paste-input',
+  });
+}
+function walkDialog() {
+  const p = focusProcess(); if (!p) return;
+  const others = people().map(r => r.name).filter(n => !p.owner || n.toLowerCase() !== p.owner.toLowerCase());
+  openDialog({
+    title: 'A backup walked through it',
+    body: `<p>Use this once someone other than ${esc(p.owner || 'the usual person')} has followed this procedure and done the work. It sets documentation to Current, "Last time a backup did it" to Within 90 days, and the review date to today.</p>
+      <label for="walk-name">Who walked through it?</label><input type="text" id="walk-name" list="walk-people" value="${esc(p.backups[0] || '')}" autocomplete="off">
+      <datalist id="walk-people">${others.map(n => `<option value="${esc(n)}"></option>`).join('')}</datalist>
+      <p class="dlg-err" id="walk-err" role="alert"></p>`,
+    buttons: [
+      { id: 'walk-ok', label: 'Mark it done', kind: 'primary', fn: () => {
+        const name = canonical(cleanName($('#walk-name').value));
+        if (!name) { $('#walk-err').textContent = 'Type the name of the person who did it.'; return false; }
+        if (p.owner && name.toLowerCase() === p.owner.toLowerCase()) { $('#walk-err').textContent = `Pick someone other than ${p.owner}: the point is that someone else can do it.`; return false; }
+        const before = scoreOf(p).score;
+        withUndo(() => {
+          if (!p.backups.some(b => b.toLowerCase() === name.toLowerCase())) p.backups.push(name);
+          p.doc = 'current'; p.last = 'd90'; p.reviewed = today();
+          return `${p.name || 'This process'}: documentation is Current and ${name} did it within 90 days. Risk ${before} to ${scoreOf(p).score}.`;
+        }, [{ id: 'toast-risk', label: 'See risk', fn: () => { location.hash = 'risk'; } }]);
+        return true;
+      } },
+      { id: 'walk-cancel', label: 'Cancel' },
+    ],
+    focus: '#walk-name',
+  });
+}
+async function aiFill() {
+  const p = focusProcess(); if (!p || !sample) return;
+  const notes = p.transcript.trim();
+  const msg = $('#ai-fill-msg');
+  if (!notes) { if (msg) msg.textContent = 'Paste some notes or a transcript first.'; return; }
+  if (findSecrets(notes).length) { if (msg) msg.textContent = 'These notes look like they contain a password or key. Remove it before sending them to Claude.'; return; }
+  const token = ++tokens.fill;
+  if (msg) msg.textContent = '';
+  setBusy('ai-fill', true, 'Asking Claude…');
+  try {
+    const res = await ask(fillPrompt(p, notes));
+    if (token !== tokens.fill) return;
+    const v = validateFill(res);
+    if (!v) throw new Error('Unexpected answer');
+    fillDraft = { pid: p.id, answers: v.answers, open: v.open };
+    if (route() === 'capture' && focusProcess()?.id === p.id) refreshDrafts(p);
+  } catch (e) {
+    if (token !== tokens.fill) return;
+    const m = $('#ai-fill-msg'); if (m) m.textContent = aiError(e);
+  } finally {
+    if (token === tokens.fill) setBusy('ai-fill', false);
+  }
+}
+async function aiTidy() {
+  const p = focusProcess(); if (!p || !sample) return;
+  const msg = $('#ai-tidy-msg');
+  if (!answeredCount(p)) { if (msg) msg.textContent = 'Capture some answers first. There is nothing to tidy yet.'; return; }
+  const md = sopContentMd(generateSop(p)).join('\n');
+  if (findSecrets(md).length) { if (msg) msg.textContent = 'An answer looks like it contains a password or key. Remove it on the Capture tab before sending this to Claude.'; return; }
+  const token = ++tokens.tidy;
+  if (msg) msg.textContent = '';
+  setBusy('ai-tidy', true, 'Asking Claude…');
+  try {
+    const res = await ask(tidyPrompt(md));
+    if (token !== tokens.tidy) return;
+    const sop = cleanSop(res);
+    if (!sop) throw new Error('Unexpected answer');
+    tidyDraft = { pid: p.id, sop, basis: hashText(md) };
+    const slot = $('#tidy-draft');
+    if (slot && route() === 'sops' && focusProcess()?.id === p.id) slot.innerHTML = tidyDraftHtml(p);
+  } catch (e) {
+    if (token !== tokens.tidy) return;
+    const m = $('#ai-tidy-msg'); if (m) m.textContent = aiError(e);
+  } finally {
+    if (token === tokens.tidy) setBusy('ai-tidy', false);
+  }
+}
+function acceptAnswer(qid) {
+  const p = focusProcess(); if (!p || !fillDraft || fillDraft.pid !== p.id) return;
+  const text = fillDraft.answers[qid]; if (!text) return;
+  p.answers[qid] = text;
+  delete fillDraft.answers[qid];
+  const ta = document.getElementById('ans-' + qid); if (ta) ta.value = text;
+  changed();
+  const pr = $('#cap-progress'); if (pr) pr.textContent = progressText(answeredCount(p));
+  refreshDrafts(p);
+}
+
+/* ---------- Event wiring ---------- */
+const CLICK = {
+  'add-process': () => addProcess(),
+  'reset-weights': () => { state.weights = { ...DEFAULT_WEIGHTS }; changed(); render(); toast('Weights reset.'); },
+  'copy-questions': () => { const p = focusProcess(); if (p) copyText(questionsText(p), `Questions copied. Send them to ${p.owner || 'the person who does it'}.`); },
+  'ai-fill': () => aiFill(),
+  'ai-fill-cancel': () => { tokens.fill++; setBusy('ai-fill', false); const m = $('#ai-fill-msg'); if (m) m.textContent = 'Cancelled.'; },
+  'accept-all': () => {
+    const p = focusProcess(); if (!p || !fillDraft || fillDraft.pid !== p.id) return;
+    const ids = Object.keys(fillDraft.answers);
+    ids.forEach(id => { p.answers[id] = fillDraft.answers[id]; const ta = document.getElementById('ans-' + id); if (ta) ta.value = p.answers[id]; });
+    fillDraft.answers = {};
+    changed();
+    const pr = $('#cap-progress'); if (pr) pr.textContent = progressText(answeredCount(p));
+    refreshDrafts(p);
+    toast(`Accepted ${plural(ids.length, 'answer', 'answers')}.`);
+  },
+  'discard-all': () => { const p = focusProcess(); if (fillDraft) fillDraft.answers = {}; if (p) refreshDrafts(p); },
+  'add-open': () => {
+    const p = focusProcess(); if (!p || !fillDraft) return;
+    const have = new Set(splitItems(p.open).map(s => s.toLowerCase()));
+    const add = fillDraft.open.filter(o => !have.has(o.toLowerCase()));
+    p.open = [p.open.trim(), ...add].filter(Boolean).join('\n');
+    fillDraft.open = [];
+    const ta = $('#cap-open'); if (ta) ta.value = p.open;
+    changed(); refreshDrafts(p);
+    toast(`Added ${plural(add.length, 'open question', 'open questions')}.`);
+  },
+  'walked': () => walkDialog(),
+  'copy-md': () => { const p = focusProcess(); if (p) copyText(sopMarkdown(shownSop(p)), 'Procedure copied as Markdown.'); },
+  'ai-tidy': () => aiTidy(),
+  'ai-tidy-cancel': () => { tokens.tidy++; setBusy('ai-tidy', false); const m = $('#ai-tidy-msg'); if (m) m.textContent = 'Cancelled.'; },
+  'tidy-accept': () => {
+    const p = focusProcess(); if (!p || !tidyDraft || tidyDraft.pid !== p.id) return;
+    p.tidy = { sop: tidyDraft.sop, at: today(), basis: tidyDraft.basis };
+    tidyDraft = null; changed(); render();
+    toast('Using the tidied version. Copy as Markdown copies this version.');
+  },
+  'tidy-discard': () => { tidyDraft = null; const s = $('#tidy-draft'); if (s) s.innerHTML = ''; },
+  'use-generated': () => { const p = focusProcess(); if (p) withUndo(() => { p.tidy = null; return 'Showing the generated version.'; }); },
+  'copy-pack': () => {
+    const name = hoPersonName(); if (!name) return;
+    const md = handoverPackMd(name);
+    if (findSecrets(md).length) {
+      toast('Something in the handover answers or notes looks like a password or key. Remove it before copying the pack.');
+      const flagged = $$('[data-secret]').find(el => findSecrets(el.value).length);
+      if (flagged) flagged.focus();
+      return;
+    }
+    copyText(md, `Handover pack for ${name} copied as Markdown.`);
+  },
+  'copy-ho-questions': () => { const name = hoPersonName(); if (name) copyText(handoverQuestionsText(name), `Questions copied. Send them to ${name}.`); },
+  'copy-buyer': () => copyText(buyerSummaryMd(), 'Buyer summary copied as Markdown.'),
+};
+function setStage(p, sel) {
+  const v = pick(sel.value, STAGES, 'not_started');
+  if (v !== 'alone') { p.training.stage = v; changed(); refreshHo(p.id); return; }
+  const learner = p.training.learner;
+  if (!learner) {
+    sel.value = p.training.stage;
+    toast('Add who is learning it first.');
+    document.getElementById('ho-learner-' + p.id)?.focus();
+    return;
+  }
+  const before = scoreOf(p).score;
+  withUndo(() => {
+    p.training.stage = 'alone';
+    const n = canonical(learner);
+    if (n.toLowerCase() !== p.owner.toLowerCase() && !p.backups.some(b => b.toLowerCase() === n.toLowerCase())) p.backups.push(n);
+    p.last = 'd90';
+    return `${n} did ${p.name || 'this process'} alone. That counts as a backup within 90 days. Risk ${before} to ${scoreOf(p).score}.`;
+  }, [{ id: 'toast-risk', label: 'See risk', fn: () => { location.hash = 'risk'; } }]);
+}
+
+function bindEvents() {
+  const view = $('#view');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'copy-data') copyText(JSON.stringify(state, null, 2), 'Data copied. Keep it somewhere safe.');
+    else if (b.id === 'paste-data') pasteDialog();
+    else if (b.id === 'clear-sample') confirmBox({
+      title: 'Clear the sample data?', msg: 'This removes the sample processes so you can start with your own. You can undo it straight after.', ok: 'Clear sample',
+      onOk: () => withUndo(() => { state.processes = []; state.sample = false; state.focusId = null; fillDraft = null; tidyDraft = null; return 'Sample cleared. Add your first process.'; }),
+    });
+  });
+  view.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (CLICK[b.id]) { CLICK[b.id](); return; }
+    const d = b.dataset;
+    if (d.del) deleteProcess(d.del);
+    else if (d.rmbk) removeBackup(d.rmbk, d.name);
+    else if (d.rename) renameDialog(d.rename);
+    else if (d.merge) mergeDialog(d.merge);
+    else if (d.sug) addProcess(d.sug);
+    else if (d.go) { state.focusId = d.pid; changed(); location.hash = d.go; }
+    else if (d.redact) {
+      const el = document.getElementById(d.redact);
+      if (el) { el.value = redactSecrets(el.value); el.dispatchEvent(new Event('input', { bubbles: true })); el.focus(); }
+    }
+    else if (d.accept) acceptAnswer(d.accept);
+    else if (d.dismiss) { const p = focusProcess(); if (p && fillDraft) { delete fillDraft.answers[d.dismiss]; refreshDrafts(p); } }
+  });
+  view.addEventListener('input', e => {
+    const t = e.target;
+    if (t.tagName === 'SELECT' || t.type === 'file') return;
+    const d = t.dataset;
+    if (d.secret) { const w = document.getElementById('warn-' + t.id); if (w) w.hidden = !findSecrets(t.value).length; }
+    if (d.ho && d.id) {
+      const p = byId(d.id); if (!p) return;
+      if (d.ho === 'nextOwner') p.nextOwner = t.value.slice(0, 80); else p.training.learner = t.value.slice(0, 80);
+      changed();
+    } else if (d.hq) {
+      const name = hoPersonName(); if (!name) return;
+      const rec = hoRecord(name, true);
+      if (t.value) rec.answers[d.hq] = t.value.slice(0, 8000); else delete rec.answers[d.hq];
+      changed();
+    } else if (t.id === 'ho-lastday') {
+      const name = hoPersonName(); if (!name) return;
+      hoRecord(name, true).lastDay = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : '';
+      changed();
+    } else if (d.f && d.id) {
+      const p = byId(d.id); if (!p) return;
+      if (d.f === 'name') { if (/[\r\n]/.test(t.value)) t.value = t.value.replace(/[\r\n]+/g, ' '); p.name = t.value.slice(0, 200); }
+      else if (d.f === 'owner') p.owner = t.value.slice(0, 80);
+      else if (d.f === 'notes') p.notes = t.value.slice(0, 4000);
+      changed();
+    } else if (d.q) {
+      const p = focusProcess(); if (!p) return;
+      if (t.value) p.answers[d.q] = t.value.slice(0, 8000); else delete p.answers[d.q];
+      changed();
+      const pr = $('#cap-progress'); if (pr) pr.textContent = progressText(answeredCount(p));
+    } else if (t.id === 'cap-notes') {
+      const p = focusProcess(); if (p) { p.transcript = t.value.slice(0, 60000); changed(); }
+    } else if (t.id === 'cap-open') {
+      const p = focusProcess(); if (p) { p.open = t.value.slice(0, 4000); changed(); }
+    } else if (d.w) {
+      const v = Math.round(Number(t.value));
+      state.weights[d.w] = Number.isFinite(v) ? Math.min(100, Math.max(0, v)) : 0;
+      changed();
+      const rk = $('#risk-rank'); if (rk) rk.innerHTML = rankHtml();
+      const ex = $('#how-example'); if (ex) ex.innerHTML = howExample();
+      const tot = $('#how-total'); if (tot) tot.textContent = howWeightsLine();
+    }
+  });
+  view.addEventListener('change', e => {
+    const t = e.target;
+    const d = t.dataset;
+    if (t.id === 'csv-file') { const f = t.files && t.files[0]; t.value = ''; handleCsvFile(f); return; }
+    if (t.id === 'cap-process' || t.id === 'sop-process') { state.focusId = t.value; changed(); render(); return; }
+    if (d.addbk) { addBackup(d.addbk, t.value); return; }
+    if (t.id === 'ho-person') { state.hoPerson = t.value; changed(); render(); return; }
+    if (t.id === 'ho-lastday') {
+      const name = hoPersonName(); if (!name) return;
+      hoRecord(name, true).lastDay = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : '';
+      changed(); return;
+    }
+    if (d.stage) { const p = byId(d.stage); if (p) setStage(p, t); return; }
+    if (d.ho && d.id) {
+      const p = byId(d.id); if (!p) return;
+      const leaving = hoPersonName();
+      let n = cleanName(t.value);
+      if (n) n = canonical(n);
+      if (n && (n.toLowerCase() === leaving.toLowerCase() || n.toLowerCase() === p.owner.toLowerCase())) {
+        toast(`Pick someone other than ${leaving}: they are the one handing over.`);
+        n = '';
+      }
+      t.value = n;
+      if (d.ho === 'nextOwner') {
+        p.nextOwner = n;
+        if (n && !p.training.learner) {
+          p.training.learner = n;
+          const li = document.getElementById('ho-learner-' + p.id); if (li) li.value = n;
+        }
+      } else p.training.learner = n;
+      changed(); refreshHo(p.id);
+      return;
+    }
+    if (!(d.f && d.id)) return;
+    const p = byId(d.id); if (!p) return;
+    if (t.tagName === 'SELECT') {
+      const lists = { doc: DOC, freq: FREQ, impact: IMPACT, last: LAST };
+      if (lists[d.f]) p[d.f] = pick(t.value, lists[d.f], p[d.f]);
+      changed(); refreshRow(p.id); refreshPeople();
+    } else if (d.f === 'owner') {
+      const n = canonical(cleanName(t.value), p.id);
+      p.owner = n; t.value = n;
+      p.backups = p.backups.filter(b => !n || b.toLowerCase() !== n.toLowerCase());
+      changed(); refreshChips(p.id, false); refreshRow(p.id); refreshPeople();
+    } else if (d.f === 'name') {
+      p.name = t.value.trim().slice(0, 200); t.value = p.name;
+      const del = document.getElementById('del-' + p.id); if (del) del.setAttribute('aria-label', `Delete ${p.name || 'this process'}`);
+      changed();
+    }
+  });
+  view.addEventListener('keydown', e => {
+    const t = e.target;
+    if (t.dataset && t.dataset.f === 'name' && e.key === 'Enter') { e.preventDefault(); document.getElementById('owner-' + t.dataset.id)?.focus(); return; }
+    if (t.dataset && t.dataset.addbk && (e.key === 'Enter' || e.key === ',' || e.key === ';')) {
+      e.preventDefault();
+      addBackup(t.dataset.addbk, t.value);
+    }
+  });
+  view.addEventListener('toggle', e => { if (e.target.id === 'how') howOpen = e.target.open; }, true);
+  view.addEventListener('dragover', e => { if (route() === 'map') e.preventDefault(); });
+  view.addEventListener('drop', e => {
+    if (route() !== 'map') return;
+    e.preventDefault();
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) handleCsvFile(f);
+  });
+  window.addEventListener('hashchange', () => { render(); try { window.scrollTo(0, 0); } catch {} });
+  window.addEventListener('pagehide', () => { if (saveTimer) { clearTimeout(saveTimer); saveNow(); } });
+}
+
+/* ---------- Boot ---------- */
+let started = false;
+function start(data) {
+  if (started) return;
+  started = true;
+  let s = data && typeof data === 'object' && Array.isArray(data.processes) ? data : null;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!s && raw) { const parsed = JSON.parse(raw); if (parsed && Array.isArray(parsed.processes)) s = parsed; }
+    localStorage.setItem(KEY + '-probe', '1'); localStorage.removeItem(KEY + '-probe');
+    lsOk = true;
+  } catch { lsOk = false; }
+  try { state = s ? migrate(structuredClone(s)) : sampleState(); } catch { state = sampleState(); }
+  bindEvents();
+  render();
+  setTimeout(connectCloud, 0);
+}
+
+try { self.claude?.hot?.snapshot?.(() => state); } catch {}
+try {
+  if (self.claude?.hot?.ready) self.claude.hot.ready(start);
+  else start(self.claude?.hot?.data ?? {});
+} catch { if (!started) start({}); }
+(async () => {
+  try { sample = await self.claude?.use?.('sample'); } catch { sample = null; }
+  showAi(!!sample);
+})();
+}
+</script>
+</body>
+</html>

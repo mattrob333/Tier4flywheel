@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seat Sweep</title>
+<meta name="description" content="Seat Sweep is a free tool that shows what you pay for AI tools, which seats nobody uses, which tools overlap, where unapproved AI touches sensitive data, and when each renewal must be cancelled.">
+<link rel="canonical" href="https://www.tier4intelligence.com/tools/seat-sweep/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Seat Sweep is a working tool for checking what a company pays for AI. You list or import each paid AI seat with its cost, last use, renewal, approval and data used, and paste card charges. It shows inactive seats, overlapping tools, unapproved tools touching sensitive data, cancel-by dates, AI spend missing from the list, a cut list with estimated savings and a starter AI-use policy. It looks like a ruled spreadsheet with large figures and one orange accent. Also called an AI subscription audit, AI licence cleanup, shadow AI check or AI spend calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #e7e4df;
+  --panel: #ffffff;
+  --ink: #111111;
+  --quiet: #5b5752;
+  --rule: #cfcac2;
+  --soft: #f4f2ee;
+  --accent: #ff4f00;
+  --on-accent: #111111;
+  --font: "Schibsted Grotesk", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #171513;
+    --panel: #211e1b;
+    --ink: #f2efea;
+    --quiet: #a49d94;
+    --rule: #3a3530;
+    --soft: #2a2622;
+    --accent: #ff7a3d;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #171513;
+  --panel: #211e1b;
+  --ink: #f2efea;
+  --quiet: #a49d94;
+  --rule: #3a3530;
+  --soft: #2a2622;
+  --accent: #ff7a3d;
+}
+:root[data-theme="light"] { color-scheme: light; }
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--font);
+}
+a { color: inherit; text-underline-offset: 3px; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.05; font-weight: 800; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.vh {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+@media (max-width: 599px) { .wrap { padding-left: 16px; padding-right: 16px; } }
+
+/* Top bar */
+.top { background: var(--panel); border-bottom: 1px solid var(--rule); }
+.top-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; padding-top: 20px; padding-bottom: 14px; }
+.brand h1 { font-size: 36px; letter-spacing: -0.02em; }
+.purpose { color: var(--quiet); margin-top: 6px; max-width: 60ch; }
+.data-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.status { font-size: 14px; color: var(--quiet); }
+.data-btns { display: flex; gap: 8px; }
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.tabs a {
+  display: flex; align-items: center; min-height: 48px; padding: 0 14px;
+  color: var(--quiet); font-weight: 600; text-decoration: none;
+  border-bottom: 3px solid transparent; white-space: nowrap;
+}
+.tabs a:hover { color: var(--ink); }
+.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+@media (max-width: 479px) { .tabs { gap: 0; } .tabs a { padding: 0 9px; } }
+
+main { padding-top: 24px; padding-bottom: 32px; }
+.view { display: grid; gap: 16px; }
+.view-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.view-head h2 { font-size: 32px; letter-spacing: -0.02em; }
+.lede { color: var(--quiet); margin-top: 6px; max-width: 70ch; }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; }
+@media (max-width: 599px) { .panel { padding: 14px; } }
+.panel > h3, .panel summary h3 { font-size: 22px; }
+.panel > .how, .panel > h3 + p { margin-top: 6px; }
+.panel h4 { font-size: 17px; margin-top: 16px; }
+.section-body { margin-top: 12px; }
+.how { font-size: 14px; color: var(--quiet); }
+.how b { font-weight: 600; color: var(--ink); }
+.note { font-size: 15px; color: var(--quiet); }
+.empty { color: var(--quiet); padding: 8px 0; }
+.error { color: var(--ink); font-weight: 600; }
+.error:empty { display: none; }
+.sub { display: block; font-size: 14px; color: var(--quiet); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.two-up { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr)); }
+
+/* Buttons and fields */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--panel); color: var(--ink); font-weight: 600; font-size: 16px; line-height: 1.2;
+  cursor: pointer; text-align: center;
+}
+.btn:hover { border-color: var(--ink); }
+.btn:disabled { opacity: 0.55; cursor: default; border-color: var(--rule); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { border-color: var(--ink); }
+.btn.ghost { background: transparent; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.toolbar .grow { flex: 1 1 240px; }
+.field-label { display: block; font-weight: 600; margin-bottom: 4px; }
+.text-in, select.text-in, textarea {
+  width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 8px;
+  background: var(--panel); color: var(--ink); font-size: 16px;
+}
+textarea { line-height: 1.5; resize: vertical; }
+input[type="search"].text-in { padding-right: 6px; }
+.inline-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inline-field input { width: 84px; }
+.notice-in { width: 84px; }
+table.ruled td .toolbar { flex-wrap: nowrap; justify-content: flex-end; }
+@media (max-width: 639px) { table.ruled td .toolbar { justify-content: flex-start; flex-wrap: wrap; } }
+.sort-field { display: flex; align-items: center; gap: 8px; }
+.sort-field select { width: auto; }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.file-input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Figures */
+.figures { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); }
+.fig { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.fig-label { font-weight: 600; line-height: 1.3; }
+.fig-num { font-size: 40px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.fig-num small { display: block; font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--quiet); margin-top: 4px; }
+.fig-main .fig-num { color: var(--accent); }
+.fig .how { margin-top: auto; padding-top: 4px; }
+@media (max-width: 599px) { .fig-num { font-size: 32px; } }
+
+/* Tables */
+.table-wrap { overflow-x: auto; }
+table.ruled { width: 100%; border-collapse: collapse; }
+table.ruled th { text-align: left; font-size: 14px; font-weight: 600; color: var(--quiet); padding: 10px 10px; border-bottom: 1px solid var(--rule); vertical-align: bottom; }
+table.ruled td { padding: 10px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.ruled th:first-child, table.ruled td:first-child { padding-left: 0; }
+table.ruled th:last-child, table.ruled td:last-child { padding-right: 0; }
+table.ruled tr.total td { font-weight: 800; border-bottom: 0; }
+table.ruled th.num { text-align: right; }
+tr.top-band td:first-child strong { font-weight: 800; }
+.tag {
+  display: inline-block; font-size: 13px; font-weight: 600; line-height: 1.4; padding: 1px 8px;
+  border: 1px solid var(--rule); border-radius: 999px; color: var(--quiet); white-space: nowrap; vertical-align: 1px;
+}
+.tag.hot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tool-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+@media (max-width: 639px) {
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; }
+  table.stack thead { display: none; }
+  table.stack tr { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  table.stack td, table.stack td:first-child, table.stack td:last-child {
+    border: 0; padding: 3px 0; display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); gap: 10px; text-align: left;
+  }
+  table.stack td::before { content: attr(data-label); color: var(--quiet); font-size: 14px; font-weight: 600; }
+  table.stack tr.total td:empty { display: none; }
+  table.stack .num { text-align: left; white-space: normal; }
+}
+
+/* Seat table */
+.seat-wrap { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 4px 12px; }
+.seat-table { width: 100%; min-width: 1060px; border-collapse: collapse; table-layout: fixed; }
+.seat-table th { text-align: left; font-size: 14px; font-weight: 600; color: var(--quiet); padding: 10px 6px 8px; border-bottom: 1px solid var(--rule); }
+.seat-table td { padding: 4px 2px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.seat-table tr:last-child td { border-bottom: 0; }
+@media (min-width: 1000px) {
+  .seat-table .c-person { width: 15%; } .seat-table .c-team { width: 11%; } .seat-table .c-tool { width: 12%; }
+  .seat-table .c-plan { width: 9%; } .seat-table .c-cost { width: 8%; } .seat-table .c-lastActive { width: 13%; }
+  .seat-table .c-renewal { width: 12%; } .seat-table .c-approved { width: 7.5%; } .seat-table .c-data { width: 10%; }
+  .seat-table .c-del { width: 52px; }
+}
+.cell {
+  display: block; width: 100%; height: 44px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: var(--ink); font-size: 16px;
+}
+select.cell { padding: 0 2px; }
+.cell:hover { border-color: var(--rule); }
+.cell:focus-visible, .cell:focus { outline: 3px solid var(--accent); outline-offset: -2px; background: var(--panel); }
+.cell[aria-invalid="true"] { border-color: var(--accent); }
+.hint { display: block; font-size: 13px; color: var(--quiet); padding: 0 7px 2px; }
+.hint.inactive { color: var(--ink); font-weight: 600; }
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; height: 44px; padding: 0 10px;
+  border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--quiet); cursor: pointer; font-weight: 600;
+}
+.icon-btn:hover { border-color: var(--rule); color: var(--ink); }
+.icon-btn svg { width: 18px; height: 18px; }
+.del-text { display: none; }
+.sample-note {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px;
+  padding: 10px 14px; border: 1px dashed var(--quiet); border-radius: 10px; background: var(--soft);
+}
+.sample-note span { font-weight: 600; }
+.summary { font-size: 17px; }
+.summary b { font-weight: 800; }
+@media (max-width: 999px) {
+  .seat-wrap { background: transparent; border: 0; padding: 0; overflow: visible; }
+  .seat-table { min-width: 0; table-layout: auto; }
+  .seat-table, .seat-table tbody { display: block; }
+  .seat-table thead { display: none; }
+  .seat-table tr {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; padding: 12px;
+    margin-bottom: 10px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px;
+  }
+  .seat-table td, .seat-table tr:last-child td { display: block; padding: 0; border: 0; width: auto; }
+  .seat-table td::before { content: attr(data-label); display: block; font-size: 13px; font-weight: 600; color: var(--quiet); margin: 0 0 2px; }
+  .seat-table .cell { border-color: var(--rule); }
+  .seat-table td.c-person { grid-column: 1 / -1; }
+  .seat-table td.c-del { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+  .seat-table td.c-del::before { display: none; }
+  .del-text { display: inline; }
+  .icon-btn { border-color: var(--rule); }
+}
+@media (min-width: 640px) and (max-width: 999px) {
+  .seat-table tr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .seat-table td.c-person { grid-column: span 2; }
+  .seat-table td.c-del { grid-column: span 2; align-self: end; }
+}
+
+/* Import */
+.import { display: grid; gap: 12px; }
+.map-grid { display: grid; gap: 10px 16px; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); }
+.map-item label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+.bad { color: var(--quiet); font-style: italic; }
+fieldset.mode { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
+fieldset.mode legend { font-weight: 600; float: left; margin-right: 12px; }
+.radio { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.radio input, .check input { width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
+.preview td, .preview th { font-size: 15px; }
+
+/* Bars */
+.bars { display: grid; }
+.bar-row {
+  display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr) minmax(0, 210px); gap: 6px 14px; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--rule);
+}
+.bar-row:last-child { border-bottom: 0; }
+.bar-name { font-weight: 600; }
+.bar-name .sub { font-weight: 400; }
+.bar-track { height: 14px; background: var(--soft); border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--ink); border-radius: 999px; }
+.bar-val { font-size: 15px; }
+.bar-val strong { font-weight: 800; }
+@media (max-width: 639px) {
+  .bar-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Cuts */
+.check { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; cursor: pointer; margin: -10px 0; }
+.check input { width: 22px; height: 22px; }
+table.cuts td.c-check { width: 52px; }
+details.panel > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 10px; min-height: 44px; }
+details.panel > summary::-webkit-details-marker { display: none; }
+details.panel > summary::before { content: ""; width: 9px; height: 9px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg); margin: 0 4px; }
+details.panel[open] > summary::before { transform: rotate(45deg); }
+details.panel > summary h3 { font-size: 20px; }
+@media (max-width: 639px) {
+  table.cuts td.c-check { display: flex; width: auto; }
+  table.cuts td.c-check::before { display: none; }
+  .check { margin: 0; justify-content: flex-start; width: auto; gap: 10px; }
+}
+
+/* Claude drafts */
+.draft { border: 1px solid var(--ink); border-radius: 10px; padding: 14px 16px; display: grid; gap: 10px; background: var(--soft); }
+.draft-label { font-weight: 800; }
+.draft-note { white-space: pre-wrap; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
+.draft-note h4 { margin: 0 0 6px; font-size: 16px; }
+.draft-text { white-space: pre-wrap; max-height: 420px; overflow: auto; background: var(--panel); border: 1px solid var(--rule); border-radius: 8px; padding: 12px; margin: 0; font: inherit; }
+.draft ul { margin: 0; padding-left: 20px; }
+
+/* Categories */
+.cat-row { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) auto; gap: 8px 12px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+@media (max-width: 639px) { .cat-row { grid-template-columns: minmax(0, 1fr); } }
+.assign-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 0; }
+.assign-row strong { min-width: 8em; }
+.assign-row select { width: auto; max-width: 100%; }
+
+/* Policy */
+.policy-settings { display: grid; gap: 12px 16px; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+.legal { font-weight: 600; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); }
+#policy-text { min-height: 540px; }
+
+/* Dialog and toast */
+dialog {
+  border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); color: var(--ink);
+  width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 0;
+}
+dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+.dlg-in { display: grid; gap: 12px; padding: 20px; }
+.dlg-in h2 { font-size: 24px; }
+.dlg-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20;
+  display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px);
+  background: var(--ink); color: var(--page); border-radius: 10px; padding: 8px 8px 8px 16px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+}
+.toast .btn { background: var(--page); color: var(--ink); border-color: var(--page); min-height: 40px; }
+
+/* Footer */
+.foot { padding-top: 20px; padding-bottom: 32px; border-top: 1px solid var(--rule); color: var(--quiet); font-size: 14px; display: grid; gap: 6px; }
+.foot a { color: var(--ink); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-row">
+    <div class="brand">
+      <h1>Seat Sweep</h1>
+      <p class="purpose">See what you pay for AI, who actually uses it, and where company data goes.</p>
+    </div>
+    <div class="data-tools">
+      <p id="save-status" class="status" role="status" aria-live="polite">Saved in this browser</p>
+      <div class="data-btns">
+        <button type="button" class="btn" id="copy-data">Copy data</button>
+        <button type="button" class="btn" id="paste-data">Paste data</button>
+      </div>
+    </div>
+  </div>
+  <nav class="wrap tabs" aria-label="Views">
+    <a href="#seats" id="tab-seats">Seats</a>
+    <a href="#charges" id="tab-charges">Charges</a>
+    <a href="#findings" id="tab-findings">Findings</a>
+    <a href="#cuts" id="tab-cuts">Cuts</a>
+    <a href="#policy" id="tab-policy">Policy</a>
+  </nav>
+</header>
+
+<main class="wrap" id="main">
+  <section class="view" id="view-seats" aria-labelledby="h-seats"></section>
+  <section class="view" id="view-charges" aria-labelledby="h-charges" hidden></section>
+  <section class="view" id="view-findings" aria-labelledby="h-findings" hidden></section>
+  <section class="view" id="view-cuts" aria-labelledby="h-cuts" hidden></section>
+  <section class="view" id="view-policy" aria-labelledby="h-policy" hidden></section>
+</main>
+
+<footer class="wrap foot">
+  <p><a href="https://tier4intelligence.com" target="_blank" rel="noopener">Made by Tier 4 Intelligence</a></p>
+  <p>Your data stays in this browser. Nothing you enter is sent anywhere.</p>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlg-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<datalist id="tool-names"></datalist>
+<datalist id="team-names"></datalist>
+
+<script>
+{
+  // ---------------------------------------------------------------
+  // Constants
+  // ---------------------------------------------------------------
+  const SLUG = 'seat-sweep';
+  const LS_KEY = 't4-seat-sweep-v1';
+  const VIEWS = ['seats', 'charges', 'findings', 'cuts', 'policy'];
+
+  const DATA_LEVELS = [
+    { id: 'none', label: 'None', rank: 0, words: 'no sensitive information' },
+    { id: 'internal', label: 'Internal', rank: 1, words: 'internal information' },
+    { id: 'customer', label: 'Customer', rank: 2, words: 'customer information' },
+    { id: 'financial', label: 'Financial', rank: 3, words: 'financial information' },
+    { id: 'personal', label: 'Personal', rank: 4, words: 'personal information' },
+  ];
+  const LEVEL = Object.fromEntries(DATA_LEVELS.map(l => [l.id, l]));
+  const LEVEL_BY_RANK = DATA_LEVELS.slice().sort((a, b) => a.rank - b.rank);
+
+  const BUILTIN_CATEGORIES = [
+    { id: 'chat', name: 'Chat assistants', tools: ['ChatGPT', 'Claude', 'Gemini', 'Copilot (Microsoft 365)', 'Perplexity', 'Grok', 'Meta AI'] },
+    { id: 'coding', name: 'Coding', tools: ['GitHub Copilot', 'Cursor', 'Windsurf', 'Claude Code', 'Codex', 'Tabnine'] },
+    { id: 'meetings', name: 'Meeting notes', tools: ['Otter', 'Fireflies', 'Fathom', 'tl;dv', 'Read.ai', 'Zoom AI Companion'] },
+    { id: 'writing', name: 'Writing', tools: ['Grammarly', 'Jasper', 'Writer', 'Copy.ai'] },
+    { id: 'images', name: 'Images and video', tools: ['Midjourney', 'DALL·E', 'Adobe Firefly', 'Runway', 'Canva AI'] },
+    { id: 'research', name: 'Search and research', tools: ['Perplexity', 'Glean', 'Elicit'] },
+  ];
+
+  // Other common spellings, matched after normalising (lowercase, letters and digits only).
+  const ALIASES = {
+    copilot: 'Copilot (Microsoft 365)',
+    microsoftcopilot: 'Copilot (Microsoft 365)',
+    microsoft365copilot: 'Copilot (Microsoft 365)',
+    m365copilot: 'Copilot (Microsoft 365)',
+    copilot365: 'Copilot (Microsoft 365)',
+    copilotpro: 'Copilot (Microsoft 365)',
+    openaichatgpt: 'ChatGPT',
+    anthropicclaude: 'Claude',
+    googlegemini: 'Gemini',
+    xaigrok: 'Grok',
+    ghcopilot: 'GitHub Copilot',
+    codeium: 'Windsurf',
+    openaicodex: 'Codex',
+    zoomai: 'Zoom AI Companion',
+    openaidalle: 'DALL·E',
+    firefly: 'Adobe Firefly',
+    canva: 'Canva AI',
+  };
+
+  const FIELDS = [
+    { id: 'person', label: 'Person', syn: ['person', 'name', 'full name', 'user', 'user name', 'username', 'employee', 'employee name', 'seat holder', 'member', 'assignee', 'owner', 'email', 'email address', 'user email', 'login'] },
+    { id: 'team', label: 'Team', syn: ['team', 'department', 'dept', 'group', 'function', 'division', 'cost center', 'cost centre', 'business unit'] },
+    { id: 'tool', label: 'Tool', syn: ['tool', 'tool name', 'app', 'app name', 'application', 'product', 'product name', 'service', 'software', 'ai tool', 'vendor', 'platform'] },
+    { id: 'plan', label: 'Plan', syn: ['plan', 'tier', 'license', 'licence', 'license type', 'licence type', 'sku', 'edition', 'subscription', 'seat type'] },
+    { id: 'cost', label: 'Cost a month', syn: ['monthly cost', 'cost per seat', 'cost', 'price', '$/mo', '$ mo', 'per month', 'monthly', 'amount', 'spend', 'fee', 'mrr', 'price per seat', 'monthly price', '$'] },
+    { id: 'lastActive', label: 'Last active', syn: ['last active', 'last seen', 'last login', 'last log in', 'last used', 'last activity', 'last sign in', 'last signin', 'last active date', 'last access', 'last accessed', 'activity'] },
+    { id: 'renewal', label: 'Renewal', syn: ['renewal', 'renewal date', 'renews', 'renews on', 'renew', 'contract end', 'end date', 'expires', 'expiry', 'expiration', 'next billing'] },
+    { id: 'approved', label: 'Approved', syn: ['approved', 'approved by company', 'company approved', 'it approved', 'sanctioned', 'allowed', 'approval'] },
+    { id: 'data', label: 'Most sensitive data', syn: ['data', 'most sensitive data', 'sensitive data', 'sensitivity', 'data used', 'data type', 'data class', 'data classification', 'classification'] },
+  ];
+
+  const SEAT_COLS = [
+    { id: 'person', label: 'Person' },
+    { id: 'team', label: 'Team' },
+    { id: 'tool', label: 'Tool' },
+    { id: 'plan', label: 'Plan' },
+    { id: 'cost', label: 'Cost a month' },
+    { id: 'lastActive', label: 'Last active' },
+    { id: 'renewal', label: 'Renewal' },
+    { id: 'approved', label: 'Approved' },
+    { id: 'data', label: 'Most sensitive data' },
+  ];
+
+  const CADENCES = [
+    { id: 'monthly', label: 'every month', months: 1 },
+    { id: 'quarterly', label: 'every quarter', months: 3 },
+    { id: 'twice', label: 'twice a year', months: 6 },
+    { id: 'yearly', label: 'once a year', months: 12 },
+  ];
+
+  const MONTHS = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12,
+    january: 1, february: 2, march: 3, april: 4, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 };
+
+  const RENEWAL_WINDOW = 60;
+  const CANCEL_WINDOW = 90;
+  const DEFAULT_NOTICE = 30;
+  const CANCEL_FLAGS = [60, 75, 90];
+
+  const CHARGE_FIELDS = [
+    { id: 'date', label: 'Date', syn: ['date', 'transaction date', 'trans date', 'posted date', 'post date', 'posting date', 'charge date', 'purchase date', 'booking date'] },
+    { id: 'merchant', label: 'Merchant or description', syn: ['merchant', 'merchant name', 'description', 'payee', 'vendor', 'details', 'memo', 'narrative', 'transaction', 'transaction description', 'supplier', 'name'] },
+    { id: 'amount', label: 'Amount', syn: ['amount', 'amount usd', 'transaction amount', 'billed amount', 'charge', 'charges', 'debit', 'total', 'value', 'cost', 'price', '$'] },
+    { id: 'cardholder', label: 'Cardholder (optional)', syn: ['cardholder', 'card holder', 'cardholder name', 'employee', 'name on card', 'spender', 'submitted by', 'user', 'person', 'member'] },
+  ];
+
+  // A charge counts as AI spend when its merchant text contains one of these words.
+  const BUILTIN_KEYWORDS = [
+    'openai', 'chatgpt', 'anthropic', 'claude', 'cursor', 'midjourney', 'perplexity', 'jasper', 'otter.ai', 'fireflies',
+    'notion ai', 'github copilot', 'copilot', 'runway', 'elevenlabs', 'gemini', 'grammarly', 'writer.com', 'copy.ai',
+    'synthesia', 'heygen', 'tabnine', 'codeium', 'windsurf', 'replit', 'lovable', 'v0.dev', 'mistral.ai', 'cohere',
+    'hugging face', 'poe.com', 'character.ai', 'gamma.app', 'tl;dv', 'read.ai', 'fathom video', 'glean', 'elicit',
+    'grok', 'deepl', 'leonardo.ai', 'stability.ai',
+  ];
+  // Keyword (letters and digits only) to the tool name used when a charge is added to the seat list.
+  const VENDOR_TOOL = {
+    openai: 'ChatGPT', chatgpt: 'ChatGPT', anthropic: 'Claude', claude: 'Claude', cursor: 'Cursor', midjourney: 'Midjourney',
+    perplexity: 'Perplexity', jasper: 'Jasper', otterai: 'Otter', fireflies: 'Fireflies', notionai: 'Notion AI',
+    githubcopilot: 'GitHub Copilot', copilot: 'Copilot (Microsoft 365)', runway: 'Runway', elevenlabs: 'ElevenLabs',
+    gemini: 'Gemini', grammarly: 'Grammarly', writercom: 'Writer', copyai: 'Copy.ai', synthesia: 'Synthesia', heygen: 'HeyGen',
+    tabnine: 'Tabnine', codeium: 'Windsurf', windsurf: 'Windsurf', replit: 'Replit', lovable: 'Lovable', v0dev: 'v0',
+    mistralai: 'Mistral', cohere: 'Cohere', huggingface: 'Hugging Face', poecom: 'Poe', characterai: 'Character.AI',
+    gammaapp: 'Gamma', tldv: 'tl;dv', readai: 'Read.ai', fathomvideo: 'Fathom', glean: 'Glean', elicit: 'Elicit',
+    grok: 'Grok', deepl: 'DeepL', leonardoai: 'Leonardo.Ai', stabilityai: 'Stability AI',
+  };
+
+  // ---------------------------------------------------------------
+  // Small helpers
+  // ---------------------------------------------------------------
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  function esc(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function newId(prefix = 's') { return prefix + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4); }
+  function plural(n, one, many) { return n === 1 ? one : (many || one + 's'); }
+  function sum(list, f) { return list.reduce((t, x) => t + (f(x) || 0), 0); }
+  function ucfirst(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function listJoin(items) {
+    const a = items.filter(Boolean);
+    if (a.length <= 1) return a.join('');
+    return a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+  }
+  function str(v, max = 120) { return typeof v === 'string' ? v.slice(0, max) : (typeof v === 'number' ? String(v).slice(0, max) : ''); }
+
+  const money0 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  const money2 = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function money(v) {
+    if (v == null || !isFinite(v)) return 'No cost';
+    const r = Math.round(v * 100) / 100;
+    return Number.isInteger(r) ? money0.format(r) : money2.format(r);
+  }
+  function costInput(v) { return v == null ? '' : String(Math.round(v * 100) / 100); }
+
+  // Dates: always local, always YYYY-MM-DD strings.
+  function ymd(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+  function todayStr() { return ymd(new Date()); }
+  function parseYmd(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function isYmd(s) {
+    const d = parseYmd(s);
+    return !!d && ymd(d) === s;
+  }
+  function addDays(s, n) { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); }
+  function addMonths(s, n) {
+    const d = parseYmd(s); const day = d.getDate();
+    d.setDate(1); d.setMonth(d.getMonth() + n);
+    const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+    d.setDate(Math.min(day, last));
+    return ymd(d);
+  }
+  function daysBetween(a, b) {
+    const x = parseYmd(a), y = parseYmd(b);
+    return Math.round((Date.UTC(y.getFullYear(), y.getMonth(), y.getDate()) - Date.UTC(x.getFullYear(), x.getMonth(), x.getDate())) / 86400000);
+  }
+  function fmtDate(s) {
+    const d = parseYmd(s);
+    return d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  }
+  function validDate(y, mo, d) {
+    if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31 && y >= 1990 && y <= 2100)) return null;
+    const dt = new Date(y, mo - 1, d);
+    return dt.getMonth() === mo - 1 ? ymd(dt) : null;
+  }
+  // Returns '' for blank, a YYYY-MM-DD string, or null when it can't be read.
+  function parseDateLoose(raw) {
+    const s = String(raw ?? '').trim().replace(/\s+/g, ' ');
+    if (!s) return '';
+    let m;
+    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/.exec(s))) return validDate(+m[1], +m[2], +m[3]);
+    if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})(?: .*)?$/.exec(s))) {
+      let y = +m[3]; if (y < 100) y += 2000;
+      return validDate(y, +m[1], +m[2]);
+    }
+    if ((m = /^([A-Za-z]{3,9})\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})$/.exec(s))) {
+      const mo = MONTHS[m[1].toLowerCase()];
+      return mo ? validDate(+m[3], mo, +m[2]) : null;
+    }
+    if ((m = /^(\d{1,2})(?:st|nd|rd|th)? ([A-Za-z]{3,9})\.?,? (\d{4})$/.exec(s))) {
+      const mo = MONTHS[m[2].toLowerCase()];
+      return mo ? validDate(+m[3], mo, +m[1]) : null;
+    }
+    return null;
+  }
+  // Returns a monthly number, or null when blank or unreadable. Yearly prices are divided by 12.
+  function parseCost(raw) {
+    if (typeof raw === 'number') return isFinite(raw) && raw >= 0 ? Math.round(raw * 100) / 100 : null;
+    let s = String(raw ?? '').trim().toLowerCase();
+    if (!s) return null;
+    const yearly = /(\/\s*(yr|year|annum|y)\b|per\s+(year|annum)|\bannual(ly)?\b|\ba year\b|\byearly\b)/.test(s);
+    s = s.replace(/(\/\s*(mo|mth|month|m|yr|year|annum|y|seat|user)\b|per\s+(month|year|annum|seat|user)|\bmonthly\b|\bannual(ly)?\b|\byearly\b|\ba (month|year)\b|\b(usd|us\$|eur|gbp)\b)/g, '');
+    s = s.replace(/[$€£\s,]/g, '');
+    if (!/^\d*\.?\d+$/.test(s)) return null;
+    let v = parseFloat(s);
+    if (yearly) v = v / 12;
+    return Math.round(v * 100) / 100;
+  }
+  function parseApproved(raw, dflt) {
+    const s = String(raw ?? '').trim().toLowerCase();
+    if (!s) return dflt;
+    if (/^(no|n|false|0|not approved|unapproved|unsanctioned|not sanctioned|denied|rejected|shadow|personal)$/.test(s)) return 'no';
+    if (/^(yes|y|true|1|approved|sanctioned|allowed|ok)$/.test(s)) return 'yes';
+    if (/\b(not|un|no)\b/.test(s)) return 'no';
+    return dflt;
+  }
+  function parseData(raw) {
+    const s = String(raw ?? '').toLowerCase();
+    let rank = 0;
+    if (/(personal|pii|employee|\bhr\b|health|phi|people data)/.test(s)) rank = Math.max(rank, 4);
+    if (/(financ|payroll|pci|card|bank|revenue|accounting)/.test(s)) rank = Math.max(rank, 3);
+    if (/(customer|client|patient|user data)/.test(s)) rank = Math.max(rank, 2);
+    if (/(internal|confidential|company|proprietary|code)/.test(s)) rank = Math.max(rank, 1);
+    return LEVEL_BY_RANK[rank].id;
+  }
+
+  // Charges: amounts may be negative (refunds), in brackets, or carry a currency.
+  function parseAmount(raw) {
+    if (typeof raw === 'number') return isFinite(raw) ? Math.round(raw * 100) / 100 : null;
+    let s = String(raw ?? '').trim();
+    if (!s) return null;
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    s = s.replace(/\b(usd|us\$|eur|gbp)\b/gi, '').replace(/[$€£\s,]/g, '');
+    if (/cr$/i.test(s)) { neg = !neg; s = s.slice(0, -2); }
+    if (s.startsWith('-')) { neg = !neg; s = s.slice(1); }
+    if (s.endsWith('-')) { neg = !neg; s = s.slice(0, -1); }
+    if (!/^\d*\.?\d+$/.test(s)) return null;
+    const v = parseFloat(s);
+    return Math.round((neg ? -v : v) * 100) / 100;
+  }
+  function tokens(s) { return String(s ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean); }
+  // Does the merchant text (as tokens) contain this phrase as whole words? A long last word may be a prefix ("MIDJOURNEYINC").
+  function hasPhrase(mt, phrase) {
+    const pt = tokens(phrase);
+    if (!pt.length) return false;
+    const joined = pt.join('');
+    for (let i = 0; i < mt.length; i++) {
+      if (joined.length >= 5 && mt[i].startsWith(joined)) return true;
+      if (i + pt.length > mt.length) continue;
+      let ok = true;
+      for (let j = 0; j < pt.length; j++) {
+        const m = mt[i + j], p = pt[j];
+        if (!(m === p || (j === pt.length - 1 && p.length >= 5 && m.startsWith(p)))) { ok = false; break; }
+      }
+      if (ok) return true;
+    }
+    return false;
+  }
+
+  function normTool(s) { return String(s ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, ''); }
+  function sameTool(a, b) {
+    const x = normTool(a), y = normTool(b);
+    if (!x || !y) return false;
+    return x === y || (x.length >= 4 && y.startsWith(x)) || (y.length >= 4 && x.startsWith(y));
+  }
+  function personKey(s) { return String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' '); }
+  function seatLabel(s) { return (s.tool || 'Unnamed tool') + (s.plan ? ` (${s.plan})` : ''); }
+  function firstName(person) {
+    const p = String(person || '').trim();
+    if (!p) return '';
+    if (p.includes('@')) return ucfirst(p.split('@')[0].split(/[._-]/)[0]);
+    return p.split(/\s+/)[0];
+  }
+
+  // ---------------------------------------------------------------
+  // CSV
+  // ---------------------------------------------------------------
+  function detectDelimiter(text) {
+    let line = '', q = false;
+    for (const c of text) {
+      if (c === '"') q = !q;
+      if (!q && (c === '\n' || c === '\r')) break;
+      if (!q) line += c;
+    }
+    const counts = { ',': 0, '\t': 0, ';': 0 };
+    for (const c of line) if (c in counts) counts[c]++;
+    if (counts['\t'] > 0 && counts['\t'] >= counts[',']) return '\t';
+    if (counts[';'] > counts[',']) return ';';
+    return ',';
+  }
+  function parseCSV(input) {
+    const text = String(input ?? '').replace(/^\uFEFF/, '');
+    const delim = detectDelimiter(text);
+    const rows = [];
+    let row = [], field = '', quoted = false, i = 0;
+    const endField = () => { row.push(field); field = ''; };
+    const endRow = () => { endField(); rows.push(row); row = []; };
+    while (i < text.length) {
+      const c = text[i];
+      if (quoted) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i += 2; continue; }
+          quoted = false; i++; continue;
+        }
+        field += c; i++; continue;
+      }
+      if (c === '"' && field.trim() === '') { quoted = true; field = ''; i++; continue; }
+      if (c === delim) { endField(); i++; continue; }
+      if (c === '\r') { if (text[i + 1] === '\n') i++; endRow(); i++; continue; }
+      if (c === '\n') { endRow(); i++; continue; }
+      field += c; i++;
+    }
+    if (field !== '' || row.length) endRow();
+    return rows.map(r => r.map(f => f.trim())).filter(r => r.some(f => f !== ''));
+  }
+  function normHeader(h) {
+    return String(h ?? '').toLowerCase().replace(/[_\-.()[\]:]+/g, ' ').replace(/[^a-z0-9$/ ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function guessMapping(headers, fields) {
+    const pairs = [];
+    headers.forEach((h, col) => {
+      const n = normHeader(h);
+      if (!n) return;
+      for (const f of fields) {
+        let best = 0;
+        f.syn.forEach((syn, idx) => {
+          let score = 0;
+          if (n === syn) score = 1000 - idx;
+          else if ((' ' + n + ' ').includes(' ' + syn + ' ') || (syn.length > 1 && syn.includes('$') && n.includes(syn))) score = 500 + syn.length * 5 - idx;
+          if (score > best) best = score;
+        });
+        if (best > 0) pairs.push({ field: f.id, col, score: best });
+      }
+    });
+    pairs.sort((a, b) => b.score - a.score);
+    const map = Object.fromEntries(fields.map(f => [f.id, -1]));
+    const usedCols = new Set();
+    for (const p of pairs) {
+      if (map[p.field] !== -1 || usedCols.has(p.col)) continue;
+      map[p.field] = p.col; usedCols.add(p.col);
+    }
+    return map;
+  }
+  function csvCell(v) {
+    let s = String(v ?? '');
+    if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  // ---------------------------------------------------------------
+  // State
+  // ---------------------------------------------------------------
+  function blankPolicy() { return { text: null, byClaude: false, company: '', owner: '', requests: '', cadence: 'quarterly' }; }
+  function freshState() {
+    return {
+      v: 1, seats: [], inactiveDays: 30, categories: clone(BUILTIN_CATEGORIES), cuts: {}, checkin: null, checkinByClaude: false,
+      policy: blankPolicy(), notice: {}, charges: [], aiKeywords: BUILTIN_KEYWORDS.slice(),
+    };
+  }
+  function makeSeat(o = {}) {
+    return {
+      id: newId(), person: '', team: '', tool: '', plan: '', cost: null, lastActive: '', renewal: '',
+      approved: 'yes', data: 'none', sample: false, ...o,
+    };
+  }
+  function sampleSeats() {
+    const t = todayStr();
+    const ago = n => addDays(t, -n);
+    const ahead = n => (n == null ? '' : addDays(t, n));
+    // person, team, tool, plan, monthly cost, last active (days ago), renewal (days ahead), approved, data
+    const rows = [
+      ['Ada Brennan', 'Leadership', 'ChatGPT', 'Team', 30, 3, 41, 'yes', 'internal'],
+      ['Tomas Reyes', 'Sales', 'ChatGPT', 'Team', 30, 1, 41, 'yes', 'customer'],
+      ['Priya Nair', 'Sales', 'ChatGPT', 'Team', 30, 5, 41, 'yes', 'customer'],
+      ['Mei Lin Ocampo', 'Marketing', 'ChatGPT', 'Team', 30, 2, 41, 'yes', 'internal'],
+      ['Grace Okafor', 'Finance', 'ChatGPT', 'Team', 30, 96, 41, 'yes', 'financial'],
+      ['Elena Petrova', 'Operations', 'ChatGPT', 'Team', 30, 7, 41, 'yes', 'internal'],
+      ['Ruth Abernathy', 'People', 'ChatGPT', 'Team', 30, 72, 41, 'yes', 'personal'],
+      ['Nadia Haddad', 'Customer success', 'ChatGPT', 'Team', 30, 4, 41, 'yes', 'customer'],
+      ['Ada Brennan', 'Leadership', 'Claude', 'Team', 30, 1, 100, 'yes', 'internal'],
+      ['Sofia Lindqvist', 'Engineering', 'Claude', 'Team', 30, 2, 100, 'yes', 'internal'],
+      ['Daniel Moss', 'Finance', 'Claude', 'Team', 30, 6, 100, 'yes', 'financial'],
+      ['Mei Lin Ocampo', 'Marketing', 'Claude', 'Team', 30, 64, 100, 'yes', 'internal'],
+      ['Tomas Reyes', 'Sales', 'Claude', 'Pro', 20, 9, null, 'yes', 'customer'],
+      ['Sofia Lindqvist', 'Engineering', 'Cursor', 'Pro', 20, 1, 19, 'yes', 'internal'],
+      ['Kwame Asante', 'Engineering', 'Cursor', 'Business', 40, 0, 19, 'yes', 'internal'],
+      ['Liam Farrow', 'Engineering', 'Cursor', 'Business', 40, 2, 19, 'yes', 'customer'],
+      ['Hana Kobayashi', 'Engineering', 'GitHub Copilot', 'Business', 19, 3, null, 'yes', 'internal'],
+      ['Isaac Mendel', 'Engineering', 'GitHub Copilot', 'Business', 19, 118, null, 'yes', 'internal'],
+      ['Rafael Duarte', 'Marketing', 'Grammarly', 'Business', 15, 3, 150, 'yes', 'internal'],
+      ['Owen Pike', 'Customer success', 'Grammarly', 'Business', 15, 8, 150, 'yes', 'customer'],
+      ['Jonah Whitley', 'Sales', 'Grammarly', 'Business', 15, 83, 150, 'yes', 'none'],
+      ['Jonah Whitley', 'Sales', 'Fireflies', 'Pro', 18, 2, null, 'no', 'customer'],
+      ['Marcus Bell', 'Operations', 'Fireflies', 'Pro', 18, 6, null, 'no', 'internal'],
+      ['Rafael Duarte', 'Marketing', 'Midjourney', 'Standard', 30, 11, null, 'no', 'none'],
+    ];
+    return rows.map(r => makeSeat({
+      person: r[0], team: r[1], tool: r[2], plan: r[3], cost: r[4], lastActive: ago(r[5]), renewal: ahead(r[6]),
+      approved: r[7], data: r[8], sample: true,
+    }));
+  }
+  function makeCharge(o = {}) {
+    return { id: newId('k'), date: '', merchant: '', amount: null, cardholder: '', sample: false, ...o };
+  }
+  function sampleCharges() {
+    const t = todayStr();
+    // days ago, merchant text as a card statement shows it, amount, cardholder
+    const rows = [
+      [3, 'SLACK T04XK2 PRO', 87.5, 'Elena Petrova'],
+      [4, 'OPENAI *CHATGPT TEAM', 240, 'Ada Brennan'],
+      [6, 'PERPLEXITY.AI PRO', 20, 'Priya Nair'],
+      [9, 'CURSOR, AI POWERED IDE', 100, 'Kwame Asante'],
+      [10, 'DROPBOX*BUSINESS', 54, 'Marcus Bell'],
+      [12, 'MIDJOURNEY INC.', 30, 'Rafael Duarte'],
+      [15, 'ELEVENLABS.IO', 22, 'Mei Lin Ocampo'],
+      [20, 'UNITED AIRLINES 0162', 412.8, 'Tomas Reyes'],
+    ];
+    return rows.map(r => makeCharge({ date: addDays(t, -r[0]), merchant: r[1], amount: r[2], cardholder: r[3], sample: true }));
+  }
+  function sampleState() {
+    const s = freshState();
+    s.seats = sampleSeats();
+    s.charges = sampleCharges();
+    s.notice = { grammarly: 60 };
+    return s;
+  }
+
+  function cleanSeat(x) {
+    if (!x || typeof x !== 'object') return null;
+    const cost = x.cost == null || x.cost === '' ? null : parseCost(x.cost);
+    return {
+      id: typeof x.id === 'string' && /^[a-z0-9]{3,40}$/i.test(x.id) ? x.id : newId(),
+      person: str(x.person), team: str(x.team, 80), tool: str(x.tool, 80), plan: str(x.plan, 60),
+      cost,
+      lastActive: isYmd(x.lastActive) ? x.lastActive : '',
+      renewal: isYmd(x.renewal) ? x.renewal : '',
+      approved: x.approved === 'no' ? 'no' : 'yes',
+      data: LEVEL[x.data] ? x.data : 'none',
+      sample: x.sample === true,
+    };
+  }
+  function cleanCharge(x) {
+    if (!x || typeof x !== 'object') return null;
+    const amount = x.amount == null || x.amount === '' ? null : parseAmount(x.amount);
+    return {
+      id: typeof x.id === 'string' && /^[a-z0-9]{3,40}$/i.test(x.id) ? x.id : newId('k'),
+      date: isYmd(x.date) ? x.date : '',
+      merchant: str(x.merchant, 160), amount, cardholder: str(x.cardholder),
+      sample: x.sample === true,
+    };
+  }
+  function cleanCategories(list) {
+    if (!Array.isArray(list)) return clone(BUILTIN_CATEGORIES);
+    const out = [];
+    const seen = new Set();
+    for (const c of list.slice(0, 60)) {
+      if (!c || typeof c !== 'object') continue;
+      let id = typeof c.id === 'string' && /^[a-z0-9]{2,40}$/i.test(c.id) ? c.id : newId('c');
+      if (seen.has(id)) id = newId('c');
+      seen.add(id);
+      const tools = Array.isArray(c.tools) ? c.tools.filter(t => typeof t === 'string' && t.trim()).map(t => t.trim().slice(0, 60)).slice(0, 80) : [];
+      out.push({ id, name: str(c.name, 60).trim() || 'Unnamed category', tools });
+    }
+    return out;
+  }
+  function migrate(raw) {
+    const s = freshState();
+    if (!raw || typeof raw !== 'object') return s;
+    s.seats = Array.isArray(raw.seats) ? raw.seats.slice(0, 5000).map(cleanSeat).filter(Boolean) : [];
+    const n = parseInt(raw.inactiveDays, 10);
+    s.inactiveDays = n >= 1 && n <= 365 ? n : 30;
+    s.categories = cleanCategories(raw.categories);
+    const ids = new Set(s.seats.map(x => x.id));
+    if (raw.cuts && typeof raw.cuts === 'object') {
+      for (const [k, v] of Object.entries(raw.cuts)) if (ids.has(k) && typeof v === 'boolean') s.cuts[k] = v;
+    }
+    s.charges = Array.isArray(raw.charges) ? raw.charges.slice(0, 20000).map(cleanCharge).filter(Boolean) : [];
+    s.aiKeywords = Array.isArray(raw.aiKeywords)
+      ? raw.aiKeywords.filter(k => typeof k === 'string' && k.trim()).map(k => k.trim().slice(0, 60)).slice(0, 300)
+      : BUILTIN_KEYWORDS.slice();
+    if (raw.notice && typeof raw.notice === 'object') {
+      for (const [k, v] of Object.entries(raw.notice)) {
+        const d = parseInt(v, 10);
+        if (/^[a-z0-9]{1,80}$/.test(k) && d >= 0 && d <= 365) s.notice[k] = d;
+      }
+    }
+    s.checkin = typeof raw.checkin === 'string' ? raw.checkin.slice(0, 100000) : null;
+    s.checkinByClaude = raw.checkinByClaude === true && s.checkin != null;
+    const p = raw.policy && typeof raw.policy === 'object' ? raw.policy : {};
+    s.policy = {
+      text: typeof p.text === 'string' ? p.text.slice(0, 100000) : null,
+      byClaude: p.byClaude === true,
+      company: str(p.company, 80), owner: str(p.owner, 80), requests: str(p.requests, 120),
+      cadence: CADENCES.some(c => c.id === p.cadence) ? p.cadence : 'quarterly',
+    };
+    return s;
+  }
+
+  let state = freshState();
+  const ui = {
+    search: '', sort: 'added', imp: { seats: null, charges: null }, othersOpen: false, catOpen: false,
+    chgFilter: 'all', kwOpen: false,
+    notesBusy: false, notesDraft: null, notesError: '',
+    policyBusy: false, policyDraft: null, policyError: '',
+  };
+  let view = 'seats';
+  let aiOn = false;
+  let sample = null;
+  const aiJobs = { notes: 0, policy: 0 };
+
+  // ---------------------------------------------------------------
+  // Saving: browser storage, then the person's Claude account
+  // ---------------------------------------------------------------
+  let lsOk = false;
+  let cloudRef = null, cloudOk = false, writing = false, pendingWrite = false;
+  let saveTimer = null, dirty = false;
+
+  function probeStorage() {
+    try {
+      const k = LS_KEY + '-probe';
+      localStorage.setItem(k, '1'); localStorage.removeItem(k);
+      lsOk = true;
+    } catch { lsOk = false; }
+  }
+  function loadLocal() {
+    try { const v = localStorage.getItem(LS_KEY); return v ? JSON.parse(v) : null; } catch { return null; }
+  }
+  function saveLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); lsOk = true; } catch { lsOk = false; }
+  }
+  function updateStatus() {
+    const el = $('#save-status');
+    if (!el) return;
+    el.textContent = cloudRef && cloudOk ? 'Saved to your Claude account' : lsOk ? 'Saved in this browser' : 'Not saved: copy your data before closing';
+  }
+  function changed() {
+    dirty = true;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 600);
+  }
+  function saveNow() {
+    saveLocal();
+    if (cloudRef) cloudWrite();
+    updateStatus();
+  }
+  async function cloudWrite() {
+    if (writing) { pendingWrite = true; return; }
+    writing = true;
+    try {
+      await cloudRef.set({ v: 1, at: Date.now(), state: clone(state) });
+      cloudOk = true;
+    } catch { cloudOk = false; }
+    writing = false;
+    updateStatus();
+    if (pendingWrite) { pendingWrite = false; cloudWrite(); }
+  }
+  async function initCloud() {
+    try {
+      const use = self.claude?.use;
+      const [db, user] = use ? await Promise.all([use('db'), use('user')]) : [null, null];
+      if (!db || !user) return;
+      const id = await user.id();
+      if (!id) return;
+      const ref = db.doc(`data/users/${id}/${SLUG}`);
+      const snap = await ref.get();
+      if (!dirty && snap && snap.exists && snap.data()?.state) {
+        state = migrate(clone(snap.data().state));
+        render();
+      }
+      cloudRef = ref; cloudOk = true;
+      updateStatus();
+      if (dirty) changed();
+    } catch { /* stay on browser storage */ }
+  }
+
+  // ---------------------------------------------------------------
+  // Analysis: every figure comes from the seat list
+  // ---------------------------------------------------------------
+  function matchEntry(n) {
+    let best = '', bestLen = 0;
+    for (const c of state.categories) {
+      for (const t of c.tools) {
+        const tn = normTool(t);
+        if (!tn) continue;
+        if ((n === tn || (tn.length >= 3 && n.startsWith(tn))) && tn.length > bestLen) { best = tn; bestLen = tn.length; }
+      }
+    }
+    return best;
+  }
+  function aliasFor(n) {
+    let best = '', len = 0;
+    for (const k of Object.keys(ALIASES)) if ((n === k || n.startsWith(k)) && k.length > len) { best = ALIASES[k]; len = k.length; }
+    return best ? normTool(best) : '';
+  }
+  function toolCategories(tool) {
+    const n = normTool(tool);
+    if (!n) return [];
+    let key = matchEntry(n);
+    if (!key) { const al = aliasFor(n); if (al) key = matchEntry(al); }
+    if (!key) return [];
+    return state.categories.filter(c => c.tools.some(t => normTool(t) === key));
+  }
+  function keeperOrder(x, y) {
+    return (y.cost || 0) - (x.cost || 0) || (y.lastActive || '').localeCompare(x.lastActive || '');
+  }
+
+  function analyse() {
+    const today = todayStr();
+    const N = state.inactiveDays;
+    const seats = state.seats;
+    const days = new Map(), inactive = new Set(), active = new Set();
+    const noCost = [], noDate = [];
+    let monthly = 0;
+    for (const s of seats) {
+      monthly += s.cost || 0;
+      if (s.cost == null) noCost.push(s);
+      if (s.lastActive) {
+        const d = daysBetween(s.lastActive, today);
+        days.set(s.id, d);
+        if (d >= N) inactive.add(s.id); else active.add(s.id);
+      } else noDate.push(s);
+    }
+    const inactiveSeats = seats.filter(s => inactive.has(s.id)).sort((x, y) => days.get(y.id) - days.get(x.id));
+    const inactiveCost = sum(inactiveSeats, s => s.cost);
+
+    const catCache = new Map();
+    const catsOf = s => {
+      const k = normTool(s.tool);
+      if (!catCache.has(k)) catCache.set(k, toolCategories(s.tool));
+      return catCache.get(k);
+    };
+
+    // Overlap: one person, two or more seats in the same category (or the same tool twice).
+    const byPerson = new Map();
+    for (const s of seats) {
+      const k = personKey(s.person);
+      if (!k || !normTool(s.tool)) continue;
+      if (!byPerson.has(k)) byPerson.set(k, []);
+      byPerson.get(k).push(s);
+    }
+    const overlaps = [];
+    for (const [k, list] of byPerson) {
+      if (list.length < 2) continue;
+      const groups = new Map();
+      for (const s of list) {
+        const cats = catsOf(s);
+        const keys = cats.length ? cats.map(c => ({ key: 'c:' + c.id, name: c.name, sameTool: false })) : [{ key: 't:' + normTool(s.tool), name: 'Same tool twice', sameTool: true }];
+        for (const g of keys) {
+          if (!groups.has(g.key)) groups.set(g.key, { name: g.name, sameTool: g.sameTool, seats: [] });
+          groups.get(g.key).seats.push(s);
+        }
+      }
+      for (const g of groups.values()) {
+        if (g.seats.length < 2) continue;
+        const ranked = g.seats.slice().sort(keeperOrder);
+        overlaps.push({ personKey: k, person: list[0].person, team: list[0].team, category: g.name, sameTool: g.sameTool, seats: ranked, keeper: ranked[0], extras: ranked.slice(1) });
+      }
+    }
+    overlaps.sort((a, b) => sum(b.extras, s => s.cost) - sum(a.extras, s => s.cost) || a.person.localeCompare(b.person));
+    const keepers = new Set(overlaps.map(o => o.keeper.id));
+    const dupCut = new Map();
+    for (const o of overlaps) for (const s of o.extras) if (!keepers.has(s.id) && !dupCut.has(s.id)) dupCut.set(s.id, o);
+    const overlapPeople = new Set(overlaps.map(o => o.personKey));
+
+    // Unapproved tools, by the most sensitive data used with them.
+    const um = new Map();
+    for (const s of seats) {
+      if (s.approved !== 'no' || !normTool(s.tool)) continue;
+      const k = normTool(s.tool);
+      if (!um.has(k)) um.set(k, { tool: s.tool.trim(), seats: [], rank: 0, people: new Set(), teams: new Set(), cost: 0 });
+      const u = um.get(k);
+      u.seats.push(s);
+      u.rank = Math.max(u.rank, LEVEL[s.data].rank);
+      if (s.person.trim()) u.people.add(s.person.trim());
+      if (s.team.trim()) u.teams.add(s.team.trim());
+      u.cost += s.cost || 0;
+    }
+    const unapproved = [...um.values()].sort((a, b) => b.rank - a.rank || b.cost - a.cost || a.tool.localeCompare(b.tool));
+    const topRank = unapproved.length && unapproved[0].rank >= 1 ? unapproved[0].rank : -1;
+    const sensitiveUnapproved = unapproved.filter(u => u.rank >= 2);
+
+    // Per tool: seats, active seats, cost per active user.
+    const tm = new Map();
+    for (const s of seats) {
+      const k = normTool(s.tool);
+      if (!k) continue;
+      if (!tm.has(k)) tm.set(k, { tool: s.tool.trim(), seats: 0, active: 0, noDate: 0, cost: 0, cats: catsOf(s) });
+      const t = tm.get(k);
+      t.seats++; t.cost += s.cost || 0;
+      if (active.has(s.id)) t.active++;
+      if (!s.lastActive) t.noDate++;
+    }
+    const tools = [...tm.values()].map(t => ({ ...t, perSeat: t.cost / t.seats, perActive: t.active ? t.cost / t.active : null }));
+    tools.sort((a, b) => (b.perActive ?? Infinity) - (a.perActive ?? Infinity) || b.cost - a.cost);
+
+    // Upcoming renewals and their cancel-by dates (renewal date minus the tool's notice period).
+    const rm = new Map();
+    for (const s of seats) {
+      if (!s.renewal) continue;
+      const d = daysBetween(today, s.renewal);
+      if (d < 0) continue;
+      const key = normTool(s.tool);
+      const k = key + '|' + s.renewal;
+      if (!rm.has(k)) {
+        const notice = noticeFor(s.tool);
+        const cancelBy = addDays(s.renewal, -notice);
+        rm.set(k, { tool: s.tool.trim() || 'Unnamed tool', key, plans: new Set(), renewal: s.renewal, inDays: d, notice, cancelBy, cbDays: daysBetween(today, cancelBy), seats: 0, inactive: 0, cost: 0 });
+      }
+      const r = rm.get(k);
+      r.seats++; r.cost += s.cost || 0;
+      if (s.plan.trim()) r.plans.add(s.plan.trim());
+      if (inactive.has(s.id)) r.inactive++;
+    }
+    const upcoming = [...rm.values()].sort((a, b) => a.cbDays - b.cbDays || a.inDays - b.inDays || b.cost - a.cost);
+    const renewals = upcoming.filter(r => r.inDays <= RENEWAL_WINDOW || r.cbDays <= CANCEL_WINDOW);
+    const overdue = renewals.filter(r => r.cbDays < 0);
+
+    const unc = new Map();
+    for (const s of seats) { const k = normTool(s.tool); if (k && !catsOf(s).length && !unc.has(k)) unc.set(k, s.tool.trim()); }
+    const uncategorised = [...unc.values()].sort((a, b) => a.localeCompare(b));
+
+    const preselect = new Set([...inactive, ...dupCut.keys()]);
+    const people = new Set(seats.map(s => personKey(s.person)).filter(Boolean));
+
+    return {
+      today, N, seats, days, inactive, active, noCost, noDate, monthly, inactiveSeats, inactiveCost,
+      overlaps, dupCut, overlapPeople, unapproved, topRank, sensitiveUnapproved, tools, renewals, upcoming, overdue,
+      uncategorised, preselect, people, catsOf, ch: analyseCharges(),
+    };
+  }
+  function noticeFor(tool) {
+    const v = state.notice[normTool(tool)];
+    return Number.isInteger(v) ? v : DEFAULT_NOTICE;
+  }
+  function cancelFlag(r) {
+    if (r.cbDays < 0) return { label: 'Overdue', hot: true };
+    const tier = CANCEL_FLAGS.find(n => r.cbDays <= n);
+    return tier ? { label: `Inside ${tier} days`, hot: false } : { label: '', hot: false };
+  }
+
+  // Card charges: match each one to the seat list, then to the AI vendor keyword list.
+  function chargeKeywords() {
+    return state.aiKeywords
+      .map(k => ({ k, joined: tokens(k).join('') }))
+      .filter(x => x.joined)
+      .sort((a, b) => b.joined.length - a.joined.length);
+  }
+  function classifyCharge(c, seatTools, kws) {
+    const mt = tokens(c.merchant);
+    if (!mt.length) return { kind: 'other' };
+    for (const t of seatTools) if (hasPhrase(mt, t)) return { kind: 'listed', tool: t };
+    const hit = kws.find(x => hasPhrase(mt, x.k));
+    if (!hit) return { kind: 'other' };
+    const canon = VENDOR_TOOL[hit.joined] || hit.k.split(/\s+/).map(ucfirst).join(' ');
+    const listed = seatTools.find(t => sameTool(t, canon));
+    if (listed) return { kind: 'listed', tool: listed, keyword: hit.k };
+    return { kind: 'unlisted', tool: canon, keyword: hit.k };
+  }
+  function analyseCharges() {
+    const seen = new Map();
+    for (const s of state.seats) { const k = normTool(s.tool); if (k && !seen.has(k)) seen.set(k, s.tool.trim()); }
+    const seatTools = [...seen.values()].sort((a, b) => normTool(b).length - normTool(a).length);
+    const kws = chargeKeywords();
+    const cls = new Map();
+    const out = { cls, total: 0, listed: 0, unlisted: 0, other: 0, nListed: 0, nUnlisted: 0, nOther: 0, from: '', to: '', unlistedTools: new Set() };
+    for (const c of state.charges) {
+      const r = classifyCharge(c, seatTools, kws);
+      cls.set(c.id, r);
+      const amt = c.amount || 0;
+      out.total += amt;
+      if (r.kind === 'listed') { out.listed += amt; out.nListed++; }
+      else if (r.kind === 'unlisted') { out.unlisted += amt; out.nUnlisted++; out.unlistedTools.add(r.tool); }
+      else { out.other += amt; out.nOther++; }
+      if (c.date) {
+        if (!out.from || c.date < out.from) out.from = c.date;
+        if (!out.to || c.date > out.to) out.to = c.date;
+      }
+    }
+    return out;
+  }
+
+  function isCut(s, a) { return state.cuts[s.id] ?? a.preselect.has(s.id); }
+  function cutReasons(s, a) {
+    const out = [];
+    if (a.inactive.has(s.id)) out.push(`No activity for ${a.days.get(s.id)} days`);
+    const o = a.dupCut.get(s.id);
+    if (o) out.push(o.sameTool ? `Second ${o.keeper.tool} seat for this person` : `Also has ${o.keeper.tool} (${o.category.toLowerCase()})`);
+    return out;
+  }
+  function cutTotals(a) {
+    const picked = state.seats.filter(s => isCut(s, a));
+    return { picked, count: picked.length, monthly: sum(picked, s => s.cost), people: new Set(picked.map(s => personKey(s.person) || s.id)).size };
+  }
+  function agoText(s, a) {
+    if (!s.lastActive) return 'No date';
+    const d = a.days.get(s.id);
+    if (d < 0) return 'Future date';
+    const base = d === 0 ? 'Today' : d === 1 ? '1 day ago' : `${d} days ago`;
+    return a.inactive.has(s.id) ? base + ' · inactive' : base;
+  }
+
+  // ---------------------------------------------------------------
+  // Generated text: cut list, check-in message, policy
+  // ---------------------------------------------------------------
+  function groupByPerson(list) {
+    const m = new Map();
+    for (const s of list) {
+      const k = personKey(s.person) || ('#' + s.id);
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push(s);
+    }
+    return [...m.values()];
+  }
+  function buildCutCsv(a) {
+    const head = ['person', 'team', 'tool', 'plan', 'monthly_cost', 'last_active', 'renewal', 'reason'];
+    const rows = state.seats.filter(s => isCut(s, a)).map(s => [
+      s.person, s.team, s.tool, s.plan, s.cost == null ? '' : s.cost, s.lastActive, s.renewal, cutReasons(s, a).join('; ') || 'Picked by you',
+    ]);
+    return [head, ...rows].map(r => r.map(csvCell).join(',')).join('\n');
+  }
+  function seatLine(s, a) {
+    const bits = [`- ${seatLabel(s)}, ${s.cost == null ? 'no cost entered' : money(s.cost) + ' a month'}.`];
+    if (a.inactive.has(s.id)) bits.push(`Last used ${fmtDate(s.lastActive)}, ${a.days.get(s.id)} days ago.`);
+    const o = a.dupCut.get(s.id);
+    if (o && !o.sameTool) bits.push(`You also have ${o.keeper.tool}, which does a similar job.`);
+    if (o && o.sameTool) bits.push(`You have this tool twice.`);
+    if (!a.inactive.has(s.id) && !o) bits.push(`We're checking whether it's still needed.`);
+    return bits.join(' ');
+  }
+  function buildCheckin(a) {
+    const picked = state.seats.filter(s => isCut(s, a));
+    if (!picked.length) return '';
+    const deadline = fmtDate(addDays(a.today, 7));
+    return groupByPerson(picked).map(list => {
+      const p = list[0];
+      const many = list.length > 1;
+      return [
+        `To: ${p.person.trim() || 'No name'}${p.team.trim() ? ' (' + p.team.trim() + ')' : ''}`,
+        `Subject: Do you still need ${many ? 'these AI tools' : 'this AI tool'}?`,
+        '',
+        `Hi ${firstName(p.person) || 'there'},`,
+        '',
+        `We're going through the AI tools we pay for, seat by seat. You have:`,
+        ...list.map(s => seatLine(s, a)),
+        '',
+        `Do you still need ${many ? 'them' : 'it'}? Reply "keep" or "cancel"${many ? ' for each one' : ''} by ${deadline}. If you need ${many ? 'one' : 'it'} but haven't used it lately, that's fine: just tell us and we'll keep it.`,
+        '',
+        'Thanks,',
+        '[Your name]',
+      ].join('\n');
+    }).join('\n\n---\n\n');
+  }
+  function checkinValue(a) { return state.checkin != null ? state.checkin : buildCheckin(a); }
+
+  function approvedTools(a) {
+    const m = new Map();
+    for (const s of state.seats) {
+      if (s.approved !== 'yes' || !normTool(s.tool)) continue;
+      const k = normTool(s.tool);
+      if (!m.has(k)) m.set(k, { tool: s.tool.trim(), plans: new Set(), seats: 0, teams: new Set(), rank: 0, cats: a.catsOf(s) });
+      const t = m.get(k);
+      if (s.plan.trim()) t.plans.add(s.plan.trim());
+      if (s.team.trim()) t.teams.add(s.team.trim());
+      t.seats++;
+      t.rank = Math.max(t.rank, LEVEL[s.data].rank);
+    }
+    return [...m.values()].sort((x, y) => y.seats - x.seats || x.tool.localeCompare(y.tool));
+  }
+  function teamsText(set) {
+    const t = [...set];
+    if (!t.length) return '';
+    if (t.length <= 4) return listJoin(t);
+    return t.slice(0, 3).join(', ') + ` and ${t.length - 3} more teams`;
+  }
+  function buildPolicy(a) {
+    const p = state.policy;
+    const company = p.company.trim();
+    const owner = p.owner.trim() || 'the policy owner';
+    const Owner = ucfirst(owner);
+    const requests = p.requests.trim() || owner;
+    const cadence = CADENCES.find(c => c.id === p.cadence) || CADENCES[1];
+    const approved = approvedTools(a);
+    const L = [];
+    L.push(`# AI use policy${company ? ': ' + company : ''}`, '');
+    L.push(`A starting draft for your team to review, not legal advice. Built on ${fmtDate(a.today)} from ${state.seats.length} paid AI ${plural(state.seats.length, 'seat')}.`, '');
+    L.push('## Why we have this policy', '');
+    L.push(`We pay for AI tools and use them with company information. This policy says which tools are approved, what information can go into them, and how to ask for a new one. It applies to everyone who works for ${company || 'us'}, including contractors.`, '');
+    L.push('## Approved tools', '');
+    if (approved.length) {
+      L.push('Use these for work, signed in with your company account, not a personal one.', '');
+      for (const t of approved) {
+        const plans = t.plans.size ? ` (${[...t.plans].join(', ')})` : '';
+        const cats = t.cats.length ? ` ${ucfirst(listJoin(t.cats.map(c => c.name.toLowerCase())))}.` : '';
+        const teams = teamsText(t.teams);
+        L.push(`- **${t.tool}**${plans}.${cats} ${t.seats} ${plural(t.seats, 'seat')}${teams ? ': ' + teams : ''}.`);
+      }
+    } else {
+      L.push('No tools are approved yet. Until some are, don\'t put internal, customer, financial or personal information into any AI tool.');
+    }
+    L.push('', '## What information can go where', '');
+    L.push('- **None.** Public information: any approved tool.');
+    L.push('- **Internal.** Plans, internal documents, meeting notes and code: approved tools only, signed in with a company account.');
+    L.push('- **Customer.** Anything about a customer, their account or their data: approved tools only. Leave out names and account details the task doesn\'t need.');
+    L.push(`- **Financial.** Accounts, pricing, payroll and forecasts: approved tools only. Ask ${owner} before uploading full financial reports.`);
+    L.push('- **Personal.** Information about a person, such as contact details, HR records, health details or ID numbers: approved tools only, and only when the task needs it. Leave out what you don\'t need.');
+    L.push('- **Never.** Passwords, API keys and payment card numbers don\'t go into any AI tool.');
+    const sensitiveApproved = approved.filter(t => t.rank >= 2).map(t => t.tool);
+    if (sensitiveApproved.length) {
+      L.push('', `Approved tools already used with customer, financial or personal information: ${listJoin(sensitiveApproved)}. Check that each one is on a company plan whose data terms ${owner} has read.`);
+    }
+    L.push('', '## Tools in use that are not approved', '');
+    if (a.unapproved.length) {
+      for (const u of a.unapproved) {
+        const lvl = LEVEL_BY_RANK[u.rank];
+        const teams = teamsText(u.teams);
+        const where = `${u.seats.length} ${plural(u.seats.length, 'seat')}${teams ? ', ' + teams : ''}`;
+        const alt = approved.filter(t => t.cats.some(c => a.catsOf({ tool: u.tool }).some(uc => uc.id === c.id))).map(t => t.tool);
+        const move = alt.length ? `move the work to ${listJoin(alt)}` : 'move the work to an approved tool';
+        if (u.rank >= 2) {
+          L.push(`- **${u.tool}** (${where}), used with ${lvl.words}. Stop using it for customer, financial or personal information now. ${Owner} decides whether to approve it or ${move}.`);
+        } else if (u.rank === 1) {
+          L.push(`- **${u.tool}** (${where}), used with internal information. Keep internal information out of it until ${owner} has reviewed it, then approve it or ${move}.`);
+        } else {
+          L.push(`- **${u.tool}** (${where}), no sensitive information recorded. ${Owner} reviews it and approves it or suggests an approved tool.`);
+        }
+      }
+    } else {
+      L.push(`None found in the seat list. If you use an AI tool that isn't on the approved list, tell ${requests}.`);
+    }
+    L.push('', '## Asking for a new AI tool', '');
+    L.push(`- Send ${requests} the tool's name, what you'll use it for, who needs it, the monthly cost and the most sensitive information it will touch.`);
+    L.push(`- ${Owner} checks the vendor's data terms, then approves it, points you to an approved tool that does the same job, or says no.`);
+    L.push('- Until a tool is approved, don\'t use it with internal, customer, financial or personal information, and don\'t pay for AI tools on a personal card.');
+    L.push('', '## Paid seats', '');
+    L.push(`- Seats with no activity for ${state.inactiveDays} days are reviewed and may be cancelled.`);
+    L.push('- One tool per job: if you have two tools that do the same job, such as two chat assistants, we\'ll ask which one you need.');
+    const next = a.upcoming.filter(r => r.cbDays >= 0).slice(0, 3).map(r => `${r.tool}, cancel by ${fmtDate(r.cancelBy)}`);
+    L.push(`- Each renewal is decided before its cancel-by date: the renewal date minus the vendor's notice period.${next.length ? ' Coming up: ' + next.join('; ') + '.' : ''}`);
+    if (a.ch.nUnlisted) L.push(`- AI tools bought on company cards are added to the seat list and reviewed like any other tool.`);
+    L.push('', '## Review', '');
+    L.push(`- ${Owner} reviews this policy and the seat list ${cadence.label}. Next review: ${fmtDate(addMonths(a.today, cadence.months))}.`);
+    L.push(`- Questions go to ${requests}.`);
+    return L.join('\n');
+  }
+  function buildCalendar(a) {
+    const L = [`Renewal calendar`, `From Seat Sweep on ${fmtDate(a.today)}. Cancel-by date = renewal date minus the notice period.`];
+    if (!a.upcoming.length) { L.push('', 'No upcoming renewal dates on the seat list.'); return L.join('\n'); }
+    for (const r of a.upcoming) {
+      const f = cancelFlag(r);
+      const when = r.cbDays < 0 ? `${-r.cbDays} ${plural(-r.cbDays, 'day')} ago` : r.cbDays === 0 ? 'today' : `in ${r.cbDays} ${plural(r.cbDays, 'day')}`;
+      const plans = r.plans.size ? ` (${[...r.plans].join(', ')})` : '';
+      L.push('',
+        `${f.label ? f.label.toUpperCase() === 'OVERDUE' ? 'OVERDUE: ' : f.label + ': ' : ''}cancel by ${fmtDate(r.cancelBy)} (${when})`,
+        `${r.tool}${plans} renews ${fmtDate(r.renewal)}. ${r.seats} ${plural(r.seats, 'seat')}${r.inactive ? `, ${r.inactive} inactive` : ''}, ${money(r.cost)} a month. Notice ${r.notice} ${plural(r.notice, 'day')}.`);
+    }
+    return L.join('\n');
+  }
+  function policyValue(a) { return state.policy.text != null ? state.policy.text : buildPolicy(a); }
+
+  // ---------------------------------------------------------------
+  // Rendering helpers
+  // ---------------------------------------------------------------
+  function table(id, cols, rows, cls = '') {
+    return `<div class="table-wrap"><table class="ruled stack ${cls}" id="${id}">
+      <thead><tr>${cols.map(c => `<th scope="col" class="${c.cls || ''}">${esc(c.label)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(r => `<tr class="${r.cls || ''}">${r.cells.map((cell, i) => `<td class="${cols[i].cls || ''}" data-label="${esc(cols[i].label)}">${cell}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+  }
+  function how(text) { return `<p class="how"><b>How this is worked out:</b> ${text}</p>`; }
+  function trashIcon() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  }
+
+  function render() {
+    const prevFocus = document.activeElement && document.activeElement.id;
+    for (const v of VIEWS) {
+      const sec = $('#view-' + v);
+      sec.hidden = v !== view;
+      if (v !== view && sec.innerHTML) sec.innerHTML = '';
+      const tab = $('#tab-' + v);
+      if (v === view) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+    }
+    try {
+      if (view === 'seats') renderSeats();
+      else if (view === 'charges') renderCharges();
+      else if (view === 'findings') renderFindings();
+      else if (view === 'cuts') renderCuts();
+      else renderPolicy();
+    } catch (err) {
+      $('#view-' + view).innerHTML = `<div class="panel"><h2 id="h-${view}">Something went wrong drawing this view</h2><p class="lede">Your data is still here. Try another tab, or use Copy data to keep a copy.</p></div>`;
+      console.warn(err);
+    }
+    if (prevFocus) {
+      const el = document.getElementById(prevFocus);
+      if (el && el !== document.activeElement && !el.closest('[hidden]')) el.focus({ preventScroll: true });
+    }
+  }
+  function route() {
+    const h = location.hash.replace(/^#/, '');
+    const next = VIEWS.includes(h) ? h : 'seats';
+    const switched = next !== view;
+    view = next;
+    render();
+    if (switched) window.scrollTo(0, 0);
+  }
+
+  // ---------------------------------------------------------------
+  // Seats view
+  // ---------------------------------------------------------------
+  function summaryHtml(a) {
+    const toolCount = a.tools.length;
+    return `<b>${a.seats.length}</b> ${plural(a.seats.length, 'seat')} · <b>${a.people.size}</b> ${plural(a.people.size, 'person', 'people')} · <b>${toolCount}</b> ${plural(toolCount, 'tool')} · <b>${money(a.monthly)}</b> a month · <b>${a.inactive.size}</b> inactive · <a href="#findings">See findings</a>`;
+  }
+  function visibleSeats() {
+    const q = ui.search.trim().toLowerCase();
+    let list = state.seats.slice();
+    if (q) {
+      list = list.filter(s => [s.person, s.team, s.tool, s.plan, s.approved === 'no' ? 'not approved unapproved' : 'approved', LEVEL[s.data].label]
+        .some(v => String(v).toLowerCase().includes(q)));
+    }
+    const by = {
+      person: (x, y) => x.person.localeCompare(y.person) || x.tool.localeCompare(y.tool),
+      tool: (x, y) => x.tool.localeCompare(y.tool) || x.person.localeCompare(y.person),
+      cost: (x, y) => (y.cost ?? -1) - (x.cost ?? -1),
+      active: (x, y) => (x.lastActive || '9999').localeCompare(y.lastActive || '9999'),
+    }[ui.sort];
+    if (by) list.sort(by);
+    return list;
+  }
+  function seatRow(s, a) {
+    const id = s.id;
+    const input = (f, extra = '') => `<input class="cell" id="seat-${id}-${f}" data-f="${f}" value="${esc(s[f])}" aria-label="${esc(SEAT_COLS.find(c => c.id === f).label)}" autocomplete="off" ${extra}>`;
+    const hint = hintText(s, a);
+    return `<tr data-id="${esc(id)}">
+      <td class="c-person" data-label="Person">${input('person', 'placeholder="Name or email"')}</td>
+      <td class="c-team" data-label="Team">${input('team', 'list="team-names"')}</td>
+      <td class="c-tool" data-label="Tool">${input('tool', 'list="tool-names" placeholder="e.g. ChatGPT"')}</td>
+      <td class="c-plan" data-label="Plan">${input('plan')}</td>
+      <td class="c-cost" data-label="Cost a month"><input class="cell" id="seat-${id}-cost" data-f="cost" value="${esc(costInput(s.cost))}" inputmode="decimal" aria-label="Cost a month, per seat" placeholder="$" autocomplete="off"></td>
+      <td class="c-lastActive" data-label="Last active"><input class="cell" type="date" id="seat-${id}-lastActive" data-f="lastActive" value="${esc(s.lastActive)}" aria-label="Last active"><span class="hint${a.inactive.has(id) ? ' inactive' : ''}" id="seat-${id}-ago">${esc(hint)}</span></td>
+      <td class="c-renewal" data-label="Renewal"><input class="cell" type="date" id="seat-${id}-renewal" data-f="renewal" value="${esc(s.renewal)}" aria-label="Renewal date"></td>
+      <td class="c-approved" data-label="Approved"><select class="cell" id="seat-${id}-approved" data-f="approved" aria-label="Approved by the company">
+        <option value="yes"${s.approved === 'yes' ? ' selected' : ''}>Yes</option><option value="no"${s.approved === 'no' ? ' selected' : ''}>No</option></select></td>
+      <td class="c-data" data-label="Most sensitive data"><select class="cell" id="seat-${id}-data" data-f="data" aria-label="Most sensitive data used with it">
+        ${DATA_LEVELS.map(l => `<option value="${l.id}"${s.data === l.id ? ' selected' : ''}>${l.label}</option>`).join('')}</select></td>
+      <td class="c-del"><button type="button" class="icon-btn" data-act="del-seat" id="seat-${id}-del" aria-label="Delete seat: ${esc(s.person || 'no name')}, ${esc(s.tool || 'no tool')}">${trashIcon()}<span class="del-text">Delete</span></button></td>
+    </tr>`;
+  }
+  function renderDatalists() {
+    const tools = new Map();
+    for (const c of state.categories) for (const t of c.tools) tools.set(normTool(t), t);
+    for (const s of state.seats) if (s.tool.trim() && !tools.has(normTool(s.tool))) tools.set(normTool(s.tool), s.tool.trim());
+    $('#tool-names').innerHTML = [...tools.values()].sort((a, b) => a.localeCompare(b)).map(t => `<option value="${esc(t)}"></option>`).join('');
+    const teams = [...new Set(state.seats.map(s => s.team.trim()).filter(Boolean))].sort();
+    $('#team-names').innerHTML = teams.map(t => `<option value="${esc(t)}"></option>`).join('');
+  }
+  function renderSeats() {
+    const a = analyse();
+    const isSample = state.seats.some(s => s.sample);
+    const sorts = [['added', 'As entered'], ['person', 'Person'], ['tool', 'Tool'], ['cost', 'Cost, highest first'], ['active', 'Last active, oldest first']];
+    $('#view-seats').innerHTML = `
+      <div class="view-head">
+        <div>
+          <h2 id="h-seats">Seats</h2>
+          <p class="lede">One row per paid AI seat. Edit any cell. Findings, cuts and the policy are worked out from this table.</p>
+        </div>
+      </div>
+      <p class="summary" id="seat-summary">${summaryHtml(a)}</p>
+      ${isSample ? `<div class="sample-note" id="sample-note"><span>Sample data: replace it with your own</span><button type="button" class="btn" id="clear-sample">Clear sample</button></div>` : ''}
+      <div class="toolbar">
+        <div class="grow"><label for="seat-search" class="vh">Search seats</label><input class="text-in" type="search" id="seat-search" placeholder="Search person, team, tool or plan" value="${esc(ui.search)}" autocomplete="off"></div>
+        <div class="sort-field"><label for="seat-sort">Order</label><select class="text-in" id="seat-sort">${sorts.map(([v, l]) => `<option value="${v}"${ui.sort === v ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+        <button type="button" class="btn primary" id="add-seat">Add seat</button>
+        <button type="button" class="btn" id="import-open" data-act="imp-toggle" data-target="seats" aria-expanded="${ui.imp.seats ? 'true' : 'false'}" aria-controls="import-panel">Import CSV</button>
+      </div>
+      <div id="import-panel" class="panel import"${ui.imp.seats ? '' : ' hidden'}></div>
+      <div id="seat-table-area"></div>`;
+    renderDatalists();
+    renderImport('seats');
+    renderSeatTable(a);
+  }
+  function renderSeatTable(a = analyse()) {
+    const area = $('#seat-table-area');
+    if (!area) return;
+    if (!state.seats.length) {
+      area.innerHTML = `<div class="panel">
+        <h3>No seats yet</h3>
+        <p class="lede">Add a seat, import a CSV from your billing page, admin console or expense report, or load the sample to look around.</p>
+        <div class="toolbar section-body"><button type="button" class="btn" id="empty-import" data-act="imp-open" data-target="seats">Import CSV</button><button type="button" class="btn" id="load-sample">Load sample</button></div>
+      </div>`;
+      return;
+    }
+    const rows = visibleSeats();
+    area.innerHTML = `<div class="table-wrap seat-wrap"><table class="seat-table" id="seat-table">
+        <caption class="vh">Paid AI seats</caption>
+        <thead><tr>${SEAT_COLS.map(c => `<th scope="col" class="c-${c.id}">${c.label}</th>`).join('')}<th scope="col" class="c-del"><span class="vh">Delete</span></th></tr></thead>
+        <tbody>${rows.map(s => seatRow(s, a)).join('')}</tbody>
+      </table></div>
+      ${rows.length ? '' : `<p class="empty">No seats match "${esc(ui.search)}".</p>`}
+      <p class="how" id="seat-count">Showing ${rows.length} of ${state.seats.length} ${plural(state.seats.length, 'seat')}. Costs are per seat per month: a yearly price such as "$240/yr" is divided by 12.</p>`;
+  }
+  function refreshSeatSummary() {
+    const el = $('#seat-summary');
+    if (el) el.innerHTML = summaryHtml(analyse());
+  }
+  function hintText(s, a) {
+    return a.inactive.has(s.id) ? `Inactive, ${a.days.get(s.id)} days` : agoText(s, a);
+  }
+  function refreshSeatHint(s) {
+    const a = analyse();
+    const el = document.getElementById(`seat-${s.id}-ago`);
+    if (el) { el.textContent = hintText(s, a); el.classList.toggle('inactive', a.inactive.has(s.id)); }
+  }
+  function seatById(id) { return state.seats.find(s => s.id === id); }
+  function setSeatField(s, f, value, el) {
+    if (f === 'cost') {
+      const v = String(value).trim();
+      const c = parseCost(v);
+      s.cost = c;
+      if (el) el.setAttribute('aria-invalid', v && c == null ? 'true' : 'false');
+    } else if (f === 'lastActive' || f === 'renewal') {
+      s[f] = isYmd(value) ? value : '';
+    } else if (f === 'approved') {
+      s.approved = value === 'no' ? 'no' : 'yes';
+    } else if (f === 'data') {
+      s.data = LEVEL[value] ? value : 'none';
+    } else {
+      s[f] = String(value).slice(0, f === 'person' ? 120 : 80);
+    }
+  }
+  function addSeat() {
+    const s = makeSeat();
+    state.seats.unshift(s);
+    ui.search = '';
+    if (ui.sort !== 'added') ui.sort = 'added';
+    changed();
+    renderSeats();
+    const el = document.getElementById(`seat-${s.id}-person`);
+    if (el) { el.focus(); el.scrollIntoView({ block: 'nearest' }); }
+  }
+  function deleteSeat(id) {
+    const idx = state.seats.findIndex(s => s.id === id);
+    if (idx < 0) return;
+    const [removed] = state.seats.splice(idx, 1);
+    const cut = state.cuts[id];
+    delete state.cuts[id];
+    changed();
+    renderSeats();
+    toast(`Deleted ${seatLabel(removed)}${removed.person ? ' for ' + removed.person : ''}`, {
+      label: 'Undo', id: 'undo-delete',
+      run: () => {
+        state.seats.splice(Math.min(idx, state.seats.length), 0, removed);
+        if (cut !== undefined) state.cuts[id] = cut;
+        changed();
+        render();
+      },
+    });
+  }
+  function clearSample() {
+    const before = state.seats.slice();
+    const prevCheckin = state.checkin;
+    state.seats = state.seats.filter(s => !s.sample);
+    state.checkin = null;
+    changed();
+    render();
+    toast('Sample cleared', {
+      label: 'Undo', id: 'undo-clear',
+      run: () => { state.seats = before; state.checkin = prevCheckin; changed(); render(); },
+    });
+  }
+  function loadSample() {
+    state.seats = state.seats.concat(sampleSeats());
+    changed();
+    render();
+  }
+
+  // ---------------------------------------------------------------
+  // CSV import (shared by Seats and Charges)
+  // ---------------------------------------------------------------
+  const IMPORTERS = {
+    seats: {
+      prefix: '', view: 'seats', fields: FIELDS, noun: 'seat', first: 'person',
+      title: 'Import seats from a CSV',
+      help: 'Paste rows from a spreadsheet or a CSV export (billing page, admin console, expense report), or choose a .csv file. The first row should be the column names. Dates can be 2026-03-03, 3/3/2026 or Mar 3 2026. Costs can include $, commas and "/mo".',
+      placeholder: 'name,team,tool,plan,$/mo,last login',
+      missing: map => (map.tool < 0 ? 'Match the Tool column so each seat has a tool.' : ''),
+      list: () => state.seats,
+    },
+    charges: {
+      prefix: 'chg-', view: 'charges', fields: CHARGE_FIELDS, noun: 'charge', first: 'date',
+      title: 'Import card or expense charges',
+      help: 'Paste rows from a card statement or expense export, or choose a .csv file. Date, merchant or description, and amount are enough. A cardholder column fills in the person when you add a tool to the seat list.',
+      placeholder: 'date,description,amount,cardholder',
+      missing: map => (map.merchant < 0 || map.amount < 0 ? 'Match the Merchant and Amount columns.' : ''),
+      list: () => state.charges,
+    },
+  };
+  function openImport(target) {
+    const cfg = IMPORTERS[target];
+    const list = cfg.list();
+    ui.imp[target] = ui.imp[target] || { step: 1, text: '', error: '', rows: null, map: null, approvedDefault: 'yes', mode: list.length && list.every(x => x.sample) ? 'replace' : 'add' };
+    if (view !== cfg.view) { location.hash = cfg.view; return; }
+    render();
+    const t = document.getElementById(cfg.prefix + 'import-text');
+    if (t) t.focus();
+  }
+  function closeImport(target) { ui.imp[target] = null; render(); }
+  function readImportText(target, text) {
+    const im = ui.imp[target];
+    const cfg = IMPORTERS[target];
+    im.text = text;
+    const rows = parseCSV(text);
+    if (rows.length < 2) { im.error = `Need a row of column names and at least one row of ${cfg.noun}s.`; renderImport(target); return; }
+    im.rows = rows;
+    im.headers = rows[0];
+    im.map = guessMapping(rows[0], cfg.fields);
+    im.step = 2;
+    im.error = '';
+    renderImport(target);
+    const first = document.getElementById(`${cfg.prefix}map-${cfg.first}`);
+    if (first) first.focus();
+  }
+  function rawRows(im, fields) {
+    const get = (row, f) => (im.map[f] >= 0 ? String(row[im.map[f]] ?? '').trim() : '');
+    return im.rows.slice(1).map(row => Object.fromEntries(fields.map(f => [f.id, get(row, f.id)])));
+  }
+  function buildSeatImport(im) {
+    const out = { items: [], preview: [], total: im.rows.length - 1, notes: [] };
+    let skipped = 0, badCost = 0, badDate = 0;
+    for (const raw of rawRows(im, FIELDS)) {
+      if (!raw.person && !raw.tool) { skipped++; continue; }
+      const bad = {};
+      const cost = raw.cost ? parseCost(raw.cost) : null;
+      if (raw.cost && cost == null) { bad.cost = true; badCost++; }
+      const la = parseDateLoose(raw.lastActive);
+      if (la === null) { bad.lastActive = true; badDate++; }
+      const rn = parseDateLoose(raw.renewal);
+      if (rn === null) { bad.renewal = true; badDate++; }
+      const item = makeSeat({
+        person: raw.person.slice(0, 120), team: raw.team.slice(0, 80), tool: raw.tool.slice(0, 80), plan: raw.plan.slice(0, 60),
+        cost, lastActive: la || '', renewal: rn || '',
+        approved: parseApproved(raw.approved, im.approvedDefault), data: parseData(raw.data),
+      });
+      out.items.push(item);
+      if (out.preview.length < 5) out.preview.push({ item, raw, bad });
+    }
+    if (skipped) out.notes.push(`${skipped} ${plural(skipped, 'row has', 'rows have')} no person or tool and will be skipped.`);
+    if (badCost) out.notes.push(`${badCost} ${plural(badCost, 'cost')} couldn't be read and will be left blank.`);
+    if (badDate) out.notes.push(`${badDate} ${plural(badDate, 'date')} couldn't be read and will be left blank.`);
+    return out;
+  }
+  function buildChargeImport(im) {
+    const out = { items: [], preview: [], total: im.rows.length - 1, notes: [] };
+    let skipped = 0, badAmount = 0, badDate = 0;
+    const raws = rawRows(im, CHARGE_FIELDS);
+    const amounts = raws.map(r => parseAmount(r.amount)).filter(v => v != null && v !== 0);
+    const flip = amounts.length > 0 && amounts.filter(v => v < 0).length > amounts.length / 2;
+    for (const raw of raws) {
+      if (!raw.merchant && !raw.amount) { skipped++; continue; }
+      const bad = {};
+      let amount = raw.amount ? parseAmount(raw.amount) : null;
+      if (raw.amount && amount == null) { bad.amount = true; badAmount++; }
+      if (flip && amount != null) amount = -amount;
+      const date = parseDateLoose(raw.date);
+      if (date === null) { bad.date = true; badDate++; }
+      const item = makeCharge({ date: date || '', merchant: raw.merchant.slice(0, 160), amount, cardholder: raw.cardholder.slice(0, 120) });
+      out.items.push(item);
+      if (out.preview.length < 5) out.preview.push({ item, raw, bad });
+    }
+    if (flip) out.notes.push('Most amounts in your file were negative, so charges were read as positive and refunds as negative.');
+    if (skipped) out.notes.push(`${skipped} empty ${plural(skipped, 'row')} will be skipped.`);
+    if (badAmount) out.notes.push(`${badAmount} ${plural(badAmount, 'amount')} couldn't be read and will be left blank.`);
+    if (badDate) out.notes.push(`${badDate} ${plural(badDate, 'date')} couldn't be read and will be left blank.`);
+    return out;
+  }
+  function buildImport(target, im) { return target === 'seats' ? buildSeatImport(im) : buildChargeImport(im); }
+  function previewCell(p, f) {
+    const s = p.item;
+    if (p.bad[f]) return `<span class="bad">Can't read "${esc(p.raw[f])}"</span>`;
+    if (f === 'cost' || f === 'amount') return s[f] == null ? '<span class="bad">None</span>' : esc(money(s[f]));
+    if (f === 'lastActive' || f === 'renewal' || f === 'date') return s[f] ? esc(fmtDate(s[f])) : '<span class="bad">None</span>';
+    if (f === 'approved') return s.approved === 'yes' ? 'Yes' : 'No';
+    if (f === 'data') return esc(LEVEL[s.data].label);
+    return s[f] ? esc(s[f]) : '<span class="bad">None</span>';
+  }
+  function renderImport(target) {
+    const cfg = IMPORTERS[target];
+    const p = cfg.prefix;
+    const el = document.getElementById(p + 'import-panel');
+    if (!el) return;
+    const im = ui.imp[target];
+    el.hidden = !im;
+    if (!im) { el.innerHTML = ''; return; }
+    const act = (name, label, cls = '', extra = '') => `<button type="button" class="btn ${cls}" id="${p}import-${name}" data-act="imp-${name}" data-target="${target}"${extra}>${label}</button>`;
+    if (im.step === 1) {
+      el.innerHTML = `
+        <h3>${esc(cfg.title)}</h3>
+        <p class="how">${esc(cfg.help)}</p>
+        <div><label for="${p}import-text" class="field-label">Paste CSV</label>
+        <textarea id="${p}import-text" data-imp-text="${target}" rows="7" spellcheck="false" placeholder="${esc(cfg.placeholder)}">${esc(im.text)}</textarea></div>
+        <div class="toolbar">
+          <input type="file" id="${p}import-file" data-imp-file="${target}" class="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><label class="btn" for="${p}import-file">Choose a .csv file</label>
+          ${act('next', 'Next: match columns', 'primary')}
+          ${act('cancel', 'Cancel', 'ghost')}
+        </div>
+        <p class="error" id="${p}import-error" role="alert">${esc(im.error)}</p>`;
+      return;
+    }
+    const res = buildImport(target, im);
+    const notes = [`${res.total} ${plural(res.total, 'row')} found. ${res.items.length} will be imported.`, ...res.notes];
+    const missing = cfg.missing(im.map);
+    const listLen = cfg.list().length;
+    el.innerHTML = `
+      <h3>Match your columns</h3>
+      <p class="how">Matched from your column names. Fix any that are wrong, then check the preview.</p>
+      <div class="map-grid">
+        ${cfg.fields.map(f => `<div class="map-item"><label for="${p}map-${f.id}">${esc(f.label)}</label><select class="text-in" id="${p}map-${f.id}" data-map="${f.id}" data-target="${target}">
+          <option value="-1">Not in my file</option>
+          ${im.headers.map((h, i) => `<option value="${i}"${im.map[f.id] === i ? ' selected' : ''}>${esc(h || 'Column ' + (i + 1))}</option>`).join('')}
+        </select></div>`).join('')}
+        ${target === 'seats' ? `<div class="map-item"><label for="map-approved-default">Blank approval reads as</label><select class="text-in" id="map-approved-default">
+          <option value="yes"${im.approvedDefault === 'yes' ? ' selected' : ''}>Yes, approved</option>
+          <option value="no"${im.approvedDefault === 'no' ? ' selected' : ''}>No, not approved</option>
+        </select></div>` : ''}
+      </div>
+      <h4>Preview of the first ${res.preview.length} ${plural(res.preview.length, 'row')}</h4>
+      ${table(p + 'import-preview', cfg.fields.map(f => ({ label: f.label })), res.preview.map(pr => ({ cells: cfg.fields.map(f => previewCell(pr, f.id)) })), 'preview')}
+      <p class="how" id="${p}import-summary">${esc(notes.join(' '))}</p>
+      ${missing ? `<p class="error" role="alert">${esc(missing)}</p>` : ''}
+      <fieldset class="mode"><legend>Put them</legend>
+        <label class="radio"><input type="radio" name="${p}import-mode" data-imp-mode="${target}" id="${p}import-mode-add" value="add"${im.mode === 'add' ? ' checked' : ''}> Add to my ${cfg.noun}s</label>
+        <label class="radio"><input type="radio" name="${p}import-mode" data-imp-mode="${target}" id="${p}import-mode-replace" value="replace"${im.mode === 'replace' ? ' checked' : ''}> Replace my ${listLen} ${plural(listLen, cfg.noun)}</label>
+      </fieldset>
+      <div class="toolbar">
+        ${act('confirm', `Import ${res.items.length} ${plural(res.items.length, cfg.noun)}`, 'primary', res.items.length && !missing ? '' : ' disabled')}
+        ${act('back', 'Back')}
+        ${act('cancel', 'Cancel', 'ghost')}
+      </div>`;
+  }
+  function confirmImport(target) {
+    const im = ui.imp[target];
+    if (!im || im.step !== 2) return;
+    const cfg = IMPORTERS[target];
+    if (cfg.missing(im.map)) return;
+    const res = buildImport(target, im);
+    if (!res.items.length) return;
+    if (target === 'seats') {
+      if (im.mode === 'replace') { state.seats = res.items; state.cuts = {}; state.checkin = null; }
+      else state.seats = res.items.concat(state.seats);
+      ui.search = '';
+    } else {
+      state.charges = im.mode === 'replace' ? res.items : res.items.concat(state.charges);
+      ui.chgFilter = 'all';
+    }
+    ui.imp[target] = null;
+    changed();
+    render();
+    toast(`Imported ${res.items.length} ${plural(res.items.length, cfg.noun)}`);
+  }
+
+  // ---------------------------------------------------------------
+  // Charges view
+  // ---------------------------------------------------------------
+  function keepOpen() {
+    // Read <details> open states before a re-render replaces them.
+    const read = (id, key) => { const el = document.getElementById(id); if (el) ui[key] = el.open; };
+    read('kw-editor', 'kwOpen');
+    read('cat-editor', 'catOpen');
+    read('cuts-others', 'othersOpen');
+  }
+  function renderCharges() {
+    keepOpen();
+    const ch = analyseCharges();
+    const isSample = state.charges.some(c => c.sample);
+    const range = ch.from ? `, ${esc(fmtDate(ch.from))} to ${esc(fmtDate(ch.to))}` : '';
+    $('#view-charges').innerHTML = `
+      <div class="view-head">
+        <div>
+          <h2 id="h-charges">Card charges</h2>
+          <p class="lede">Paste a card or expense export. Each charge is matched to your seat list, and charges from AI vendors that aren't on it are flagged.</p>
+        </div>
+      </div>
+      <div class="figures">
+        ${figure('AI spend not on your list', `${esc(money(ch.unlisted))} <small>${ch.nUnlisted} ${plural(ch.nUnlisted, 'charge')}</small>`, 'charges whose merchant contains a word from the AI vendor list below and names no tool on your seat list, added up.', { id: 'fig-chg-unlisted', main: true })}
+        ${figure('Matched to your seat list', `${esc(money(ch.listed))} <small>${ch.nListed} ${plural(ch.nListed, 'charge')}</small>`, 'charges whose merchant names a tool on your seat list, or that tool\'s vendor, added up.', { id: 'fig-chg-listed' })}
+        ${figure('All charges', `${esc(money(ch.total))} <small>${state.charges.length} ${plural(state.charges.length, 'charge')}${range}</small>`, 'every imported charge, added up. Refunds count as negative.', { id: 'fig-chg-total' })}
+      </div>
+      ${isSample ? `<div class="sample-note" id="chg-sample-note"><span>Sample data: replace it with your own</span><button type="button" class="btn" id="chg-clear-sample">Clear sample</button></div>` : ''}
+      <div class="toolbar">
+        <div class="sort-field"><label for="chg-filter">Show</label><select class="text-in" id="chg-filter">
+          ${[['all', 'All charges'], ['unlisted', 'AI spend not on your list'], ['listed', 'Matched to your list'], ['other', 'Not an AI vendor']].map(([v, l]) => `<option value="${v}"${ui.chgFilter === v ? ' selected' : ''}>${l}</option>`).join('')}
+        </select></div>
+        <button type="button" class="btn primary" id="chg-import-open" data-act="imp-toggle" data-target="charges" aria-expanded="${ui.imp.charges ? 'true' : 'false'}" aria-controls="chg-import-panel">Import charges (CSV)</button>
+      </div>
+      <div id="chg-import-panel" class="panel import"${ui.imp.charges ? '' : ' hidden'}></div>
+      <div id="chg-table-area"></div>
+      <details class="panel" id="kw-editor"${ui.kwOpen ? ' open' : ''}>
+        <summary><h3>AI vendor words</h3></summary>
+        <div class="section-body">
+          <p class="how">A charge counts as AI spend when its merchant text contains one of these as whole words, so "otter.ai" matches OTTER.AI but not POTTERY BARN. Separate with commas. Add the vendors your team uses.</p>
+          <label for="kw-text" class="vh">AI vendor words</label>
+          <textarea id="kw-text" rows="5" spellcheck="false">${esc(state.aiKeywords.join(', '))}</textarea>
+          <div class="toolbar section-body"><button type="button" class="btn ghost" id="kw-reset">Restore built-in words</button></div>
+        </div>
+      </details>`;
+    renderImport('charges');
+    renderChargeTable(ch);
+  }
+  function chargeMatchCell(r) {
+    if (r.kind === 'listed') return `Matches <strong>${esc(r.tool)}</strong>`;
+    if (r.kind === 'unlisted') return `<span class="tag hot">AI spend not on your list</span><span class="sub">Looks like ${esc(r.tool)}</span>`;
+    return '<span class="sub">Not an AI vendor</span>';
+  }
+  function renderChargeTable(ch = analyseCharges()) {
+    const area = $('#chg-table-area');
+    if (!area) return;
+    if (!state.charges.length) {
+      area.innerHTML = `<div class="panel">
+        <h3>No charges yet</h3>
+        <p class="lede">Export last month's card or expense transactions as CSV and paste them here. Charges stay in this browser.</p>
+        <div class="toolbar section-body"><button type="button" class="btn" id="chg-empty-import" data-act="imp-open" data-target="charges">Import charges (CSV)</button><button type="button" class="btn" id="chg-load-sample">Load sample charges</button></div>
+      </div>`;
+      return;
+    }
+    const list = state.charges
+      .filter(c => ui.chgFilter === 'all' || ch.cls.get(c.id).kind === ui.chgFilter)
+      .sort((x, y) => (y.date || '').localeCompare(x.date || ''));
+    const rows = list.map(c => {
+      const r = ch.cls.get(c.id);
+      return {
+        cls: r.kind === 'unlisted' ? 'top-band' : '',
+        cells: [
+          esc(c.date ? fmtDate(c.date) : 'No date'),
+          `<strong>${esc(c.merchant || 'No merchant')}</strong>`,
+          esc(c.cardholder || ''),
+          esc(c.amount == null ? 'No amount' : money(c.amount)),
+          chargeMatchCell(r),
+          `<div class="toolbar">${r.kind === 'unlisted' ? `<button type="button" class="btn" data-act="chg-add" data-id="${esc(c.id)}" id="chg-${esc(c.id)}-add">Add to seat list</button>` : ''}<button type="button" class="icon-btn" data-act="chg-del" data-id="${esc(c.id)}" id="chg-${esc(c.id)}-del" aria-label="Delete charge: ${esc(c.merchant || 'no merchant')}">${trashIcon()}<span class="del-text">Delete</span></button></div>`,
+        ],
+      };
+    });
+    area.innerHTML = `<section class="panel" aria-label="Charges">
+      ${list.length ? table('t-charges', [{ label: 'Date' }, { label: 'Merchant' }, { label: 'Cardholder' }, { label: 'Amount', cls: 'num' }, { label: 'On your list?' }, { label: 'Action' }], rows, 'charges') : '<p class="empty">No charges in this view.</p>'}
+      <p class="how section-body" id="chg-count">Showing ${list.length} of ${state.charges.length} ${plural(state.charges.length, 'charge')}. <b>How matching works:</b> a charge matches when its merchant names a tool on your seat list, or an AI vendor word whose tool is on the list (OPENAI matches ChatGPT). Add to seat list creates a seat marked not approved, costed at the charge amount.</p>
+    </section>`;
+  }
+  function addChargeToSeats(id) {
+    const c = state.charges.find(x => x.id === id);
+    if (!c) return;
+    const r = analyseCharges().cls.get(id);
+    if (!r || r.kind !== 'unlisted') return;
+    const person = c.cardholder.trim();
+    const known = person ? state.seats.find(s => personKey(s.person) === personKey(person)) : null;
+    const seat = makeSeat({
+      person, team: known ? known.team : '', tool: r.tool, cost: c.amount != null && c.amount > 0 ? c.amount : null,
+      approved: 'no', data: 'none', sample: c.sample,
+    });
+    state.seats.unshift(seat);
+    changed();
+    renderCharges();
+    toast(`Added ${r.tool} to the seat list as not approved`, {
+      label: 'Undo', id: 'undo-add-charge',
+      run: () => { state.seats = state.seats.filter(s => s.id !== seat.id); changed(); render(); },
+    });
+  }
+  function deleteCharge(id) {
+    const idx = state.charges.findIndex(c => c.id === id);
+    if (idx < 0) return;
+    const [removed] = state.charges.splice(idx, 1);
+    changed();
+    renderCharges();
+    toast(`Deleted charge ${removed.merchant || ''}`.trim(), {
+      label: 'Undo', id: 'undo-delete-charge',
+      run: () => { state.charges.splice(Math.min(idx, state.charges.length), 0, removed); changed(); render(); },
+    });
+  }
+
+  // ---------------------------------------------------------------
+  // Findings view
+  // ---------------------------------------------------------------
+  function figure(label, num, howText, opts = {}) {
+    return `<div class="fig${opts.main ? ' fig-main' : ''}" id="${opts.id}">
+      <p class="fig-label">${esc(label)}</p>
+      <p class="fig-num" id="${opts.id}-num">${num}</p>
+      ${how(howText)}
+    </div>`;
+  }
+  function renderFindings() {
+    keepOpen();
+    const a = analyse();
+    const N = a.N;
+    const missing = [];
+    if (a.noCost.length) missing.push(`${a.noCost.length} ${plural(a.noCost.length, 'seat has', 'seats have')} no cost`);
+    if (a.noDate.length) missing.push(`${a.noDate.length} ${plural(a.noDate.length, 'seat has', 'seats have')} no last active date`);
+    const noDateNote = a.noDate.length ? ` ${a.noDate.length} ${plural(a.noDate.length, 'seat')} with no date ${a.noDate.length === 1 ? 'is' : 'are'} not counted.` : '';
+
+    const figs = [
+      figure('Monthly AI spend', esc(money(a.monthly)), `the monthly cost of all ${a.seats.length} ${plural(a.seats.length, 'seat')}, added up.${a.noCost.length ? ` ${a.noCost.length} with no cost count as $0.` : ''}`, { id: 'fig-monthly', main: true }),
+      figure('Annual AI spend', esc(money(a.monthly * 12)), 'monthly AI spend × 12.', { id: 'fig-annual' }),
+      figure(`Seats inactive ${N}+ days`, `${a.inactiveSeats.length} <small>${esc(money(a.inactiveCost))} a month</small>`, `seats whose last active date is ${N} or more days before today, ${esc(fmtDate(a.today))}.${noDateNote}`, { id: 'fig-inactive' }),
+      figure('People with overlapping tools', `${a.overlapPeople.size}`, 'people with two or more seats in the same tool category, or the same tool twice.', { id: 'fig-overlap' }),
+      figure('Unapproved tools touching customer, financial or personal data', `${a.sensitiveUnapproved.length}`, 'tools marked not approved where any seat is used with customer, financial or personal data.', { id: 'fig-exposure' }),
+      figure('AI card spend not on your list', `${esc(money(a.ch.unlisted))} <small>${a.ch.nUnlisted} ${plural(a.ch.nUnlisted, 'charge')}${a.ch.unlistedTools.size ? ': ' + esc(listJoin([...a.ch.unlistedTools])) : ''}</small>`,
+        state.charges.length
+          ? `<a href="#charges">card charges</a> from known AI vendors that match no tool on your seat list, added up${a.ch.from ? `, ${esc(fmtDate(a.ch.from))} to ${esc(fmtDate(a.ch.to))}` : ''}.`
+          : `no card charges yet. Paste a card or expense export on the <a href="#charges">Charges</a> tab.`,
+        { id: 'fig-unlisted' }),
+    ];
+
+    // Inactive seats
+    const inactiveRows = a.inactiveSeats.map(s => ({
+      cells: [
+        `<strong>${esc(s.person || 'No name')}</strong><span class="sub">${esc(s.team)}</span>`,
+        `${esc(s.tool || 'Unnamed tool')}<span class="sub">${esc(s.plan)}</span>`,
+        esc(fmtDate(s.lastActive)),
+        `${a.days.get(s.id)}`,
+        esc(money(s.cost)),
+      ],
+    }));
+    if (inactiveRows.length) inactiveRows.push({ cls: 'total', cells: ['Total', `${a.inactiveSeats.length} ${plural(a.inactiveSeats.length, 'seat')}`, '', '', esc(money(a.inactiveCost))] });
+    const inactiveHtml = inactiveRows.length
+      ? table('t-inactive', [{ label: 'Person' }, { label: 'Tool' }, { label: 'Last active' }, { label: 'Days', cls: 'num' }, { label: 'Cost a month', cls: 'num' }], inactiveRows)
+      : `<p class="empty">No seats have been inactive for ${N} days or more.</p>`;
+
+    // Overlap
+    const overlapRows = a.overlaps.map(o => ({
+      cells: [
+        `<strong>${esc(o.person)}</strong><span class="sub">${esc(o.team)}</span>`,
+        esc(o.category),
+        `<ul class="tool-list">${o.seats.map(s => `<li>${esc(seatLabel(s))} · ${esc(money(s.cost))} · ${esc(agoText(s, a))}${a.preselect.has(s.id) ? ' <span class="tag">Suggested cut</span>' : ''}</li>`).join('')}</ul>`,
+        esc(money(sum(o.extras, s => s.cost))),
+      ],
+    }));
+    const overlapHtml = overlapRows.length
+      ? table('t-overlap', [{ label: 'Person' }, { label: 'Category' }, { label: 'Seats' }, { label: 'Cost beyond one tool', cls: 'num' }], overlapRows)
+      : '<p class="empty">No one has two tools in the same category.</p>';
+    const catOptions = state.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    const uncHtml = a.uncategorised.length ? `
+      <h4>Tools with no category</h4>
+      <p class="how">These count as "Uncategorised" and only overlap with themselves. Pick a category to compare them with similar tools.</p>
+      ${a.uncategorised.map((t, i) => `<div class="assign-row"><strong>${esc(t)}</strong><label class="vh" for="assign-${i}">Category for ${esc(t)}</label>
+        <select class="text-in" id="assign-${i}" data-assign="${esc(t)}"><option value="">Uncategorised</option>${catOptions}</select></div>`).join('')}` : '';
+    const catEditor = `
+      <details class="cat-editor section-body" id="cat-editor"${ui.catOpen ? ' open' : ''}>
+        <summary class="btn ghost" id="cat-editor-toggle">Edit tool categories</summary>
+        <div class="section-body">
+          <p class="how">Tools in the same category do the same job. Separate tool names with commas. A tool can sit in more than one category. Names match loosely, so "ChatGPT Team" counts as ChatGPT.</p>
+          ${state.categories.map(c => `<div class="cat-row" data-cat="${esc(c.id)}">
+            <div><label class="vh" for="cat-${esc(c.id)}-name">Category name</label><input class="text-in" id="cat-${esc(c.id)}-name" data-cat-name="${esc(c.id)}" value="${esc(c.name)}"></div>
+            <div><label class="vh" for="cat-${esc(c.id)}-tools">Tools in ${esc(c.name)}</label><textarea id="cat-${esc(c.id)}-tools" data-cat-tools="${esc(c.id)}" rows="2">${esc(c.tools.join(', '))}</textarea></div>
+            <button type="button" class="btn ghost" data-act="cat-del" data-id="${esc(c.id)}" id="cat-${esc(c.id)}-del">Remove</button>
+          </div>`).join('')}
+          <div class="toolbar section-body"><button type="button" class="btn" id="cat-add">Add category</button><button type="button" class="btn ghost" id="cat-reset">Restore built-in categories</button></div>
+        </div>
+      </details>`;
+
+    // Unapproved
+    const unRows = a.unapproved.map(u => {
+      const top = u.rank === a.topRank;
+      const lvl = LEVEL_BY_RANK[u.rank];
+      return {
+        cls: top ? 'top-band' : '',
+        cells: [
+          `<strong>${esc(u.tool)}</strong>${top ? ' <span class="tag hot">Deal with first</span>' : ''}`,
+          esc(lvl.label),
+          `${u.seats.length}`,
+          esc(listJoin([...u.people]) || 'No names') + (u.teams.size ? `<span class="sub">${esc([...u.teams].join(', '))}</span>` : ''),
+          esc(money(u.cost)),
+        ],
+      };
+    });
+    const unHtml = unRows.length
+      ? table('t-unapproved', [{ label: 'Tool' }, { label: 'Most sensitive data' }, { label: 'Seats', cls: 'num' }, { label: 'Who' }, { label: 'Cost a month', cls: 'num' }], unRows)
+      : '<p class="empty">Every tool in your list is marked approved.</p>';
+
+    // Cost per active user
+    const barsHtml = a.tools.length ? `<div class="bars" id="cpu-bars">${a.tools.map(t => {
+      const pct = t.seats ? Math.round((t.active / t.seats) * 100) : 0;
+      return `<div class="bar-row">
+        <div class="bar-name">${esc(t.tool)}<span class="sub">${esc(money(t.perSeat))} a seat</span></div>
+        <div class="bar-track" role="img" aria-label="${t.active} of ${t.seats} seats active"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="bar-val">${t.active} of ${t.seats} active${t.noDate ? `, ${t.noDate} no date` : ''}<br><strong>${t.perActive == null ? 'No active seats' : esc(money(t.perActive)) + ' per active user'}</strong></div>
+      </div>`;
+    }).join('')}</div>` : '<p class="empty">Add seats to see cost per active user.</p>';
+
+    // Renewals and cancel-by dates
+    const renRows = a.renewals.map((r, i) => {
+      const f = cancelFlag(r);
+      const cbWhen = r.cbDays < 0 ? `${-r.cbDays} ${plural(-r.cbDays, 'day')} ago` : r.cbDays === 0 ? 'Today' : `In ${r.cbDays} ${plural(r.cbDays, 'day')}`;
+      return {
+        cls: f.hot ? 'top-band' : '',
+        cells: [
+          `<strong>${esc(r.tool)}</strong><span class="sub">${esc([...r.plans].join(', '))}</span>`,
+          `${esc(fmtDate(r.renewal))}<span class="sub">${r.inDays === 0 ? 'Today' : `In ${r.inDays} ${plural(r.inDays, 'day')}`}</span>`,
+          `<label class="vh" for="notice-${i}">Notice period in days for ${esc(r.tool)}</label><input class="text-in notice-in" type="number" min="0" max="365" step="1" inputmode="numeric" id="notice-${i}" data-notice="${esc(r.key)}" value="${r.notice}">`,
+          `${esc(fmtDate(r.cancelBy))}<span class="sub">${cbWhen}</span>`,
+          f.label ? `<span class="tag${f.hot ? ' hot' : ''}">${esc(f.label)}</span>` : '',
+          `${r.seats}${r.inactive ? `<span class="sub">${r.inactive} inactive</span>` : ''}`,
+          esc(money(r.cost)),
+        ],
+      };
+    });
+    const renHtml = renRows.length
+      ? table('t-renewals', [{ label: 'Tool' }, { label: 'Renews' }, { label: 'Notice (days)' }, { label: 'Cancel by' }, { label: 'Flag' }, { label: 'Seats' }, { label: 'Cost a month', cls: 'num' }], renRows)
+      : `<p class="empty">No renewals in the next ${RENEWAL_WINDOW} days and no cancel-by dates in the next ${CANCEL_WINDOW}.</p>`;
+
+    $('#view-findings').innerHTML = `
+      <div class="view-head">
+        <div>
+          <h2 id="h-findings">Findings</h2>
+          <p class="lede">From ${a.seats.length} ${plural(a.seats.length, 'seat')}, as of ${esc(fmtDate(a.today))}. Every number comes from the Seats table.</p>
+        </div>
+        <div class="inline-field"><label for="inactive-days">Inactive after</label><input class="text-in" type="number" id="inactive-days" min="1" max="365" step="1" inputmode="numeric" value="${N}"><span>days without activity</span></div>
+      </div>
+      <div class="figures" id="figures">${figs.join('')}</div>
+      ${missing.length ? `<p class="note" id="missing-note">Missing data: ${esc(listJoin(missing))}. Fill these in on the Seats tab for a fuller picture.</p>` : ''}
+      <section class="panel" id="f-inactive" aria-labelledby="h-f-inactive">
+        <h3 id="h-f-inactive">Inactive seats</h3>
+        ${how(`seats with a last active date ${N} or more days before today. Days = today minus last active. Total = the monthly cost of those seats.`)}
+        <div class="section-body">${inactiveHtml}</div>
+      </section>
+      <section class="panel" id="f-overlap" aria-labelledby="h-f-overlap">
+        <h3 id="h-f-overlap">Overlap</h3>
+        ${how('seats grouped by person and by tool category, using the category map below. A group with two or more seats is an overlap. Cost beyond one tool = the group\'s monthly cost minus its dearest seat, which is the one we assume they keep.')}
+        <div class="section-body">${overlapHtml}</div>
+        ${uncHtml}
+        ${catEditor}
+      </section>
+      <section class="panel" id="f-unapproved" aria-labelledby="h-f-unapproved">
+        <h3 id="h-f-unapproved">Unapproved tools</h3>
+        ${how('tools with seats marked not approved, sorted by the most sensitive data used with any seat: personal, financial, customer, internal, then none. The top band is the exposure to deal with first.')}
+        <div class="section-body">${unHtml}</div>
+      </section>
+      <section class="panel" id="f-renewals" aria-labelledby="h-f-renewals">
+        <h3 id="h-f-renewals">Renewals and cancel-by dates</h3>
+        ${how(`cancel-by date = renewal date minus the tool's notice period (${DEFAULT_NOTICE} days unless you change it here). Listed when the renewal is within ${RENEWAL_WINDOW} days or the cancel-by date is within ${CANCEL_WINDOW}. Flags mark cancel-by dates inside 90, 75 and 60 days; overdue means the cancel-by date has passed and the renewal hasn't.`)}
+        ${a.overdue.length ? `<p class="note section-body" id="overdue-note"><span class="tag hot">Overdue</span> ${esc(listJoin(a.overdue.map(r => r.tool)))}: the notice window has passed. Ask the vendor now whether you can still cancel or reduce seats.</p>` : ''}
+        <div class="toolbar section-body"><button type="button" class="btn" id="copy-calendar">Copy renewal calendar</button></div>
+        <div class="section-body">${renHtml}</div>
+      </section>
+      <section class="panel" id="f-cpu" aria-labelledby="h-f-cpu">
+        <h3 id="h-f-cpu">Cost per active user</h3>
+        ${how(`a tool's monthly cost ÷ its seats active in the last ${N} days. Seats with no last active date are not counted as active. The bar shows active seats out of all seats.`)}
+        <div class="section-body">${barsHtml}</div>
+      </section>`;
+  }
+
+  // ---------------------------------------------------------------
+  // Cuts view
+  // ---------------------------------------------------------------
+  function cutRow(s, a) {
+    const reasons = cutReasons(s, a);
+    return {
+      cells: [
+        `<label class="check" for="cut-${s.id}"><input type="checkbox" id="cut-${s.id}" data-cut="${s.id}"${isCut(s, a) ? ' checked' : ''}><span class="vh">Cut ${esc(seatLabel(s))} for ${esc(s.person || 'no name')}</span></label>`,
+        `<label for="cut-${s.id}"><strong>${esc(s.person || 'No name')}</strong></label><span class="sub">${esc(s.team)}</span>`,
+        `${esc(s.tool || 'Unnamed tool')}<span class="sub">${esc(s.plan)}</span>`,
+        esc(money(s.cost)),
+        esc(agoText(s, a)),
+        esc(reasons.join('. ') || 'Not suggested'),
+      ],
+    };
+  }
+  const CUT_COLS = [{ label: 'Cut', cls: 'c-check' }, { label: 'Person' }, { label: 'Tool' }, { label: 'Cost a month', cls: 'num' }, { label: 'Last active' }, { label: 'Why' }];
+  function renderCuts() {
+    keepOpen();
+    const a = analyse();
+    const t = cutTotals(a);
+    const suggested = state.seats.filter(s => a.preselect.has(s.id))
+      .sort((x, y) => (a.inactive.has(y.id) - a.inactive.has(x.id)) || ((a.days.get(y.id) ?? 0) - (a.days.get(x.id) ?? 0)));
+    const others = state.seats.filter(s => !a.preselect.has(s.id));
+    const othersTicked = others.some(s => isCut(s, a));
+    $('#view-cuts').innerHTML = `
+      <div class="view-head">
+        <div>
+          <h2 id="h-cuts">Cuts</h2>
+          <p class="lede">Tick the seats to cancel. Inactive seats and the cheaper tool in each overlap start ticked. Change any tick.</p>
+        </div>
+      </div>
+      <div class="figures">
+        ${figure('Estimated monthly saving', esc(money(t.monthly)), 'the monthly cost of every ticked seat, added up.', { id: 'fig-save-month', main: true })}
+        ${figure('Estimated annual saving', esc(money(t.monthly * 12)), 'estimated monthly saving × 12.', { id: 'fig-save-year' })}
+        ${figure('Seats ticked', `${t.count}<small id="fig-save-people">${t.people} ${plural(t.people, 'person', 'people')} to check with</small>`, 'ticked seats, and the people who hold them.', { id: 'fig-save-count' })}
+      </div>
+      <p class="note">Estimates from your numbers, not a promise. Contracts, minimum terms and notice periods can delay or reduce a saving. Ask before you cancel: an inactive seat isn't always an unneeded one.</p>
+      <div class="toolbar">
+        <button type="button" class="btn primary" id="copy-cuts">Copy cut list (CSV)</button>
+        <button type="button" class="btn" id="reset-cuts">Reset ticks</button>
+      </div>
+      <section class="panel" aria-labelledby="h-suggested">
+        <h3 id="h-suggested">Suggested cuts</h3>
+        ${how(`seats inactive for ${a.N} or more days, plus, for each person with an overlap, every seat in the group except the dearest. Change the inactive limit on the Findings tab.`)}
+        <div class="section-body">${suggested.length ? table('t-cuts', CUT_COLS, suggested.map(s => cutRow(s, a)), 'cuts') : '<p class="empty">Nothing to suggest: no inactive seats and no overlaps.</p>'}</div>
+      </section>
+      ${others.length ? `<details class="panel" id="cuts-others"${ui.othersOpen || othersTicked ? ' open' : ''}>
+        <summary><h3>Other seats (${others.length})</h3></summary>
+        <div class="section-body">${table('t-cuts-others', CUT_COLS, others.map(s => cutRow(s, a)), 'cuts')}</div>
+      </details>` : ''}
+      <section class="panel" id="checkin" aria-labelledby="h-checkin">
+        <h3 id="h-checkin">Check-in message</h3>
+        <p class="how">One note per person with a ticked seat, asking whether they still need it. Edit it here before you send it.</p>
+        <div class="toolbar section-body">
+          <button type="button" class="btn" id="copy-checkin">Copy check-in message</button>
+          <span id="notes-ai-btns" class="toolbar"></span>
+          <button type="button" class="btn ghost" id="rebuild-checkin"${state.checkin == null ? ' hidden' : ''}>Rebuild from template</button>
+        </div>
+        <div id="notes-ai-out" class="section-body"></div>
+        <div class="section-body">
+          <label for="checkin-text" class="vh">Check-in message</label>
+          <textarea id="checkin-text" rows="16" spellcheck="true">${esc(checkinValue(a))}</textarea>
+          <p class="how" id="checkin-note">${checkinNote()}</p>
+        </div>
+      </section>`;
+    renderNotesAi();
+  }
+  function checkinNote() {
+    if (state.checkin == null) return 'Built from your ticks. It updates when you change them.';
+    return state.checkinByClaude ? 'Includes notes drafted by Claude: check them before you send. Ticks no longer change this text until you rebuild it.' : 'Edited by you. Ticks no longer change this text until you rebuild it.';
+  }
+  function refreshCutTotals() {
+    const a = analyse();
+    const t = cutTotals(a);
+    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    set('fig-save-month-num', money(t.monthly));
+    set('fig-save-year-num', money(t.monthly * 12));
+    const c = $('#fig-save-count-num');
+    if (c) c.innerHTML = `${t.count}<small id="fig-save-people">${t.people} ${plural(t.people, 'person', 'people')} to check with</small>`;
+    if (state.checkin == null) { const ta = $('#checkin-text'); if (ta) ta.value = buildCheckin(a); }
+  }
+  function notesPeople(a) {
+    const picked = state.seats.filter(s => isCut(s, a));
+    return groupByPerson(picked).map(list => ({
+      person: list[0].person.trim() || 'No name',
+      team: list[0].team.trim(),
+      seats: list.map(s => ({
+        tool: s.tool, plan: s.plan, monthlyCost: s.cost, lastActive: s.lastActive || null,
+        daysSinceActive: a.days.has(s.id) ? a.days.get(s.id) : null,
+        why: cutReasons(s, a).join('; ') || 'Being reviewed',
+      })),
+    }));
+  }
+  function renderNotesAi() {
+    const btns = $('#notes-ai-btns');
+    const out = $('#notes-ai-out');
+    if (!btns || !out) return;
+    btns.innerHTML = aiOn ? `<button type="button" class="btn" id="draft-claude"${ui.notesBusy ? ' disabled aria-busy="true"' : ''}>${ui.notesBusy ? 'Claude is drafting…' : 'Draft with Claude'}</button>${ui.notesBusy ? '<button type="button" class="btn ghost" id="draft-cancel">Cancel</button>' : ''}` : '';
+    btns.hidden = !aiOn;
+    let html = '';
+    if (aiOn && !ui.notesDraft && !ui.notesBusy) html += '<p class="how">Draft with Claude sends the names, teams and ticked seats of these people to Claude to write a short note for each.</p>';
+    if (ui.notesError) html += `<p class="error" role="alert">${esc(ui.notesError)}</p>`;
+    if (ui.notesDraft) {
+      html += `<div class="draft" id="notes-draft">
+        <p class="draft-label">Draft by Claude: check it before you use it.</p>
+        ${ui.notesDraft.map(n => `<div class="draft-note"><h4>${esc(n.person)}</h4>${esc(n.message)}</div>`).join('')}
+        <div class="toolbar"><button type="button" class="btn primary" id="notes-accept">Accept: use these notes</button><button type="button" class="btn" id="notes-discard">Discard</button></div>
+      </div>`;
+    }
+    out.innerHTML = html;
+    out.hidden = !html;
+  }
+  async function draftNotes() {
+    if (!sample || ui.notesBusy) return;
+    const a = analyse();
+    const people = notesPeople(a);
+    if (!people.length) { toast('Tick at least one seat first'); return; }
+    const deadline = fmtDate(addDays(a.today, 7));
+    const prompt = [
+      'You help a small company review the paid AI tool seats it pays for.',
+      'Write one short, friendly note to each person below, asking whether they still need the seats listed for them.',
+      'Rules:',
+      '- 50 to 110 words per note. Warm, plain and direct. No blame and no pressure.',
+      '- Greet them by first name. Name each tool and plan, its monthly cost, and why it is being asked about (not used recently, or they also have a tool that does a similar job).',
+      `- Ask them to reply "keep" or "cancel" for each tool by ${deadline}, and say that keeping a tool they need is fine.`,
+      '- Sign off with "[Your name]".',
+      '- Use only the facts given. Do not invent usage, policies, prices or numbers.',
+      'Return JSON only, with no other text, in exactly this shape:',
+      '{"notes":[{"person":"<name exactly as given>","message":"<the note as plain text>"}]}',
+      'People and seats (JSON):',
+      JSON.stringify(people),
+    ].join('\n');
+    const job = ++aiJobs.notes;
+    ui.notesBusy = true; ui.notesError = ''; ui.notesDraft = null;
+    renderNotesAi();
+    try {
+      const res = await ask(prompt);
+      if (job !== aiJobs.notes) return;
+      ui.notesDraft = validateNotes(res, people);
+    } catch (e) {
+      if (job !== aiJobs.notes) return;
+      ui.notesError = aiErrorText(e);
+    }
+    if (job !== aiJobs.notes) return;
+    ui.notesBusy = false;
+    renderNotesAi();
+    const first = $('#notes-accept');
+    if (first) first.focus({ preventScroll: true });
+  }
+  function validateNotes(res, people) {
+    if (!res || !Array.isArray(res.notes)) throw new Error('bad shape');
+    const names = new Map(people.map(p => [personKey(p.person), p.person]));
+    const out = [];
+    const seen = new Set();
+    for (const n of res.notes.slice(0, 200)) {
+      if (!n || typeof n.person !== 'string' || typeof n.message !== 'string') continue;
+      const k = personKey(n.person);
+      if (!names.has(k) || seen.has(k) || !n.message.trim()) continue;
+      seen.add(k);
+      out.push({ person: names.get(k), message: n.message.trim().slice(0, 4000) });
+    }
+    if (!out.length) throw new Error('no usable notes');
+    return out;
+  }
+  function acceptNotes() {
+    if (!ui.notesDraft) return;
+    state.checkin = ui.notesDraft.map(n => `To: ${n.person}\n\n${n.message}`).join('\n\n---\n\n');
+    state.checkinByClaude = true;
+    ui.notesDraft = null;
+    changed();
+    renderCuts();
+    toast("Claude's notes are now the check-in message");
+  }
+
+  // ---------------------------------------------------------------
+  // Policy view
+  // ---------------------------------------------------------------
+  function renderPolicy() {
+    const a = analyse();
+    const p = state.policy;
+    $('#view-policy').innerHTML = `
+      <div class="view-head">
+        <div>
+          <h2 id="h-policy">Policy</h2>
+          <p class="lede">A starter AI-use policy built from your seats: approved tools, what data can go where, how to ask for a new tool and when it's reviewed.</p>
+        </div>
+      </div>
+      <p class="legal" id="legal-line">A starting draft for your team to review, not legal advice.</p>
+      <div class="panel">
+        <h3>Fill in the gaps</h3>
+        <p class="how">These go into the draft. Leave any blank to use the wording shown.</p>
+        <div class="policy-settings section-body">
+          <div><label class="field-label" for="pol-company">Company or team name</label><input class="text-in" id="pol-company" data-pol="company" value="${esc(p.company)}" placeholder="Your company" autocomplete="organization"></div>
+          <div><label class="field-label" for="pol-owner">Who owns this policy</label><input class="text-in" id="pol-owner" data-pol="owner" value="${esc(p.owner)}" placeholder="the policy owner"></div>
+          <div><label class="field-label" for="pol-requests">Where tool requests go</label><input class="text-in" id="pol-requests" data-pol="requests" value="${esc(p.requests)}" placeholder="e.g. the IT help channel"></div>
+          <div><label class="field-label" for="pol-cadence">Review</label><select class="text-in" id="pol-cadence" data-pol="cadence">${CADENCES.map(c => `<option value="${c.id}"${p.cadence === c.id ? ' selected' : ''}>${ucfirst(c.label)}</option>`).join('')}</select></div>
+        </div>
+      </div>
+      <section class="panel" aria-labelledby="h-policy-text">
+        <h3 id="h-policy-text">Policy draft</h3>
+        <p class="how">Markdown. Edit it here, then copy it into your handbook or wiki.</p>
+        <div class="toolbar section-body">
+          <button type="button" class="btn primary" id="copy-policy">Copy as Markdown</button>
+          <span id="policy-ai-btns" class="toolbar"></span>
+          <button type="button" class="btn ghost" id="rebuild-policy"${p.text == null ? ' hidden' : ''}>Rebuild from my data</button>
+        </div>
+        <div id="policy-ai-out" class="section-body"></div>
+        <div class="section-body">
+          <label for="policy-text" class="vh">Policy draft</label>
+          <textarea id="policy-text" rows="28" spellcheck="true">${esc(policyValue(a))}</textarea>
+          <p class="how" id="policy-note">${policyNote()}</p>
+        </div>
+      </section>`;
+    renderPolicyAi();
+  }
+  function policyNote() {
+    const p = state.policy;
+    if (p.text == null) return 'Built from your seats and the fields above. It updates when they change.';
+    return p.byClaude ? 'Tightened by Claude and accepted by you: check it before you share it. Changes to your seats no longer update this text until you rebuild it.' : 'Edited by you. Changes to your seats no longer update this text until you rebuild it.';
+  }
+  function renderPolicyAi() {
+    const btns = $('#policy-ai-btns');
+    const out = $('#policy-ai-out');
+    if (!btns || !out) return;
+    btns.innerHTML = aiOn ? `<button type="button" class="btn" id="tighten-claude"${ui.policyBusy ? ' disabled aria-busy="true"' : ''}>${ui.policyBusy ? 'Claude is reading…' : 'Ask Claude to tighten this'}</button>${ui.policyBusy ? '<button type="button" class="btn ghost" id="tighten-cancel">Cancel</button>' : ''}` : '';
+    btns.hidden = !aiOn;
+    let html = '';
+    if (ui.policyError) html += `<p class="error" role="alert">${esc(ui.policyError)}</p>`;
+    if (ui.policyDraft) {
+      html += `<div class="draft" id="policy-draft">
+        <p class="draft-label">Draft by Claude: check it before you use it.</p>
+        ${ui.policyDraft.changes.length ? `<div><p class="how"><b>What Claude changed</b></p><ul>${ui.policyDraft.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul></div>` : ''}
+        <pre class="draft-text" id="policy-draft-text">${esc(ui.policyDraft.policy)}</pre>
+        <div class="toolbar"><button type="button" class="btn primary" id="policy-accept">Accept this version</button><button type="button" class="btn" id="policy-discard">Discard</button></div>
+      </div>`;
+    }
+    out.innerHTML = html;
+    out.hidden = !html;
+  }
+  async function tightenPolicy() {
+    if (!sample || ui.policyBusy) return;
+    const current = $('#policy-text') ? $('#policy-text').value : policyValue(analyse());
+    if (!current.trim()) { toast('The policy is empty'); return; }
+    const prompt = [
+      "You are editing a company's starter AI-use policy, written in Markdown.",
+      'Tighten it: make it shorter and clearer, remove repetition, and make each rule specific enough that a person can tell whether they followed it.',
+      'Keep the Markdown headings and lists. Keep every tool name, data rule, request step, person or role, and date that is in the draft.',
+      'Do not add tools, laws, regulations, penalties, numbers or claims of legal compliance that are not in the draft. Keep the line saying it is a starting draft, not legal advice.',
+      'Return JSON only, with no other text, in exactly this shape:',
+      '{"policy":"<the full tightened policy in Markdown>","changes":["<one short sentence per main change>"]}',
+      'The draft:',
+      '"""',
+      current.slice(0, 30000),
+      '"""',
+    ].join('\n');
+    const job = ++aiJobs.policy;
+    ui.policyBusy = true; ui.policyError = ''; ui.policyDraft = null;
+    renderPolicyAi();
+    try {
+      const res = await ask(prompt);
+      if (job !== aiJobs.policy) return;
+      if (!res || typeof res.policy !== 'string' || res.policy.trim().length < 40) throw new Error('bad shape');
+      ui.policyDraft = {
+        policy: res.policy.trim().slice(0, 60000),
+        changes: Array.isArray(res.changes) ? res.changes.filter(c => typeof c === 'string' && c.trim()).map(c => c.trim().slice(0, 300)).slice(0, 12) : [],
+      };
+    } catch (e) {
+      if (job !== aiJobs.policy) return;
+      ui.policyError = aiErrorText(e);
+    }
+    if (job !== aiJobs.policy) return;
+    ui.policyBusy = false;
+    renderPolicyAi();
+    const b = $('#policy-accept');
+    if (b) b.focus({ preventScroll: true });
+  }
+  function acceptPolicy() {
+    if (!ui.policyDraft) return;
+    state.policy.text = ui.policyDraft.policy;
+    state.policy.byClaude = true;
+    ui.policyDraft = null;
+    changed();
+    renderPolicy();
+    toast("Claude's version is now your policy draft");
+  }
+
+  // ---------------------------------------------------------------
+  // Claude
+  // ---------------------------------------------------------------
+  function showAiButtons(on) {
+    aiOn = !!on;
+    renderNotesAi();
+    renderPolicyAi();
+  }
+  async function ask(prompt) {
+    try {
+      if (typeof sample.json === 'function') return await sample.json(prompt, { modelTier: 'default' });
+      const r = await sample(prompt, { modelTier: 'default' });
+      return JSON.parse(String(r.text).trim().replace(/^```(json)?/, '').replace(/```$/, ''));
+    } catch (e) {
+      if (e?.code === 'not_granted') { sample = null; showAiButtons(false); }
+      throw e;
+    }
+  }
+  function aiErrorText(e) {
+    return e?.code === 'rate_limited' ? 'Claude is busy: try again in a minute.' : "Claude couldn't answer: try again in a minute.";
+  }
+
+  // ---------------------------------------------------------------
+  // Copy, dialogs, toast
+  // ---------------------------------------------------------------
+  let toastTimer = null;
+  function hideToast() { const t = $('#toast'); t.hidden = true; t.innerHTML = ''; }
+  function toast(msg, action) {
+    const t = $('#toast');
+    t.innerHTML = `<span>${esc(msg)}</span>${action ? `<button type="button" class="btn" id="${esc(action.id || 'toast-action')}">${esc(action.label)}</button>` : ''}`;
+    t.hidden = false;
+    if (action) {
+      t.querySelector('button').addEventListener('click', () => { hideToast(); action.run(); });
+    }
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, action ? 9000 : 3500);
+  }
+  async function copyText(text, what) {
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') throw new Error('no clipboard');
+      await navigator.clipboard.writeText(text);
+      toast(`${what} copied`);
+    } catch {
+      openDialog({
+        title: `Copy ${what.toLowerCase()}`,
+        body: 'This page isn\'t allowed to copy for you. Select the text below and copy it by hand.',
+        textarea: { id: 'copy-fallback', value: text, readonly: true },
+        actions: [{ label: 'Done', primary: true, id: 'copy-done' }],
+      });
+      const ta = $('#copy-fallback');
+      if (ta) { ta.focus(); ta.select(); }
+    }
+  }
+  function openDialog({ title, body, textarea, actions }) {
+    const d = $('#dlg');
+    d.innerHTML = `<form class="dlg-in" id="dlg-form" method="dialog">
+      <h2 id="dlg-title">${esc(title)}</h2>
+      ${body ? `<p>${esc(body)}</p>` : ''}
+      ${textarea ? `<label class="vh" for="${textarea.id}">${esc(title)}</label><textarea id="${textarea.id}" rows="10" spellcheck="false"${textarea.readonly ? ' readonly' : ''}>${esc(textarea.value || '')}</textarea>` : ''}
+      <p class="error" id="dlg-error" role="alert"></p>
+      <div class="dlg-actions">${actions.map((a, i) => `<button type="button" class="btn${a.primary ? ' primary' : ''}" id="${esc(a.id || 'dlg-btn-' + i)}" data-i="${i}">${esc(a.label)}</button>`).join('')}</div>
+    </form>`;
+    $('#dlg-form').addEventListener('submit', e => e.preventDefault());
+    $$('[data-i]', d).forEach(b => b.addEventListener('click', async () => {
+      const act = actions[+b.dataset.i];
+      let keepOpen = false;
+      if (act.run) keepOpen = (await act.run()) === true;
+      if (!keepOpen) closeDialog();
+    }));
+    if (!d.open) {
+      if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+    }
+  }
+  function closeDialog() {
+    const d = $('#dlg');
+    if (d.open) { if (typeof d.close === 'function') d.close(); else d.removeAttribute('open'); }
+    d.innerHTML = '';
+  }
+  function confirmDialog(title, body, yesLabel, onYes, yesId = 'confirm-yes') {
+    openDialog({
+      title, body,
+      actions: [{ label: 'Cancel', id: 'confirm-no' }, { label: yesLabel, primary: true, id: yesId, run: onYes }],
+    });
+  }
+  function copyData() {
+    copyText(JSON.stringify({ app: SLUG, v: 1, savedAt: todayStr(), state }, null, 2), 'Data');
+  }
+  function pasteData() {
+    openDialog({
+      title: 'Paste data',
+      body: 'Paste data copied from Seat Sweep with Copy data. You\'ll be asked before it replaces what\'s here.',
+      textarea: { id: 'paste-text', value: '' },
+      actions: [
+        { label: 'Cancel', id: 'paste-cancel' },
+        {
+          label: 'Check data', primary: true, id: 'paste-check',
+          run: () => {
+            const raw = $('#paste-text').value.trim();
+            const err = $('#dlg-error');
+            let obj;
+            try { obj = JSON.parse(raw); } catch { err.textContent = 'That isn\'t valid data. Paste the whole text from Copy data.'; return true; }
+            const cand = obj && typeof obj === 'object' && obj.state && typeof obj.state === 'object' ? obj.state : obj;
+            if (!cand || !Array.isArray(cand.seats)) { err.textContent = 'That doesn\'t look like Seat Sweep data: there\'s no list of seats in it.'; return true; }
+            const next = migrate(cand);
+            confirmDialog('Replace your data?', `Replace your ${state.seats.length} ${plural(state.seats.length, 'seat')} with ${next.seats.length} ${plural(next.seats.length, 'seat')} from the pasted data? This can't be undone.`, 'Replace', () => {
+              state = next;
+              ui.imp = { seats: null, charges: null }; ui.notesDraft = null; ui.policyDraft = null;
+              changed();
+              render();
+              toast(`Replaced with ${next.seats.length} ${plural(next.seats.length, 'seat')}`);
+            }, 'paste-replace');
+            return true;
+          },
+        },
+      ],
+    });
+    const ta = $('#paste-text');
+    if (ta) ta.focus();
+  }
+
+  // ---------------------------------------------------------------
+  // Events
+  // ---------------------------------------------------------------
+  const CLICK = {
+    'add-seat': addSeat,
+    'clear-sample': clearSample,
+    'load-sample': loadSample,
+    'chg-clear-sample': () => {
+      const before = state.charges.slice();
+      state.charges = state.charges.filter(c => !c.sample);
+      changed();
+      render();
+      toast('Sample charges cleared', { label: 'Undo', id: 'undo-clear-charges', run: () => { state.charges = before; changed(); render(); } });
+    },
+    'chg-load-sample': () => { state.charges = state.charges.concat(sampleCharges()); changed(); render(); },
+    'kw-reset': () => {
+      confirmDialog('Restore the built-in AI vendor words?', 'Your changes to the word list will be replaced by the built-in list.', 'Restore', () => {
+        state.aiKeywords = BUILTIN_KEYWORDS.slice(); changed(); renderCharges();
+      });
+    },
+    'copy-calendar': () => copyText(buildCalendar(analyse()), 'Renewal calendar'),
+    'copy-data': copyData,
+    'paste-data': pasteData,
+    'copy-cuts': () => {
+      const a = analyse();
+      if (!state.seats.some(s => isCut(s, a))) { toast('Tick at least one seat first'); return; }
+      copyText(buildCutCsv(a), 'Cut list');
+    },
+    'reset-cuts': () => { state.cuts = {}; changed(); renderCuts(); toast('Ticks reset to the suggestions'); },
+    'copy-checkin': () => {
+      const v = $('#checkin-text').value;
+      if (!v.trim()) { toast('Tick at least one seat first'); return; }
+      copyText(v, 'Check-in message');
+    },
+    'rebuild-checkin': () => {
+      confirmDialog('Rebuild the check-in message?', 'This replaces the current text with a fresh one built from your ticks.', 'Rebuild', () => {
+        state.checkin = null; state.checkinByClaude = false; changed(); renderCuts();
+      });
+    },
+    'draft-claude': draftNotes,
+    'draft-cancel': () => { aiJobs.notes++; ui.notesBusy = false; renderNotesAi(); },
+    'notes-accept': acceptNotes,
+    'notes-discard': () => { ui.notesDraft = null; renderNotesAi(); },
+    'copy-policy': () => copyText($('#policy-text').value, 'Policy'),
+    'rebuild-policy': () => {
+      confirmDialog('Rebuild the policy?', 'This replaces your edited policy with a fresh draft built from your seats.', 'Rebuild', () => {
+        state.policy.text = null; state.policy.byClaude = false; changed(); renderPolicy();
+      });
+    },
+    'tighten-claude': tightenPolicy,
+    'tighten-cancel': () => { aiJobs.policy++; ui.policyBusy = false; renderPolicyAi(); },
+    'policy-accept': acceptPolicy,
+    'policy-discard': () => { ui.policyDraft = null; renderPolicyAi(); },
+    'cat-add': () => {
+      const id = newId('c');
+      state.categories.push({ id, name: 'New category', tools: [] });
+      ui.catOpen = true;
+      changed();
+      renderFindings();
+      const el = document.getElementById(`cat-${id}-name`);
+      if (el) { el.focus(); el.select(); }
+    },
+    'cat-reset': () => {
+      confirmDialog('Restore the built-in categories?', 'Your changes to the category map will be replaced by the built-in list.', 'Restore', () => {
+        state.categories = clone(BUILTIN_CATEGORIES); changed(); renderFindings();
+      });
+    },
+  };
+  const ACTS = {
+    'imp-toggle': btn => (ui.imp[btn.dataset.target] ? closeImport(btn.dataset.target) : openImport(btn.dataset.target)),
+    'imp-open': btn => openImport(btn.dataset.target),
+    'imp-cancel': btn => closeImport(btn.dataset.target),
+    'imp-next': btn => { const t = btn.dataset.target; readImportText(t, document.getElementById(IMPORTERS[t].prefix + 'import-text').value); },
+    'imp-back': btn => { const t = btn.dataset.target; ui.imp[t].step = 1; renderImport(t); },
+    'imp-confirm': btn => confirmImport(btn.dataset.target),
+    'chg-add': btn => addChargeToSeats(btn.dataset.id),
+    'chg-del': btn => deleteCharge(btn.dataset.id),
+    'del-seat': btn => deleteSeat(btn.closest('tr[data-id]').dataset.id),
+    'cat-del': btn => {
+      const idx = state.categories.findIndex(c => c.id === btn.dataset.id);
+      if (idx < 0) return;
+      const [removed] = state.categories.splice(idx, 1);
+      changed();
+      renderFindings();
+      toast(`Removed ${removed.name}`, { label: 'Undo', id: 'undo-cat', run: () => { state.categories.splice(idx, 0, removed); changed(); renderFindings(); } });
+    },
+  };
+
+  document.addEventListener('click', e => {
+    const btn = e.target.closest('button, [data-act]');
+    if (!btn || btn.closest('#dlg') || btn.closest('#toast')) return;
+    if (btn.dataset.act && ACTS[btn.dataset.act]) { ACTS[btn.dataset.act](btn, e); return; }
+    if (CLICK[btn.id]) CLICK[btn.id](btn, e);
+  });
+
+  document.addEventListener('input', e => {
+    const el = e.target;
+    if (!(el instanceof HTMLElement) || el.closest('#dlg')) return;
+    if (el.dataset.f && el.closest('#seat-table')) {
+      const s = seatById(el.closest('tr[data-id]').dataset.id);
+      if (!s) return;
+      setSeatField(s, el.dataset.f, el.value, el);
+      if (el.dataset.f === 'lastActive') refreshSeatHint(s);
+      refreshSeatSummary();
+      changed();
+      return;
+    }
+    if (el.id === 'seat-search') { ui.search = el.value; renderSeatTable(); return; }
+    if (el.dataset.impText && ui.imp[el.dataset.impText]) { ui.imp[el.dataset.impText].text = el.value; return; }
+    if (el.id === 'checkin-text') {
+      state.checkin = el.value; changed();
+      const rb = $('#rebuild-checkin'); if (rb) rb.hidden = false;
+      const n = $('#checkin-note'); if (n) n.textContent = checkinNote();
+      return;
+    }
+    if (el.id === 'policy-text') {
+      state.policy.text = el.value; changed();
+      const rb = $('#rebuild-policy'); if (rb) rb.hidden = false;
+      const n = $('#policy-note'); if (n) n.textContent = policyNote();
+      return;
+    }
+    if (el.dataset.pol && el.tagName === 'INPUT') {
+      state.policy[el.dataset.pol] = el.value.slice(0, 120);
+      changed();
+      if (state.policy.text == null) { const ta = $('#policy-text'); if (ta) ta.value = buildPolicy(analyse()); }
+    }
+  });
+
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (!(el instanceof HTMLElement) || el.closest('#dlg')) return;
+    if (el.dataset.f && el.closest('#seat-table')) {
+      const s = seatById(el.closest('tr[data-id]').dataset.id);
+      if (!s) return;
+      setSeatField(s, el.dataset.f, el.value, el);
+      if (el.dataset.f === 'cost' && s.cost != null) el.value = costInput(s.cost);
+      if (el.dataset.f === 'lastActive') refreshSeatHint(s);
+      refreshSeatSummary();
+      renderDatalists();
+      changed();
+      return;
+    }
+    if (el.id === 'seat-sort') { ui.sort = el.value; renderSeatTable(); return; }
+    if (el.dataset.impFile) {
+      const t = el.dataset.impFile;
+      const f = el.files && el.files[0];
+      if (!f) return;
+      f.text().then(text => { if (ui.imp[t]) readImportText(t, text); }).catch(() => { if (ui.imp[t]) { ui.imp[t].error = 'That file couldn\'t be read.'; renderImport(t); } });
+      return;
+    }
+    if (el.dataset.map && el.dataset.target && ui.imp[el.dataset.target]) {
+      const t = el.dataset.target;
+      ui.imp[t].map[el.dataset.map] = parseInt(el.value, 10);
+      renderImport(t);
+      const back = document.getElementById(`${IMPORTERS[t].prefix}map-${el.dataset.map}`);
+      if (back) back.focus();
+      return;
+    }
+    if (el.id === 'map-approved-default' && ui.imp.seats) { ui.imp.seats.approvedDefault = el.value === 'no' ? 'no' : 'yes'; renderImport('seats'); $('#map-approved-default').focus(); return; }
+    if (el.dataset.impMode && ui.imp[el.dataset.impMode]) { ui.imp[el.dataset.impMode].mode = el.value === 'replace' ? 'replace' : 'add'; return; }
+    if (el.dataset.notice) {
+      const n = parseInt(el.value, 10);
+      if (n >= 0 && n <= 365) state.notice[el.dataset.notice] = n; else delete state.notice[el.dataset.notice];
+      changed();
+      renderFindings();
+      return;
+    }
+    if (el.id === 'chg-filter') { ui.chgFilter = el.value; renderChargeTable(); return; }
+    if (el.id === 'kw-text') {
+      state.aiKeywords = el.value.split(/[,\n]/).map(k => k.trim()).filter(Boolean).slice(0, 300);
+      changed();
+      renderCharges();
+      return;
+    }
+    if (el.id === 'inactive-days') {
+      const n = parseInt(el.value, 10);
+      state.inactiveDays = n >= 1 && n <= 365 ? n : 30;
+      changed();
+      renderFindings();
+      return;
+    }
+    if (el.dataset.cut) {
+      state.cuts[el.dataset.cut] = el.checked;
+      changed();
+      refreshCutTotals();
+      return;
+    }
+    if (el.dataset.assign !== undefined && el.value) {
+      const cat = state.categories.find(c => c.id === el.value);
+      if (!cat) return;
+      cat.tools.push(el.dataset.assign);
+      changed();
+      renderFindings();
+      toast(`${el.dataset.assign} added to ${cat.name}`);
+      return;
+    }
+    if (el.dataset.catName) {
+      const c = state.categories.find(x => x.id === el.dataset.catName);
+      if (c) { c.name = el.value.trim().slice(0, 60) || c.name; changed(); renderFindings(); }
+      return;
+    }
+    if (el.dataset.catTools) {
+      const c = state.categories.find(x => x.id === el.dataset.catTools);
+      if (c) { c.tools = el.value.split(/[,\n]/).map(t => t.trim()).filter(Boolean).slice(0, 80); changed(); renderFindings(); }
+      return;
+    }
+    if (el.id === 'pol-cadence') {
+      state.policy.cadence = el.value;
+      changed();
+      if (state.policy.text == null) { const ta = $('#policy-text'); if (ta) ta.value = buildPolicy(analyse()); }
+    }
+  });
+
+  document.addEventListener('toggle', e => {
+    if (e.target.id === 'cuts-others') ui.othersOpen = e.target.open;
+    if (e.target.id === 'cat-editor') ui.catOpen = e.target.open;
+    if (e.target.id === 'kw-editor') ui.kwOpen = e.target.open;
+  }, true);
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('cell') && e.target.tagName === 'INPUT') {
+      e.preventDefault();
+      e.target.blur();
+    }
+  });
+
+  window.addEventListener('hashchange', route);
+
+  // ---------------------------------------------------------------
+  // Start
+  // ---------------------------------------------------------------
+  function start(data) {
+    try {
+      probeStorage();
+      let loaded = null;
+      if (data && typeof data === 'object' && Array.isArray(data.seats)) loaded = data;
+      if (!loaded) { const ls = loadLocal(); if (ls && Array.isArray(ls.seats)) loaded = ls; }
+      state = loaded ? migrate(clone(loaded)) : sampleState();
+    } catch {
+      state = sampleState();
+    }
+    view = '';
+    route();
+    updateStatus();
+    setTimeout(initCloud, 0);
+  }
+
+  try { self.claude?.hot?.snapshot?.(() => state); } catch { /* no hot reload */ }
+  self.claude?.hot?.ready ? self.claude.hot.ready(start) : start(self.claude?.hot?.data ?? {});
+
+  (async () => {
+    try { sample = await self.claude?.use?.('sample'); } catch { sample = null; }
+    showAiButtons(!!sample);
+  })();
+}
+</script>
+</body>
+</html>

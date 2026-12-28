@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.dutygraph.id/governance/gateway-decision.schema.json",
+  "title": "NEW ARCHITECTURE | Gateway decision event v1",
+  "description": "Public specification draft. Synthetic examples illustrate structure only. Digests and proof references require independent verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "tenantId": {"$ref":"#/$defs/id"},
+    "seq": {"type":"integer","minimum":1,"maximum":9007199254740991},
+    "prevHash": {"$ref":"#/$defs/hash"},
+    "entryHash": {"$ref":"#/$defs/hash"},
+    "at": {"$ref":"#/$defs/utc"},
+    "callId": {"$ref":"#/$defs/id"},
+    "door": {"type":"string","enum":["mcp_person","mcp_agent"]},
+    "runId": {"$ref":"#/$defs/id"},
+    "agentId": {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},
+    "ownerId": {"$ref":"#/$defs/id"},
+    "manifestSha256": {"anyOf":[{"$ref":"#/$defs/hash"},{"type":"null"}]},
+    "policySha256": {"$ref":"#/$defs/hash"},
+    "tool": {"$ref":"#/$defs/id"},
+    "scope": {"$ref":"#/$defs/scope"},
+    "riskTier": {"anyOf":[{"type":"string","enum":["R0","R1","R2","R3"]},{"type":"null"}]},
+    "argsSha256": {"$ref":"#/$defs/hash"},
+    "verdict": {"type":"string","enum":["allow","ask","deny"]},
+    "ruleId": {"$ref":"#/$defs/id"},
+    "vcStatusCheck": {"$ref":"#/$defs/status"},
+    "askId": {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},
+    "grantId": {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},
+    "answer": {"anyOf":[{"type":"string","enum":["approved","denied"]},{"type":"null"}]},
+    "screening": {"anyOf":[{"$ref":"#/$defs/screen"},{"type":"null"}]},
+    "connectorState": {"type":"string","enum":["not_called","pending","succeeded","failed"]},
+    "mode": {"type":"string","enum":["mock","real_read_only","real_read_write"]},
+    "testHarnessFlag": {"type":"boolean"},
+    "effectRef": {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]}
+  },
+  "required": [
+    "tenantId",
+    "seq",
+    "prevHash",
+    "entryHash",
+    "at",
+    "callId",
+    "door",
+    "runId",
+    "agentId",
+    "ownerId",
+    "manifestSha256",
+    "policySha256",
+    "tool",
+    "scope",
+    "riskTier",
+    "argsSha256",
+    "verdict",
+    "ruleId",
+    "vcStatusCheck",
+    "askId",
+    "grantId",
+    "answer",
+    "screening",
+    "connectorState",
+    "mode",
+    "testHarnessFlag",
+    "effectRef"
+  ],
+  "$defs": {
+    "id": {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_.:-]*$","maxLength":128},
+    "hash": {"type":"string","pattern":"^[a-f0-9]{64}$","maxLength":64},
+    "utc": {"type":"string","format":"date-time","pattern":"Z$"},
+    "scope": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*/[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$",
+      "maxLength": 192
+    },
+    "status": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {"result":{"const":"not_applicable"}},
+          "required": ["result"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "result": {"type":"string","enum":["valid","revoked","suspended","stale","unavailable"]},
+            "checkedAt": {"$ref":"#/$defs/utc"},
+            "listId": {"$ref":"#/$defs/id"},
+            "purpose": {"type":"string","enum":["revocation","suspension"]},
+            "version": {
+              "anyOf": [{"type":"integer","minimum":1,"maximum":9007199254740991},{"type":"null"}]
+            }
+          },
+          "required": ["result","checkedAt","listId","purpose","version"],
+          "allOf": [
+            {
+              "if": {
+                "properties": {"result":{"type":"string","enum":["valid","revoked","suspended"]}}
+              },
+              "then": {
+                "properties": {"version":{"type":"integer","minimum":1,"maximum":9007199254740991}}
+              }
+            },
+            {
+              "if": {"properties":{"result":{"const":"revoked"}}},
+              "then": {"properties":{"purpose":{"const":"revocation"}}}
+            },
+            {
+              "if": {"properties":{"result":{"const":"suspended"}}},
+              "then": {"properties":{"purpose":{"const":"suspension"}}}
+            }
+          ]
+        }
+      ]
+    },
+    "screen": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maskCount": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "injectionDetected": {"type":"boolean"},
+        "taintedUntil": {"anyOf":[{"$ref":"#/$defs/utc"},{"type":"null"}]},
+        "outputSha256": {"$ref":"#/$defs/hash"},
+        "canaryVisible": {"type":"boolean"}
+      },
+      "required": ["maskCount","injectionDetected","taintedUntil","outputSha256","canaryVisible"],
+      "allOf": [
+        {
+          "if": {"properties":{"injectionDetected":{"const":true}}},
+          "then": {"properties":{"taintedUntil":{"$ref":"#/$defs/utc"}}},
+          "else": {"properties":{"taintedUntil":{"type":"null"}}}
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties":{"seq":{"const":1}}},
+      "then": {
+        "properties": {
+          "prevHash": {"const":"0000000000000000000000000000000000000000000000000000000000000000"}
+        }
+      }
+    },
+    {
+      "if": {"properties":{"door":{"const":"mcp_agent"}}},
+      "then": {"properties":{"agentId":{"$ref":"#/$defs/id"},"manifestSha256":{"$ref":"#/$defs/hash"}}},
+      "else": {"properties":{"agentId":{"type":"null"},"manifestSha256":{"type":"null"}}}
+    },
+    {
+      "if": {"properties":{"verdict":{"const":"allow"}}},
+      "then": {
+        "properties": {
+          "connectorState": {"type":"string","enum":["pending","succeeded","failed"]},
+          "riskTier": {"type":"string","enum":["R0","R1","R2"]}
+        }
+      },
+      "else": {"properties":{"connectorState":{"const":"not_called"},"grantId":{"type":"null"}}}
+    },
+    {
+      "if": {"properties":{"verdict":{"const":"ask"}}},
+      "then": {
+        "properties": {
+          "askId": {"$ref":"#/$defs/id"},
+          "answer": {"type":"null"},
+          "riskTier": {"type":"string","enum":["R0","R1","R2"]}
+        }
+      }
+    },
+    {
+      "if": {"properties":{"ruleId":{"const":"GRANT"}}},
+      "then": {
+        "properties": {
+          "verdict": {"const":"allow"},
+          "grantId": {"$ref":"#/$defs/id"},
+          "askId": {"$ref":"#/$defs/id"},
+          "answer": {"const":"approved"}
+        }
+      },
+      "else": {"properties":{"grantId":{"type":"null"}}}
+    },
+    {
+      "if": {"properties":{"ruleId":{"const":"ASK-DENIED"}}},
+      "then": {
+        "properties": {"verdict":{"const":"deny"},"askId":{"$ref":"#/$defs/id"},"answer":{"const":"denied"}}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ruleId": {"not":{"type":"string","enum":["GRANT","ASK-DENIED"]}},
+          "verdict": {"not":{"const":"ask"}}
+        }
+      },
+      "then": {"properties":{"answer":{"type":"null"},"askId":{"type":"null"}}}
+    },
+    {
+      "if": {"properties":{"riskTier":{"type":"null"}}},
+      "then": {"properties":{"verdict":{"const":"deny"}}}
+    },
+    {
+      "if": {"properties":{"riskTier":{"const":"R3"}}},
+      "then": {"properties":{"verdict":{"const":"deny"}}}
+    },
+    {
+      "if": {"properties":{"riskTier":{"const":"R2"},"verdict":{"const":"allow"}}},
+      "then": {"properties":{"ruleId":{"const":"GRANT"}}}
+    },
+    {
+      "if": {"properties":{"connectorState":{"const":"succeeded"}}},
+      "then": {"properties":{"screening":{"$ref":"#/$defs/screen"}}},
+      "else": {"properties":{"screening":{"type":"null"},"effectRef":{"type":"null"}}}
+    },
+    {
+      "if": {"properties":{"mode":{"const":"real_read_only"},"verdict":{"const":"allow"}}},
+      "then": {"properties":{"riskTier":{"const":"R0"}}}
+    },
+    {
+      "if": {"properties":{"testHarnessFlag":{"const":true}}},
+      "then": {"properties":{"mode":{"const":"mock"}}}
+    },
+    {
+      "if": {
+        "properties": {
+          "vcStatusCheck": {
+            "type": "object",
+            "properties": {"result":{"type":"string","enum":["revoked","suspended","stale","unavailable"]}}
+          }
+        }
+      },
+      "then": {"properties":{"verdict":{"const":"deny"}}}
+    },
+    {
+      "if": {"properties":{"verdict":{"const":"allow"}}},
+      "then": {"properties":{"ruleId":{"type":"string","enum":["TIER-R0","TIER-R1","GRANT"]}}}
+    },
+    {
+      "if": {"properties":{"verdict":{"const":"ask"}}},
+      "then": {
+        "properties": {"ruleId":{"type":"string","enum":["TAINT-02","TIER-R2","TAINT-01","DATA-01"]}}
+      }
+    },
+    {
+      "if": {"properties":{"ruleId":{"const":"TIER-R0"}}},
+      "then": {"properties":{"verdict":{"const":"allow"},"riskTier":{"const":"R0"}}}
+    },
+    {
+      "if": {"properties":{"ruleId":{"const":"TIER-R1"}}},
+      "then": {"properties":{"verdict":{"const":"allow"},"riskTier":{"const":"R1"}}}
+    },
+    {
+      "if": {"properties":{"ruleId":{"const":"TIER-R2"}}},
+      "then": {"properties":{"verdict":{"const":"ask"},"riskTier":{"const":"R2"}}}
+    },
+    {
+      "if": {"properties":{"ruleId":{"const":"TIER-R3"}}},
+      "then": {"properties":{"verdict":{"const":"deny"},"riskTier":{"const":"R3"}}}
+    },
+    {
+      "if": {"properties":{"ruleId":{"const":"TIER-00"}}},
+      "then": {"properties":{"verdict":{"const":"deny"},"riskTier":{"type":"null"}}}
+    },
+    {
+      "if": {"properties":{"ruleId":{"const":"TAINT-02"}}},
+      "then": {"properties":{"verdict":{"const":"ask"},"riskTier":{"const":"R0"}}}
+    },
+    {
+      "if": {"properties":{"ruleId":{"type":"string","enum":["TAINT-01","DATA-01"]}}},
+      "then": {"properties":{"verdict":{"const":"ask"},"riskTier":{"const":"R1"}}}
+    }
+  ],
+  "examples": [
+    {
+      "tenantId": "TEN-HES",
+      "seq": 1,
+      "prevHash": "0000000000000000000000000000000000000000000000000000000000000000",
+      "entryHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "at": "2026-12-11T18:00:00Z",
+      "callId": "CALL-1",
+      "door": "mcp_agent",
+      "runId": "RUN-1",
+      "agentId": "AG-0012",
+      "ownerId": "DGID-0012",
+      "manifestSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "policySha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "tool": "read_claim",
+      "scope": "supplier-claims/read:sd_claim",
+      "riskTier": "R0",
+      "argsSha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "verdict": "allow",
+      "ruleId": "TIER-R0",
+      "vcStatusCheck": {"result":"not_applicable"},
+      "askId": null,
+      "grantId": null,
+      "answer": null,
+      "screening": {
+        "maskCount": 1,
+        "injectionDetected": false,
+        "taintedUntil": null,
+        "outputSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "canaryVisible": false
+      },
+      "connectorState": "succeeded",
+      "mode": "mock",
+      "testHarnessFlag": true,
+      "effectRef": null
+    }
+  ]
+}

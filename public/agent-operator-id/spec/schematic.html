@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://www.tier4intelligence.com/agent-operator-id/spec/schematic.html">
+<link rel="icon" href="assets/dutygraph-symbol-on-dark.svg">
+<meta name="description" content="Explore how the proposed DutyGraph operator permit, agent identity and policy gateway fit together.">
+<title>DutyGraph ID · Engineering schematic</title><style>
+@font-face{font-family:"Newsreader";src:url("../assets/fonts/newsreader-latin-300-normal.woff2") format("woff2");font-style:normal;font-weight:300;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("../assets/fonts/newsreader-latin-400-normal.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("../assets/fonts/newsreader-latin-300-italic.woff2") format("woff2");font-style:italic;font-weight:300;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("../assets/fonts/dm-sans-latin-300-normal.woff2") format("woff2");font-style:normal;font-weight:300;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("../assets/fonts/dm-sans-latin-400-normal.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("../assets/fonts/dm-sans-latin-500-normal.woff2") format("woff2");font-style:normal;font-weight:500;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("../assets/fonts/dm-sans-latin-600-normal.woff2") format("woff2");font-style:normal;font-weight:600;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("../assets/fonts/dm-sans-latin-700-normal.woff2") format("woff2");font-style:normal;font-weight:700;font-display:swap}
+:root{
+  --night: #0b0d10; --night2: #121418; --night3: #181b21; --nl: rgba(240,238,234,.12);
+  --ivory: #f0eeea; --nm: #a3a5ab; --paper: #f4f2ed; --card: #faf8f4; --paper2: #e9e6df;
+  --ink: #14161a; --im: #5d5f64; --il: rgba(20,22,26,.14); --green: #238636;
+  --glow: #3fb950; --lamp: #e2b57c; --risk: #b4651f; --danger: #c94a3f;
+  --night-block: #ffa69c; --paper-active: #1a6c2b; --paper-block: #962b23; --paper-accent: #804313;
+  --serif: "Newsreader", Georgia, serif; --sans: "DM Sans", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --line:var(--nl);--muted:var(--nm);--accent:var(--lamp);
+  font-family:var(--sans);background:var(--night);color:var(--ivory);
+  font-synthesis:none;-webkit-font-smoothing:antialiased
+}
+*{box-sizing:border-box;min-width:0}
+body,h1,h2,h3,p,pre,ol{margin:0}
+body{font:400 16px/1.52 var(--sans);overflow-wrap:anywhere}
+a,button{color:inherit;text-decoration:none}
+button{cursor:pointer;background:none;border:0;text-align:left;font:inherit;padding:0}
+a:focus-visible,button:focus-visible,pre:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{width:min(1200px,88%);margin:auto}
+.top,.heading,.row,.legend,nav,.wordmark,.choices,.actions{display:flex;align-items:center;gap:16px}
+.top,.row,.heading{justify-content:space-between}
+.top{height:78px;border-bottom:1px solid var(--line)}
+.wordmark{font-size:22px;font-weight:600;letter-spacing:-.05em;gap:8px}
+nav{gap:30px;font-size:14px;color:#c5c6ca}
+nav a:hover,footer a:hover{text-decoration:underline;text-underline-offset:5px}
+.hero{position:relative;display:grid;grid-template-columns:1.85fr 1fr;align-items:center;gap:24px;padding:60px 0 56px}
+.label,.badge,.mono,.kicker,small{font:500 12px/1.5 var(--mono);letter-spacing:.085em;text-transform:uppercase}
+.label{color:var(--accent);font-weight:600;letter-spacing:.13em}
+h1,h2,h3{font:300 clamp(43px,4.4vw,64px)/1.04 var(--serif);letter-spacing:-.04em;text-wrap:balance}
+h1{font-size:clamp(58px,6.35vw,94px);line-height:1.02;margin:25px 0 16px;letter-spacing:-.048em}
+em{font-weight:300}
+p,small,.muted,.kicker{color:var(--muted)}
+.hero p{max-width:610px;font-size:19px;line-height:1.5;color:#bebfc4}
+.legend{flex-wrap:wrap;gap:10px 22px;margin-top:32px}
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.065em;color:inherit;white-space:nowrap}
+.badge:before{content:"";display:block;width:8px;height:8px;background:currentColor;border:1px solid currentColor}
+.s1:before{background:linear-gradient(135deg,currentColor 50%,transparent 51%)}
+.s2:before{background:transparent;transform:rotate(45deg)}
+.s3:before{border-radius:50%;background:none;border-style:dashed}
+.plate{position:relative;padding:12px;justify-self:end;width:100%;max-width:394px;aspect-ratio:1;color:var(--lamp);background:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:10% 10%;background-position:center}
+.plate img{width:100%;display:block;opacity:.7}
+.tick{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-start;line-height:1;color:#96989d;font-family:var(--mono)}
+.tick:last-child{align-items:end}
+section{padding:78px 0;border-top:1px solid var(--line)}
+#system{background:var(--night2);padding-top:62px}
+.paper{background:var(--paper);color:var(--ink);--line:#cccac4;--muted:#51545a;--accent:var(--ink)}
+.heading{margin-bottom:38px;align-items:end;gap:30px}
+.heading p{max-width:350px;margin-bottom:5px}
+h2{margin-top:18px}
+h3{font-size:clamp(32px,3vw,44px);margin:20px 0 12px}
+.split,.inspector,.trace{display:grid;grid-template-columns:1fr 1fr;gap:32px}
+.stack{display:grid;align-content:start;gap:10px}
+.layer,.scenario,.tab,.choice{border:1px solid var(--line);border-radius:3px}
+.layer,.scenario{display:flex;align-items:center;gap:18px;position:relative;padding:18px 22px;font-size:18px;font-weight:500;min-height:70px}
+.layer:not(:last-child):after{position:absolute;content:"";height:11px;bottom:-11px;left:31px;border-left:1px solid #686a71}
+.layer .icon:last-child{margin-left:auto}
+.icon{flex:none;width:22px;height:22px}
+.layer .mono,.scenario .mono{color:var(--muted)}
+button:hover{background:#ffffff0a}
+button[aria-pressed=true]{border-color:var(--glow);background:#14251b}
+.layer[aria-pressed=true] .icon,.layer[aria-pressed=true] .mono{color:var(--glow)}
+.panel,.code{border:1px solid var(--line);border-radius:4px;background:var(--night);padding:30px}
+#detail{display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.route{border-block:1px solid var(--line);padding:18px 0;display:grid;gap:10px}
+.route div{display:grid;grid-template-columns:75px 1fr;gap:10px;font-size:15px}
+.route small{padding-top:3px}
+.ref,code,pre,.gate{font:400 14px/1.55 var(--mono)}
+.ref{color:var(--accent);margin-top:13px}
+.tabs,.scenarios{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:22px}
+.tab,.choice{font-size:15px;padding:15px 17px;font-weight:600}
+.tab span,.scenario span{display:block}
+.tab span{font-weight:400;font-size:14px;margin-top:4px}
+.paper button:hover{background:var(--paper2)}
+.paper button[aria-pressed=true],.paper button[aria-selected=true]{background:var(--card);border-color:var(--ink);color:var(--ink);box-shadow:inset 0 -3px var(--ink)}
+.inspector{grid-template-columns:.86fr 1.14fr;gap:0;background:var(--card);border:1px solid var(--line);border-radius:4px}
+.brief{padding:36px}
+.brief p{font-size:17px}
+.fact{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.code{background:var(--night2);padding:0}
+.paper .code{border:0;border-left:1px solid var(--line);background:#eeece6;border-radius:0}
+.code .row{padding:15px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:6px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:22px;max-height:470px;overflow:auto;tab-size:2;font-size:13px}
+pre:focus-visible{outline-offset:-4px}
+.key{color:#abc8dc}
+.paper .key{color:#234d6b}
+.choices,.actions{flex-wrap:wrap;gap:8px}
+.choice{padding:10px 15px;min-height:44px;font-size:14px}
+#switches{margin:24px 0 16px}
+.bits{display:grid;grid-template-columns:repeat(8,1fr);margin:20px 0}
+.bits div{text-align:center;border-block:1px solid var(--line);padding:8px 0;font:20px var(--mono)}
+.bits small{display:block;font-size:11px;letter-spacing:0}
+.bits .current{outline:2px solid var(--ink);background:var(--paper2)}
+.scenarios{grid-template-columns:repeat(5,1fr)}
+.scenario{display:block;font-size:16px;line-height:1.35;min-height:108px;padding:16px}
+.scenario .mono{margin-bottom:9px}
+.scenario[aria-pressed=true] .mono,.pass b{color:#76d88b}
+.summary{display:grid;grid-template-columns:1fr 1.6fr;align-items:center;padding:24px 0 30px;gap:24px}
+.summary h3{margin:0}
+.gate{display:grid;align-items:center;grid-template-columns:30px 1fr auto;min-height:45px;border-top:1px solid var(--line);gap:6px}
+.gate b{font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.gate:last-child{border-bottom:1px solid var(--line)}
+.ask b{color:var(--lamp)}
+.deny b{color:#ff998b}
+.skipped{color:var(--nm)}
+#events{padding:14px 18px 0}
+#event{max-height:431px}
+#caseInfo{margin-top:18px;font-size:14px}
+#filters{margin-bottom:28px}
+table{border-collapse:collapse;width:100%;text-align:left}
+th,td{padding:18px 14px 18px 0;vertical-align:top;border-bottom:1px solid var(--line);font-size:15px}
+th{font:500 12px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+td:first-child{font-weight:600}
+td .badge{display:flex;color:var(--ink);margin:3px 0}
+#stages td:first-child{width:25%}
+#stages td:nth-child(2){width:20%}
+#stages td:nth-child(3){width:14%}
+#stages .mono{margin-right:12px;color:var(--muted)}
+#decisions td:first-child{width:25%}
+#decisions td+td{color:#c4c5c9}
+
+
+
+footer{padding:26px 0;border-top:1px solid var(--line);font-size:14px;color:var(--nm)}
+footer a{flex:none;color:var(--ivory)}
+@media(max-width:1060px){
+.wrap{width:92%}.layer{font-size:16px;padding:15px;gap:10px}.layer:not(:last-child):after{left:22px}
+.heading p{max-width:280px}.tab,.scenario{padding:12px}.split,.trace{gap:18px}.brief,.panel{padding:22px}
+}
+@media(max-width:850px){
+.top{height:auto;flex-wrap:wrap;padding:18px 0}nav{gap:18px;flex-wrap:wrap}.hero{grid-template-columns:1fr 30%;gap:12px;padding:44px 0}h1{font-size:6.9vw}
+.heading{align-items:start;flex-direction:column;gap:12px;margin-bottom:26px}.heading p{max-width:100%}
+.split,.trace,.inspector{grid-template-columns:1fr}.paper .code{border:0;border-top:1px solid var(--line)}
+.scenarios{grid-template-columns:repeat(3,1fr)}.scenario{min-height:92px}.tabs{grid-template-columns:repeat(2,1fr)}
+section,#system{padding:52px 0}.hero p{font-size:17px}
+}
+@media(max-width:620px){
+.wrap{width:90%}.hero{display:block;padding:40px 0}.plate{width:130px;position:absolute;right:0;top:16px;opacity:.24;z-index:0}
+.hero>div:first-child{position:relative;z-index:1}.hero .label{max-width:210px}h1{font-size:clamp(42px,10.5vw,60px)}h2{font-size:39px}
+nav{gap:6px 10px;font-size:12px;width:100%;justify-content:space-between}nav a{padding:9px 0}.top{gap:8px;padding-bottom:10px}.legend{display:grid;grid-template-columns:max-content 1fr;gap:12px 24px}.hero em{display:block}.hero .plate{width:102px;top:4px}.stack{gap:8px}.layer{min-height:60px;gap:12px;padding:12px}.layer .icon:last-child{display:none}
+.tabs,.scenarios{grid-template-columns:1fr 1fr}.scenario:last-child{grid-column:1/-1;min-height:64px}
+.summary{grid-template-columns:1fr;gap:15px}.summary{padding:8px 0 26px}
+.summary h3{font-size:30px}.panel,.brief,pre{padding:17px}.tab,.scenario{font-size:14px}.tab span{font-size:13px}.choice{font-size:13px;padding:10px}
+.route div{grid-template-columns:1fr;gap:4px}.row{flex-wrap:wrap}.gate{font-size:13px;grid-template-columns:22px 1fr auto}
+table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+tr{border-top:1px solid var(--line);padding:16px 0}td{width:100%!important;border:0;padding:4px 0}
+td .badge{display:inline-flex;margin-right:16px}#stages td:nth-child(3):before{content:"Depends on · ";color:var(--muted)}
+}
+</style></head>
+<body id="overview"><header class="wrap top"><a class="wordmark" href="/agent-operator-id/spec/" aria-label="DutyGraph technical specification"><img width="28" height="27" src="assets/dutygraph-symbol-on-dark.svg" alt="">DutyGraph</a><nav aria-label="Jump to a lab"><a href="#system">System</a><a href="#credentials">Credentials</a><a href="#gateway">Gateway</a><a href="#roadmap">Build order</a><a href="#decisions">Decisions</a></nav></header>
+<main><div class="wrap hero"><div><div class="label"><a href="/agent-operator-id/spec/">← Technical spec</a> · Engineering schematic</div>
+<h1>How DutyGraph ID<br>&amp; Agent ID <em>fit together.</em></h1>
+<p>Every agent answers to a named person. Follow one permission from a work identity to a tool call and its audit trail.</p>
+<div class="legend" aria-label="Architecture status"><span class="badge s0">BUILT</span><span class="badge s1">DESIGNED</span><span class="badge s2">NEW ARCHITECTURE</span><span class="badge s3">IDEA</span></div></div>
+<div class="plate" aria-hidden="true"><div class="tick">+<span>+</span></div><img alt="" src="data:image/svg+xml;base64,PHN2ZyBjbGFzcz0iZW5ncmF2ZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2aWV3Qm94PSItMjYwIC0yNjAgNTIwIDUyMCIgYXJpYS1oaWRkZW49InRydWUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2UyYjU3YyI+CjxjaXJjbGUgcj0iMjU0IiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIHI9IjI0OCIvPjxwYXRoIGQ9Ik0wIC0yNDVMMCAtMjIyTTQuMjggLTI0NC45Nkw0LjE1IC0yMzcuOTZNOC41NSAtMjQ0Ljg1TDguMzEgLTIzNy44Nk0xMi44MiAtMjQ0LjY2TDEyLjQ2IC0yMzcuNjdNMTcuMDkgLTI0NC40TDE2LjYgLTIzNy40Mk0yMS4zNSAtMjQ0LjA3TDE5Ljk2IC0yMjguMTNNMjUuNjEgLTI0My42NkwyNC44OCAtMjM2LjdNMjkuODYgLTI0My4xN0wyOSAtMjM2LjIzTTM0LjEgLTI0Mi42MkwzMy4xMiAtMjM1LjY4TTM4LjMzIC0yNDEuOThMMzcuMjMgLTIzNS4wN000Mi41NCAtMjQxLjI4TDM4LjU1IC0yMTguNjNNNDYuNzUgLTI0MC41TDQ1LjQxIC0yMzMuNjNNNTAuOTQgLTIzOS42NUw0OS40OCAtMjMyLjhNNTUuMTEgLTIzOC43Mkw1My41NCAtMjMxLjlNNTkuMjcgLTIzNy43Mkw1Ny41OCAtMjMwLjkzTTYzLjQxIC0yMzYuNjVMNTkuMjcgLTIyMS4yTTY3LjUzIC0yMzUuNTFMNjUuNiAtMjI4Ljc4TTcxLjYzIC0yMzQuMjlMNjkuNTggLTIyNy42TTc1LjcxIC0yMzMuMDFMNzMuNTUgLTIyNi4zNU03OS43NiAtMjMxLjY1TDc3LjQ5IC0yMjUuMDNNODMuNzkgLTIzMC4yMkw3NS45MyAtMjA4LjYxTTg3LjggLTIyOC43M0w4NS4yOSAtMjIyLjE5TTkxLjc4IC0yMjcuMTZMODkuMTYgLTIyMC42N005NS43MyAtMjI1LjUyTDkyLjk5IC0yMTkuMDhNOTkuNjUgLTIyMy44Mkw5Ni44IC0yMTcuNDJNMTAzLjU0IC0yMjIuMDVMOTYuNzggLTIwNy41NE0xMDcuNCAtMjIwLjJMMTA0LjMzIC0yMTMuOTFNMTExLjIzIC0yMTguM0wxMDguMDUgLTIxMi4wNk0xMTUuMDIgLTIxNi4zMkwxMTEuNzMgLTIxMC4xNE0xMTguNzggLTIxNC4yOEwxMTUuMzggLTIwOC4xNk0xMjIuNSAtMjEyLjE4TDExMSAtMTkyLjI2TTEyNi4xOCAtMjEwLjAxTDEyMi41OCAtMjA0LjAxTTEyOS44MyAtMjA3Ljc3TDEyNi4xMiAtMjAxLjg0TTEzMy40NCAtMjA1LjQ3TDEyOS42MiAtMTk5LjZNMTM3IC0yMDMuMTFMMTMzLjA5IC0xOTcuMzFNMTQwLjUzIC0yMDAuNjlMMTMxLjM1IC0xODcuNTlNMTQ0LjAxIC0xOTguMjFMMTM5Ljg5IC0xOTIuNTVNMTQ3LjQ0IC0xOTUuNjdMMTQzLjIzIC0xOTAuMDhNMTUwLjg0IC0xOTMuMDZMMTQ2LjUzIC0xODcuNTVNMTU0LjE4IC0xOTAuNEwxNDkuNzggLTE4NC45Nk0xNTcuNDggLTE4Ny42OEwxNDIuNyAtMTcwLjA2TTE2MC43MyAtMTg0LjlMMTU2LjE0IC0xNzkuNjJNMTYzLjk0IC0xODIuMDdMMTU5LjI1IC0xNzYuODdNMTY3LjA5IC0xNzkuMThMMTYyLjMyIC0xNzQuMDZNMTcwLjE5IC0xNzYuMjRMMTY1LjMzIC0xNzEuMk0xNzMuMjQgLTE3My4yNEwxNjEuOTMgLTE2MS45M00xNzYuMjQgLTE3MC4xOUwxNzEuMiAtMTY1LjMzTTE3OS4xOCAtMTY3LjA5TDE3NC4wNiAtMTYyLjMyTTE4Mi4wNyAtMTYzLjk0TDE3Ni44NyAtMTU5LjI1TTE4NC45IC0xNjAuNzNMMTc5LjYyIC0xNTYuMTRNMTg3LjY4IC0xNTcuNDhMMTcwLjA2IC0xNDIuN00xOTAuNCAtMTU0LjE4TDE4NC45NiAtMTQ5Ljc4TTE5My4wNiAtMTUwLjg0TDE4Ny41NSAtMTQ2LjUzTTE5NS42NyAtMTQ3LjQ0TDE5MC4wOCAtMTQzLjIzTTE5OC4yMSAtMTQ0LjAxTDE5Mi41NSAtMTM5Ljg5TTIwMC42OSAtMTQwLjUzTDE4Ny41OSAtMTMxLjM1TTIwMy4xMSAtMTM3TDE5Ny4zMSAtMTMzLjA5TTIwNS40NyAtMTMzLjQ0TDE5OS42IC0xMjkuNjJNMjA3Ljc3IC0xMjkuODNMMjAxLjg0IC0xMjYuMTJNMjEwLjAxIC0xMjYuMThMMjA0LjAxIC0xMjIuNThNMjEyLjE4IC0xMjIuNUwxOTIuMjYgLTExMU0yMTQuMjggLTExOC43OEwyMDguMTYgLTExNS4zOE0yMTYuMzIgLTExNS4wMkwyMTAuMTQgLTExMS43M00yMTguMyAtMTExLjIzTDIxMi4wNiAtMTA4LjA1TTIyMC4yIC0xMDcuNEwyMTMuOTEgLTEwNC4zM00yMjIuMDUgLTEwMy41NEwyMDcuNTQgLTk2Ljc4TTIyMy44MiAtOTkuNjVMMjE3LjQyIC05Ni44TTIyNS41MiAtOTUuNzNMMjE5LjA4IC05Mi45OU0yMjcuMTYgLTkxLjc4TDIyMC42NyAtODkuMTZNMjI4LjczIC04Ny44TDIyMi4xOSAtODUuMjlNMjMwLjIyIC04My43OUwyMDguNjEgLTc1LjkzTTIzMS42NSAtNzkuNzZMMjI1LjAzIC03Ny40OU0yMzMuMDEgLTc1LjcxTDIyNi4zNSAtNzMuNTVNMjM0LjI5IC03MS42M0wyMjcuNiAtNjkuNThNMjM1LjUxIC02Ny41M0wyMjguNzggLTY1LjZNMjM2LjY1IC02My40MUwyMjEuMiAtNTkuMjdNMjM3LjcyIC01OS4yN0wyMzAuOTMgLTU3LjU4TTIzOC43MiAtNTUuMTFMMjMxLjkgLTUzLjU0TTIzOS42NSAtNTAuOTRMMjMyLjggLTQ5LjQ4TTI0MC41IC00Ni43NUwyMzMuNjMgLTQ1LjQxTTI0MS4yOCAtNDIuNTRMMjE4LjYzIC0zOC41NU0yNDEuOTggLTM4LjMzTDIzNS4wNyAtMzcuMjNNMjQyLjYyIC0zNC4xTDIzNS42OCAtMzMuMTJNMjQzLjE3IC0yOS44NkwyMzYuMjMgLTI5TTI0My42NiAtMjUuNjFMMjM2LjcgLTI0Ljg4TTI0NC4wNyAtMjEuMzVMMjI4LjEzIC0xOS45Nk0yNDQuNCAtMTcuMDlMMjM3LjQyIC0xNi42TTI0NC42NiAtMTIuODJMMjM3LjY3IC0xMi40Nk0yNDQuODUgLTguNTVMMjM3Ljg2IC04LjMxTTI0NC45NiAtNC4yOEwyMzcuOTYgLTQuMTVNMjQ1IDBMMjIyIDBNMjQ0Ljk2IDQuMjhMMjM3Ljk2IDQuMTVNMjQ0Ljg1IDguNTVMMjM3Ljg2IDguMzFNMjQ0LjY2IDEyLjgyTDIzNy42NyAxMi40Nk0yNDQuNCAxNy4wOUwyMzcuNDIgMTYuNk0yNDQuMDcgMjEuMzVMMjI4LjEzIDE5Ljk2TTI0My42NiAyNS42MUwyMzYuNyAyNC44OE0yNDMuMTcgMjkuODZMMjM2LjIzIDI5TTI0Mi42MiAzNC4xTDIzNS42OCAzMy4xMk0yNDEuOTggMzguMzNMMjM1LjA3IDM3LjIzTTI0MS4yOCA0Mi41NEwyMTguNjMgMzguNTVNMjQwLjUgNDYuNzVMMjMzLjYzIDQ1LjQxTTIzOS42NSA1MC45NEwyMzIuOCA0OS40OE0yMzguNzIgNTUuMTFMMjMxLjkgNTMuNTRNMjM3LjcyIDU5LjI3TDIzMC45MyA1Ny41OE0yMzYuNjUgNjMuNDFMMjIxLjIgNTkuMjdNMjM1LjUxIDY3LjUzTDIyOC43OCA2NS42TTIzNC4yOSA3MS42M0wyMjcuNiA2OS41OE0yMzMuMDEgNzUuNzFMMjI2LjM1IDczLjU1TTIzMS42NSA3OS43NkwyMjUuMDMgNzcuNDlNMjMwLjIyIDgzLjc5TDIwOC42MSA3NS45M00yMjguNzMgODcuOEwyMjIuMTkgODUuMjlNMjI3LjE2IDkxLjc4TDIyMC42NyA4OS4xNk0yMjUuNTIgOTUuNzNMMjE5LjA4IDkyLjk5TTIyMy44MiA5OS42NUwyMTcuNDIgOTYuOE0yMjIuMDUgMTAzLjU0TDIwNy41NCA5Ni43OE0yMjAuMiAxMDcuNEwyMTMuOTEgMTA0LjMzTTIxOC4zIDExMS4yM0wyMTIuMDYgMTA4LjA1TTIxNi4zMiAxMTUuMDJMMjEwLjE0IDExMS43M00yMTQuMjggMTE4Ljc4TDIwOC4xNiAxMTUuMzhNMjEyLjE4IDEyMi41TDE5Mi4yNiAxMTFNMjEwLjAxIDEyNi4xOEwyMDQuMDEgMTIyLjU4TTIwNy43NyAxMjkuODNMMjAxLjg0IDEyNi4xMk0yMDUuNDcgMTMzLjQ0TDE5OS42IDEyOS42Mk0yMDMuMTEgMTM3TDE5Ny4zMSAxMzMuMDlNMjAwLjY5IDE0MC41M0wxODcuNTkgMTMxLjM1TTE5OC4yMSAxNDQuMDFMMTkyLjU1IDEzOS44OU0xOTUuNjcgMTQ3LjQ0TDE5MC4wOCAxNDMuMjNNMTkzLjA2IDE1MC44NEwxODcuNTUgMTQ2LjUzTTE5MC40IDE1NC4xOEwxODQuOTYgMTQ5Ljc4TTE4Ny42OCAxNTcuNDhMMTcwLjA2IDE0Mi43TTE4NC45IDE2MC43M0wxNzkuNjIgMTU2LjE0TTE4Mi4wNyAxNjMuOTRMMTc2Ljg3IDE1OS4yNU0xNzkuMTggMTY3LjA5TDE3NC4wNiAxNjIuMzJNMTc2LjI0IDE3MC4xOUwxNzEuMiAxNjUuMzNNMTczLjI0IDE3My4yNEwxNjEuOTMgMTYxLjkzTTE3MC4xOSAxNzYuMjRMMTY1LjMzIDE3MS4yTTE2Ny4wOSAxNzkuMThMMTYyLjMyIDE3NC4wNk0xNjMuOTQgMTgyLjA3TDE1OS4yNSAxNzYuODdNMTYwLjczIDE4NC45TDE1Ni4xNCAxNzkuNjJNMTU3LjQ4IDE4Ny42OEwxNDIuNyAxNzAuMDZNMTU0LjE4IDE5MC40TDE0OS43OCAxODQuOTZNMTUwLjg0IDE5My4wNkwxNDYuNTMgMTg3LjU1TTE0Ny40NCAxOTUuNjdMMTQzLjIzIDE5MC4wOE0xNDQuMDEgMTk4LjIxTDEzOS44OSAxOTIuNTVNMTQwLjUzIDIwMC42OUwxMzEuMzUgMTg3LjU5TTEzNyAyMDMuMTFMMTMzLjA5IDE5Ny4zMU0xMzMuNDQgMjA1LjQ3TDEyOS42MiAxOTkuNk0xMjkuODMgMjA3Ljc3TDEyNi4xMiAyMDEuODRNMTI2LjE4IDIxMC4wMUwxMjIuNTggMjA0LjAxTTEyMi41IDIxMi4xOEwxMTEgMTkyLjI2TTExOC43OCAyMTQuMjhMMTE1LjM4IDIwOC4xNk0xMTUuMDIgMjE2LjMyTDExMS43MyAyMTAuMTRNMTExLjIzIDIxOC4zTDEwOC4wNSAyMTIuMDZNMTA3LjQgMjIwLjJMMTA0LjMzIDIxMy45MU0xMDMuNTQgMjIyLjA1TDk2Ljc4IDIwNy41NE05OS42NSAyMjMuODJMOTYuOCAyMTcuNDJNOTUuNzMgMjI1LjUyTDkyLjk5IDIxOS4wOE05MS43OCAyMjcuMTZMODkuMTYgMjIwLjY3TTg3LjggMjI4LjczTDg1LjI5IDIyMi4xOU04My43OSAyMzAuMjJMNzUuOTMgMjA4LjYxTTc5Ljc2IDIzMS42NUw3Ny40OSAyMjUuMDNNNzUuNzEgMjMzLjAxTDczLjU1IDIyNi4zNU03MS42MyAyMzQuMjlMNjkuNTggMjI3LjZNNjcuNTMgMjM1LjUxTDY1LjYgMjI4Ljc4TTYzLjQxIDIzNi42NUw1OS4yNyAyMjEuMk01OS4yNyAyMzcuNzJMNTcuNTggMjMwLjkzTTU1LjExIDIzOC43Mkw1My41NCAyMzEuOU01MC45NCAyMzkuNjVMNDkuNDggMjMyLjhNNDYuNzUgMjQwLjVMNDUuNDEgMjMzLjYzTTQyLjU0IDI0MS4yOEwzOC41NSAyMTguNjNNMzguMzMgMjQxLjk4TDM3LjIzIDIzNS4wN00zNC4xIDI0Mi42MkwzMy4xMiAyMzUuNjhNMjkuODYgMjQzLjE3TDI5IDIzNi4yM00yNS42MSAyNDMuNjZMMjQuODggMjM2LjdNMjEuMzUgMjQ0LjA3TDE5Ljk2IDIyOC4xM00xNy4wOSAyNDQuNEwxNi42IDIzNy40Mk0xMi44MiAyNDQuNjZMMTIuNDYgMjM3LjY3TTguNTUgMjQ0Ljg1TDguMzEgMjM3Ljg2TTQuMjggMjQ0Ljk2TDQuMTUgMjM3Ljk2TTAgMjQ1TDAgMjIyTS00LjI4IDI0NC45NkwtNC4xNSAyMzcuOTZNLTguNTUgMjQ0Ljg1TC04LjMxIDIzNy44Nk0tMTIuODIgMjQ0LjY2TC0xMi40NiAyMzcuNjdNLTE3LjA5IDI0NC40TC0xNi42IDIzNy40Mk0tMjEuMzUgMjQ0LjA3TC0xOS45NiAyMjguMTNNLTI1LjYxIDI0My42NkwtMjQuODggMjM2LjdNLTI5Ljg2IDI0My4xN0wtMjkgMjM2LjIzTS0zNC4xIDI0Mi42MkwtMzMuMTIgMjM1LjY4TS0zOC4zMyAyNDEuOThMLTM3LjIzIDIzNS4wN00tNDIuNTQgMjQxLjI4TC0zOC41NSAyMTguNjNNLTQ2Ljc1IDI0MC41TC00NS40MSAyMzMuNjNNLTUwLjk0IDIzOS42NUwtNDkuNDggMjMyLjhNLTU1LjExIDIzOC43MkwtNTMuNTQgMjMxLjlNLTU5LjI3IDIzNy43MkwtNTcuNTggMjMwLjkzTS02My40MSAyMzYuNjVMLTU5LjI3IDIyMS4yTS02Ny41MyAyMzUuNTFMLTY1LjYgMjI4Ljc4TS03MS42MyAyMzQuMjlMLTY5LjU4IDIyNy42TS03NS43MSAyMzMuMDFMLTczLjU1IDIyNi4zNU0tNzkuNzYgMjMxLjY1TC03Ny40OSAyMjUuMDNNLTgzLjc5IDIzMC4yMkwtNzUuOTMgMjA4LjYxTS04Ny44IDIyOC43M0wtODUuMjkgMjIyLjE5TS05MS43OCAyMjcuMTZMLTg5LjE2IDIyMC42N00tOTUuNzMgMjI1LjUyTC05Mi45OSAyMTkuMDhNLTk5LjY1IDIyMy44MkwtOTYuOCAyMTcuNDJNLTEwMy41NCAyMjIuMDVMLTk2Ljc4IDIwNy41NE0tMTA3LjQgMjIwLjJMLTEwNC4zMyAyMTMuOTFNLTExMS4yMyAyMTguM0wtMTA4LjA1IDIxMi4wNk0tMTE1LjAyIDIxNi4zMkwtMTExLjczIDIxMC4xNE0tMTE4Ljc4IDIxNC4yOEwtMTE1LjM4IDIwOC4xNk0tMTIyLjUgMjEyLjE4TC0xMTEgMTkyLjI2TS0xMjYuMTggMjEwLjAxTC0xMjIuNTggMjA0LjAxTS0xMjkuODMgMjA3Ljc3TC0xMjYuMTIgMjAxLjg0TS0xMzMuNDQgMjA1LjQ3TC0xMjkuNjIgMTk5LjZNLTEzNyAyMDMuMTFMLTEzMy4wOSAxOTcuMzFNLTE0MC41MyAyMDAuNjlMLTEzMS4zNSAxODcuNTlNLTE0NC4wMSAxOTguMjFMLTEzOS44OSAxOTIuNTVNLTE0Ny40NCAxOTUuNjdMLTE0My4yMyAxOTAuMDhNLTE1MC44NCAxOTMuMDZMLTE0Ni41MyAxODcuNTVNLTE1NC4xOCAxOTAuNEwtMTQ5Ljc4IDE4NC45Nk0tMTU3LjQ4IDE4Ny42OEwtMTQyLjcgMTcwLjA2TS0xNjAuNzMgMTg0LjlMLTE1Ni4xNCAxNzkuNjJNLTE2My45NCAxODIuMDdMLTE1OS4yNSAxNzYuODdNLTE2Ny4wOSAxNzkuMThMLTE2Mi4zMiAxNzQuMDZNLTE3MC4xOSAxNzYuMjRMLTE2NS4zMyAxNzEuMk0tMTczLjI0IDE3My4yNEwtMTYxLjkzIDE2MS45M00tMTc2LjI0IDE3MC4xOUwtMTcxLjIgMTY1LjMzTS0xNzkuMTggMTY3LjA5TC0xNzQuMDYgMTYyLjMyTS0xODIuMDcgMTYzLjk0TC0xNzYuODcgMTU5LjI1TS0xODQuOSAxNjAuNzNMLTE3OS42MiAxNTYuMTRNLTE4Ny42OCAxNTcuNDhMLTE3MC4wNiAxNDIuN00tMTkwLjQgMTU0LjE4TC0xODQuOTYgMTQ5Ljc4TS0xOTMuMDYgMTUwLjg0TC0xODcuNTUgMTQ2LjUzTS0xOTUuNjcgMTQ3LjQ0TC0xOTAuMDggMTQzLjIzTS0xOTguMjEgMTQ0LjAxTC0xOTIuNTUgMTM5Ljg5TS0yMDAuNjkgMTQwLjUzTC0xODcuNTkgMTMxLjM1TS0yMDMuMTEgMTM3TC0xOTcuMzEgMTMzLjA5TS0yMDUuNDcgMTMzLjQ0TC0xOTkuNiAxMjkuNjJNLTIwNy43NyAxMjkuODNMLTIwMS44NCAxMjYuMTJNLTIxMC4wMSAxMjYuMThMLTIwNC4wMSAxMjIuNThNLTIxMi4xOCAxMjIuNUwtMTkyLjI2IDExMU0tMjE0LjI4IDExOC43OEwtMjA4LjE2IDExNS4zOE0tMjE2LjMyIDExNS4wMkwtMjEwLjE0IDExMS43M00tMjE4LjMgMTExLjIzTC0yMTIuMDYgMTA4LjA1TS0yMjAuMiAxMDcuNEwtMjEzLjkxIDEwNC4zM00tMjIyLjA1IDEwMy41NEwtMjA3LjU0IDk2Ljc4TS0yMjMuODIgOTkuNjVMLTIxNy40MiA5Ni44TS0yMjUuNTIgOTUuNzNMLTIxOS4wOCA5Mi45OU0tMjI3LjE2IDkxLjc4TC0yMjAuNjcgODkuMTZNLTIyOC43MyA4Ny44TC0yMjIuMTkgODUuMjlNLTIzMC4yMiA4My43OUwtMjA4LjYxIDc1LjkzTS0yMzEuNjUgNzkuNzZMLTIyNS4wMyA3Ny40OU0tMjMzLjAxIDc1LjcxTC0yMjYuMzUgNzMuNTVNLTIzNC4yOSA3MS42M0wtMjI3LjYgNjkuNThNLTIzNS41MSA2Ny41M0wtMjI4Ljc4IDY1LjZNLTIzNi42NSA2My40MUwtMjIxLjIgNTkuMjdNLTIzNy43MiA1OS4yN0wtMjMwLjkzIDU3LjU4TS0yMzguNzIgNTUuMTFMLTIzMS45IDUzLjU0TS0yMzkuNjUgNTAuOTRMLTIzMi44IDQ5LjQ4TS0yNDAuNSA0Ni43NUwtMjMzLjYzIDQ1LjQxTS0yNDEuMjggNDIuNTRMLTIxOC42MyAzOC41NU0tMjQxLjk4IDM4LjMzTC0yMzUuMDcgMzcuMjNNLTI0Mi42MiAzNC4xTC0yMzUuNjggMzMuMTJNLTI0My4xNyAyOS44NkwtMjM2LjIzIDI5TS0yNDMuNjYgMjUuNjFMLTIzNi43IDI0Ljg4TS0yNDQuMDcgMjEuMzVMLTIyOC4xMyAxOS45Nk0tMjQ0LjQgMTcuMDlMLTIzNy40MiAxNi42TS0yNDQuNjYgMTIuODJMLTIzNy42NyAxMi40Nk0tMjQ0Ljg1IDguNTVMLTIzNy44NiA4LjMxTS0yNDQuOTYgNC4yOEwtMjM3Ljk2IDQuMTVNLTI0NSAwTC0yMjIgME0tMjQ0Ljk2IC00LjI4TC0yMzcuOTYgLTQuMTVNLTI0NC44NSAtOC41NUwtMjM3Ljg2IC04LjMxTS0yNDQuNjYgLTEyLjgyTC0yMzcuNjcgLTEyLjQ2TS0yNDQuNCAtMTcuMDlMLTIzNy40MiAtMTYuNk0tMjQ0LjA3IC0yMS4zNUwtMjI4LjEzIC0xOS45Nk0tMjQzLjY2IC0yNS42MUwtMjM2LjcgLTI0Ljg4TS0yNDMuMTcgLTI5Ljg2TC0yMzYuMjMgLTI5TS0yNDIuNjIgLTM0LjFMLTIzNS42OCAtMzMuMTJNLTI0MS45OCAtMzguMzNMLTIzNS4wNyAtMzcuMjNNLTI0MS4yOCAtNDIuNTRMLTIxOC42MyAtMzguNTVNLTI0MC41IC00Ni43NUwtMjMzLjYzIC00NS40MU0tMjM5LjY1IC01MC45NEwtMjMyLjggLTQ5LjQ4TS0yMzguNzIgLTU1LjExTC0yMzEuOSAtNTMuNTRNLTIzNy43MiAtNTkuMjdMLTIzMC45MyAtNTcuNThNLTIzNi42NSAtNjMuNDFMLTIyMS4yIC01OS4yN00tMjM1LjUxIC02Ny41M0wtMjI4Ljc4IC02NS42TS0yMzQuMjkgLTcxLjYzTC0yMjcuNiAtNjkuNThNLTIzMy4wMSAtNzUuNzFMLTIyNi4zNSAtNzMuNTVNLTIzMS42NSAtNzkuNzZMLTIyNS4wMyAtNzcuNDlNLTIzMC4yMiAtODMuNzlMLTIwOC42MSAtNzUuOTNNLTIyOC43MyAtODcuOEwtMjIyLjE5IC04NS4yOU0tMjI3LjE2IC05MS43OEwtMjIwLjY3IC04OS4xNk0tMjI1LjUyIC05NS43M0wtMjE5LjA4IC05Mi45OU0tMjIzLjgyIC05OS42NUwtMjE3LjQyIC05Ni44TS0yMjIuMDUgLTEwMy41NEwtMjA3LjU0IC05Ni43OE0tMjIwLjIgLTEwNy40TC0yMTMuOTEgLTEwNC4zM00tMjE4LjMgLTExMS4yM0wtMjEyLjA2IC0xMDguMDVNLTIxNi4zMiAtMTE1LjAyTC0yMTAuMTQgLTExMS43M00tMjE0LjI4IC0xMTguNzhMLTIwOC4xNiAtMTE1LjM4TS0yMTIuMTggLTEyMi41TC0xOTIuMjYgLTExMU0tMjEwLjAxIC0xMjYuMThMLTIwNC4wMSAtMTIyLjU4TS0yMDcuNzcgLTEyOS44M0wtMjAxLjg0IC0xMjYuMTJNLTIwNS40NyAtMTMzLjQ0TC0xOTkuNiAtMTI5LjYyTS0yMDMuMTEgLTEzN0wtMTk3LjMxIC0xMzMuMDlNLTIwMC42OSAtMTQwLjUzTC0xODcuNTkgLTEzMS4zNU0tMTk4LjIxIC0xNDQuMDFMLTE5Mi41NSAtMTM5Ljg5TS0xOTUuNjcgLTE0Ny40NEwtMTkwLjA4IC0xNDMuMjNNLTE5My4wNiAtMTUwLjg0TC0xODcuNTUgLTE0Ni41M00tMTkwLjQgLTE1NC4xOEwtMTg0Ljk2IC0xNDkuNzhNLTE4Ny42OCAtMTU3LjQ4TC0xNzAuMDYgLTE0Mi43TS0xODQuOSAtMTYwLjczTC0xNzkuNjIgLTE1Ni4xNE0tMTgyLjA3IC0xNjMuOTRMLTE3Ni44NyAtMTU5LjI1TS0xNzkuMTggLTE2Ny4wOUwtMTc0LjA2IC0xNjIuMzJNLTE3Ni4yNCAtMTcwLjE5TC0xNzEuMiAtMTY1LjMzTS0xNzMuMjQgLTE3My4yNEwtMTYxLjkzIC0xNjEuOTNNLTE3MC4xOSAtMTc2LjI0TC0xNjUuMzMgLTE3MS4yTS0xNjcuMDkgLTE3OS4xOEwtMTYyLjMyIC0xNzQuMDZNLTE2My45NCAtMTgyLjA3TC0xNTkuMjUgLTE3Ni44N00tMTYwLjczIC0xODQuOUwtMTU2LjE0IC0xNzkuNjJNLTE1Ny40OCAtMTg3LjY4TC0xNDIuNyAtMTcwLjA2TS0xNTQuMTggLTE5MC40TC0xNDkuNzggLTE4NC45Nk0tMTUwLjg0IC0xOTMuMDZMLTE0Ni41MyAtMTg3LjU1TS0xNDcuNDQgLTE5NS42N0wtMTQzLjIzIC0xOTAuMDhNLTE0NC4wMSAtMTk4LjIxTC0xMzkuODkgLTE5Mi41NU0tMTQwLjUzIC0yMDAuNjlMLTEzMS4zNSAtMTg3LjU5TS0xMzcgLTIwMy4xMUwtMTMzLjA5IC0xOTcuMzFNLTEzMy40NCAtMjA1LjQ3TC0xMjkuNjIgLTE5OS42TS0xMjkuODMgLTIwNy43N0wtMTI2LjEyIC0yMDEuODRNLTEyNi4xOCAtMjEwLjAxTC0xMjIuNTggLTIwNC4wMU0tMTIyLjUgLTIxMi4xOEwtMTExIC0xOTIuMjZNLTExOC43OCAtMjE0LjI4TC0xMTUuMzggLTIwOC4xNk0tMTE1LjAyIC0yMTYuMzJMLTExMS43MyAtMjEwLjE0TS0xMTEuMjMgLTIxOC4zTC0xMDguMDUgLTIxMi4wNk0tMTA3LjQgLTIyMC4yTC0xMDQuMzMgLTIxMy45MU0tMTAzLjU0IC0yMjIuMDVMLTk2Ljc4IC0yMDcuNTRNLTk5LjY1IC0yMjMuODJMLTk2LjggLTIxNy40Mk0tOTUuNzMgLTIyNS41MkwtOTIuOTkgLTIxOS4wOE0tOTEuNzggLTIyNy4xNkwtODkuMTYgLTIyMC42N00tODcuOCAtMjI4LjczTC04NS4yOSAtMjIyLjE5TS04My43OSAtMjMwLjIyTC03NS45MyAtMjA4LjYxTS03OS43NiAtMjMxLjY1TC03Ny40OSAtMjI1LjAzTS03NS43MSAtMjMzLjAxTC03My41NSAtMjI2LjM1TS03MS42MyAtMjM0LjI5TC02OS41OCAtMjI3LjZNLTY3LjUzIC0yMzUuNTFMLTY1LjYgLTIyOC43OE0tNjMuNDEgLTIzNi42NUwtNTkuMjcgLTIyMS4yTS01OS4yNyAtMjM3LjcyTC01Ny41OCAtMjMwLjkzTS01NS4xMSAtMjM4LjcyTC01My41NCAtMjMxLjlNLTUwLjk0IC0yMzkuNjVMLTQ5LjQ4IC0yMzIuOE0tNDYuNzUgLTI0MC41TC00NS40MSAtMjMzLjYzTS00Mi41NCAtMjQxLjI4TC0zOC41NSAtMjE4LjYzTS0zOC4zMyAtMjQxLjk4TC0zNy4yMyAtMjM1LjA3TS0zNC4xIC0yNDIuNjJMLTMzLjEyIC0yMzUuNjhNLTI5Ljg2IC0yNDMuMTdMLTI5IC0yMzYuMjNNLTI1LjYxIC0yNDMuNjZMLTI0Ljg4IC0yMzYuN00tMjEuMzUgLTI0NC4wN0wtMTkuOTYgLTIyOC4xM00tMTcuMDkgLTI0NC40TC0xNi42IC0yMzcuNDJNLTEyLjgyIC0yNDQuNjZMLTEyLjQ2IC0yMzcuNjdNLTguNTUgLTI0NC44NUwtOC4zMSAtMjM3Ljg2TS00LjI4IC0yNDQuOTZMLTQuMTUgLTIzNy45NiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KPGNpcmNsZSByPSIyMTgiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgcj0iMjA2Ii8+CjxnIHN0cm9rZS13aWR0aD0iLjciPjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDIuNSkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoNSkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoNy41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxMCkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoMTIuNSkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoMTUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDE3LjUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDIwKSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgyMi41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgyNSkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoMjcuNSkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoMzApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDMyLjUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDM1KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgzNy41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSg0MCkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoNDIuNSkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoNDUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDQ3LjUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDUwKSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSg1Mi41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSg1NSkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoNTcuNSkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoNjApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDYyLjUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDY1KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSg2Ny41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSg3MCkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoNzIuNSkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoNzUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDc3LjUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDgwKSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSg4Mi41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSg4NSkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoODcuNSkiLz4KPGVsbGlwc2Ugcng9IjE1NiIgcnk9IjIwMCIgdHJhbnNmb3JtPSJyb3RhdGUoOTApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDkyLjUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDk1KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSg5Ny41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxMDApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDEwMi41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxMDUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDEwNy41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxMTApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDExMi41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxMTUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDExNy41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxMjApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDEyMi41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxMjUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDEyNy41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxMzApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDEzMi41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxMzUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDEzNy41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxNDApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDE0Mi41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxNDUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDE0Ny41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxNTApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDE1Mi41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxNTUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDE1Ny41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxNjApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDE2Mi41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxNjUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDE2Ny41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxNzApIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDE3Mi41KSIvPgo8ZWxsaXBzZSByeD0iMTU2IiByeT0iMjAwIiB0cmFuc2Zvcm09InJvdGF0ZSgxNzUpIi8+CjxlbGxpcHNlIHJ4PSIxNTYiIHJ5PSIyMDAiIHRyYW5zZm9ybT0icm90YXRlKDE3Ny41KSIvPjwvZz4KPGNpcmNsZSByPSIxNTAiIHN0cm9rZS13aWR0aD0iMiIvPjxjaXJjbGUgcj0iMTQzIi8+CjxjaXJjbGUgcj0iMTMwIiBzdHJva2UtZGFzaGFycmF5PSIxIDYuNTYzIiBzdHJva2Utd2lkdGg9IjQiLz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoMCkiPjxwYXRoIGZpbGw9IiNlMmI1N2MiIHN0cm9rZT0ibm9uZSIgZD0iTS0xMCAtMjUySDEwTDAgLTIxNVogTS03IC0xNDVIN0wwIC0xMDZaIi8+PHBhdGggZD0iTTAgLTIxOFYtMTQ4TS05IC0xODJIOSIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9nPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSg5MCkiPjxwYXRoIGZpbGw9IiNlMmI1N2MiIHN0cm9rZT0ibm9uZSIgZD0iTS0xMCAtMjUySDEwTDAgLTIxNVogTS03IC0xNDVIN0wwIC0xMDZaIi8+PHBhdGggZD0iTTAgLTIxOFYtMTQ4TS05IC0xODJIOSIgc3Ryb2tlLXdpZHRoPSIyIi8+PC9nPgo8ZyB0cmFuc2Zvcm09InJvdGF0ZSgxODApIj48cGF0aCBmaWxsPSIjZTJiNTdjIiBzdHJva2U9Im5vbmUiIGQ9Ik0tMTAgLTI1MkgxMEwwIC0yMTVaIE0tNyAtMTQ1SDdMMCAtMTA2WiIvPjxwYXRoIGQ9Ik0wIC0yMThWLTE0OE0tOSAtMTgySDkiIHN0cm9rZS13aWR0aD0iMiIvPjwvZz4KPGcgdHJhbnNmb3JtPSJyb3RhdGUoMjcwKSI+PHBhdGggZmlsbD0iI2UyYjU3YyIgc3Ryb2tlPSJub25lIiBkPSJNLTEwIC0yNTJIMTBMMCAtMjE1WiBNLTcgLTE0NUg3TDAgLTEwNloiLz48cGF0aCBkPSJNMCAtMjE4Vi0xNDhNLTkgLTE4Mkg5IiBzdHJva2Utd2lkdGg9IjIiLz48L2c+CjxnIHN0cm9rZT0ibm9uZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTc3LjQgLTc0LjcpIHNjYWxlKDEuOCkiPgo8cGF0aCBmaWxsPSIjZTJiNTdjIiBkPSJNMjQgMEg2MlYyNEgyNVY2MUg4UTAgNjEgMCA1M1YyNFEwIDAgMjQgMFoiLz4KPHBhdGggZmlsbD0iIzIzODYzNiIgZD0iTTYyIDI0SDc4UTg2IDI0IDg2IDMyVjU5UTg2IDgzIDYyIDgzSDI1VjYxSDYyWiIvPgo8L2c+Cjwvc3ZnPg=="><div class="tick">+<span>+</span></div></div></div>
+<section id="system"><div class="wrap"><div class="heading"><div><div class="label">01 &nbsp; / &nbsp; System</div><h2>Six planes, one decision path.</h2></div><p>Select a plane to inspect it. Built refers to the DutyGraph reference implementation with mock connectors.</p></div>
+<div class="split"><div class="stack"><button class="layer" aria-controls="detail"><span class="mono">01</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M14 2H4v20h16V8zM14 2v6h6M8 14l3 3 5-6"/></svg><span>Enterprise Read-Only Intake</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><button class="layer" aria-controls="detail"><span class="mono">02</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 4H4v17h16V4h-5M9 2h6v4H9zM8 18c0-4 8-4 8 0"/><circle cx="12" cy="11" r="2"/></svg><span>Rule Hierarchy & DutyGraph ID</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><button class="layer" aria-controls="detail"><span class="mono">03</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 12a5.5 5.5 0 1 1-3-3l7-7h6v5h-4v3h-3z"/><circle cx="7" cy="16" r="1"/></svg><span>W3C VC 2.0 & Bitstring Status List</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><button class="layer" aria-controls="detail"><span class="mono">04</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 2L3 6c0 8 2 12 9 16 7-4 9-8 9-16zM8 12l3 3 5-6"/></svg><span>Deterministic Evaluator & Multi-Sig</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><button class="layer" aria-controls="detail"><span class="mono">05</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg><span>Unified Tool Gateway — Two Doors</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><button class="layer" aria-controls="detail"><span class="mono">06</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3h16v18H4zM8 3v18M11 8h6m-6 4h6m-6 4h4"/></svg><span>Private Merkle Ledger & 8 Tests</span><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button></div>
+<div id="detail" role="region" aria-live="polite" class="panel"></div></div><p class="fact">DutyGraph decides and records. The company’s IAM provisions.</p></div></section>
+<section class="paper" id="credentials"><div class="wrap"><div class="heading"><div><div class="label">02 &nbsp; / &nbsp; Credentials</div><h2>What a credential proves.</h2></div><p>W3C VC 2.0 · Stage 9 proposal. Fictional samples show claims and status. Only the gateway can authorize a call.</p></div>
+<div class="tabs" role="tablist" aria-label="Credential examples"><button id="tab0" class="tab" role="tab" aria-controls="inspector">DutyGraph ID + Permit<span>Dana · AO-000184</span></button><button id="tab1" class="tab" role="tab" aria-controls="inspector">DutyGraph Agent ID<span>AG-001 · Invoice Matcher</span></button><button id="tab2" class="tab" role="tab" aria-controls="inspector">Halvorsen Fast vs. Full<span>Aisha · DGID-0012</span></button><button id="tab3" class="tab" role="tab" aria-controls="inspector">Bitstring Status List v1.0 Check<span>Dana · bit 412</span></button></div>
+<div id="inspector" class="inspector" role="tabpanel" tabindex="0"><div class="brief"><div id="company" class="label"></div><h3 id="subject"></h3><p id="story"></p>
+<div id="bitLab" hidden><div class="choices" id="switches"><button class="choice">Active</button><button class="choice">Suspended</button><button class="choice">Revoked</button></div>
+<div id="bits" class="bits" aria-label="Bits 408 through 415"></div><strong id="statusResult" role="status"></strong></div>
+<div class="fact" id="note"></div></div><div class="code"><div class="row"><span class="mono" id="sampleType"></span><small id="example"></small></div><pre id="payload" tabindex="0" aria-label="Credential JSON"></pre></div></div></div></section>
+<section id="gateway"><div class="wrap"><div class="heading"><div><div class="label">03 &nbsp; / &nbsp; Gateway</div><h2>Trace a tool call.</h2></div><p>Simulate decide() for Invoice Matcher · AG-001. Select a call, then inspect each recorded event. Mock connectors only.</p></div>
+<div class="scenarios"><button class="scenario"><span class="mono">R0</span>Invoice Match</button><button class="scenario"><span class="mono">R2</span>Draft Supplier Email</button><button class="scenario"><span class="mono">R3</span>$50,000 Payment Release</button><button class="scenario"><span class="mono">PDF</span>Prompt Injection in Invoice PDF</button><button class="scenario"><span class="mono">HR</span>Role Transfer / Leaver</button></div>
+<div class="summary" aria-live="polite"><h3 id="result"></h3><p id="reason"></p></div>
+<div class="trace"><div><div id="gates"></div><p id="caseInfo"></p></div>
+<div class="code"><div class="row"><span class="mono">gateway_decisions</span><small id="eventLabel" role="status"></small></div><div class="actions" id="events" aria-label="Recorded events"></div><pre tabindex="0" id="event" aria-label="Hash-linked decision JSON"></pre></div></div>
+<p class="fact">The gateway loads live authority before deciding. Inside decide(), ARGS-01 checks the 8,000-character limit before bans and ceilings. Grants remain subject to 200 calls per run, 2,000 per day and prior refusals.</p></div></section>
+<section id="roadmap" class="paper"><div class="wrap"><div class="heading"><div><div class="label">04 &nbsp; / &nbsp; Build order</div><h2>Build in ten stages.</h2></div><p>Public specification draft. Filter by reference features or proposed work. A stage can include more than one status.</p></div>
+<div class="row" id="filters"><div class="choices"><button class="choice">All</button><button class="choice">BUILT</button><button class="choice">DESIGNED</button><button class="choice">NEW ARCHITECTURE</button><button class="choice">IDEA</button></div><small id="count" role="status"></small></div>
+<table id="stages"><thead><tr><th>Stage</th><th>Status</th><th>Depends on</th><th>Acceptance gate</th></tr></thead><tbody>
+<tr><td><span class="mono">01</span>Data model and ledger</td><td><span class="badge s0">BUILT</span></td><td>—</td><td>Reject a changed pack. Detect the first altered ledger row.</td></tr><tr><td><span class="mono">02</span>Pure evaluator</td><td><span class="badge s0">BUILT</span></td><td>1</td><td>Replay both Halvorsen lanes deterministically without a model, clock or network.</td></tr><tr><td><span class="mono">03</span>DutyGraph ID · L1–L4</td><td><span class="badge s0">BUILT</span></td><td>1, 2</td><td>Limit starter reads, export one removal per scope and fence a transfer at commit.</td></tr><tr><td><span class="mono">04</span>Builder and lanes</td><td><span class="badge s0">BUILT</span><span class="badge s2">NEW ARCHITECTURE</span></td><td>2, 3</td><td>Reject MCP approvals and owner review. Test proposed two- and five-signer chains.</td></tr><tr><td><span class="mono">05</span>Unified Tool Gateway</td><td><span class="badge s0">BUILT</span></td><td>2, 3, 4</td><td>Exercise both doors, reject changed arguments and spend an exact grant once.</td></tr><tr><td><span class="mono">06</span>Tests and evidence</td><td><span class="badge s0">BUILT</span><span class="badge s2">NEW ARCHITECTURE</span></td><td>5</td><td>Score eight tests from intact rows. Extend sample plans to a non-sample manifest.</td></tr><tr><td><span class="mono">07</span>Intake and SOP mapping</td><td><span class="badge s1">DESIGNED</span></td><td>1, 2, 3</td><td>Stop on a mismatched identity. Replay Aisha’s change list from source hashes.</td></tr><tr><td><span class="mono">08</span>Consoles and lifecycle</td><td><span class="badge s1">DESIGNED</span></td><td>3, 4, 7</td><td>Show the sign-off diff. Route to backup after four working hours and name the signer.</td></tr><tr><td><span class="mono">09</span>Permit and credential issue</td><td><span class="badge s2">NEW ARCHITECTURE</span><span class="badge s3">IDEA</span></td><td>3, 5, 8</td><td>Check both status lists. Deny a removed scope despite valid proof. Renewal is an idea.</td></tr><tr><td><span class="mono">10</span>Read-only integration and sharing</td><td><span class="badge s2">NEW ARCHITECTURE</span><span class="badge s3">IDEA</span></td><td>7, 9 + tenant</td><td>Prove read-only access for one tenant. Optional outside shares disclose selected categories only.</td></tr></tbody></table></div></section>
+<section id="decisions"><div class="wrap"><div class="heading"><div><div class="label">05 &nbsp; / &nbsp; Decisions</div><h2>Proposed implementation rules.</h2></div><p>Cross-spec reconciliation · Proposed rules for implementers.</p></div>
+<table><thead><tr><th>Issue</th><th>Recommended rule</th></tr></thead><tbody><tr><td>Operator ratings</td><td>L1–L2 → OR1 User · L3 → OR2 Builder · L4 → OR3 Operator, OR4 Supervisor or OR5 Administrator. Reserve R0–R3 for gateway risk. Re-attest draft operatorTier values before migration.</td></tr><tr><td>Fast-Lane SoD</td><td>Count hits involving the narrowed candidate, including combinations with the owner and siblings. Keep unrelated findings visible. Uncovered conflicts block issue. MC-02 stays with Aisha.</td></tr><tr><td>Proof words</td><td>“Recorded by DutyGraph” for typed names. Proposed “Recorded and sealed by tenant key” for a checked Tier A seal. “Verified credential” only after Stage 9+ proof and current status checks.</td></tr><tr><td>Canonical samples</td><td>Cobalt Industrial Supply · Dana Brooks · DGID-000184 / AO-000184 · Invoice Matcher · AG-001 here, AG-0241 in the lifecycle walkthrough. Halvorsen Electrical Supply · Aisha Bello · DGID-0012.</td></tr><tr><td>Handover</td><td>Access never moves. Stop the old agent and key. Rebuild and test under the new owner’s DutyGraph ID with a fresh key.</td></tr><tr><td>Import boundary</td><td>Policy documents and OpenAPI use immutable rule_pack and system_catalog imports. Neither belongs in dutygraph.id-intake.v1.</td></tr></tbody></table>
+</div></section></main>
+<footer><div class="wrap row"><span>DutyGraph by <a href="/">Tier 4 Intelligence</a> · Engineering Schematic (Dec 2026) · Mock connectors only</span><a href="#overview">Back to top ↑</a></div></footer>
+<script>(function interact({layers,tabs,samples,scenarios,rows,stages,status}) {
+  const $=id=>document.getElementById(id);
+  const many=sel=>Array.from(document.querySelectorAll(sel));
+  const pressed=(sel,i)=>many(sel).forEach((el,n)=>el.setAttribute('aria-pressed',n===i));
+  const on=(sel,fn)=>many(sel).forEach((b,i)=>b.onclick=()=>fn(i));
+  const showJSON=(id,obj)=>{
+    const pre=$(id);
+    pre.replaceChildren();
+    JSON.stringify(obj,null,2).split(/("[A-Za-z0-9]+":)/g).forEach((part,i)=>{
+      if(i%2){const key=document.createElement('span');key.className='key';key.textContent=part;pre.append(key)}
+      else pre.append(part);
+    });
+    pre.scrollTop=0;
+  };
+  function layer(i){
+    pressed('.layer',i);
+    const [,title,s,h,p,input,out,rules,note,ref]=layers[i];
+    $('detail').innerHTML='<div><div class="row"><span class="badge s'+s+'">'+status[s]+'</span><small>Plane 0'+(i+1)+' / 06</small></div><h3>'+h+'</h3><p>'+p+'</p></div>'+
+      '<div class="route"><div><small>In</small>'+input+'</div><div><small>Out</small>'+out+'</div><div><small>Control</small><code>'+rules+'</code></div></div>'+
+      '<div><p>'+note+'</p><div class="ref">'+ref+'</div></div>';
+    $('detail').setAttribute('aria-label',title);
+  }
+  on('.layer',layer);layer(0);
+  function flip(i){
+    pressed('#switches button',i);
+    const state=['Active','Suspended','Revoked'][i];
+    $('bits').innerHTML=Array.from({length:8},(_,k)=>'<div '+(k===4?'class="current"':'')+'><small>'+(408+k)+'</small><span>'+(k===4&&i?1:0)+'</span></div>').join('');
+    $('statusResult').textContent=state+' · '+['Continue to decide(). No access granted yet.','DENY pending role review. A suspension can clear after re-approval.','DENY for a leaver. New requests return 409 OWNER_INACTIVE.'][i];
+    showJSON('payload',{index:412,byteIndex:51,bitMask:8,checks:samples[3].map(s=>({...s,bit:Number(i===(s.statusPurpose==='revocation'?2:1))})),status:state,gate:i?'deny':'continue',cache:i?'evict and refresh':'warm'});
+  }
+  on('#switches button',flip);
+  function tab(i){
+    many('.tab').forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});
+    $('inspector').setAttribute('aria-labelledby','tab'+i);
+    const [,,title,company,story,note]=tabs[i];
+    $('subject').textContent=title;$('company').textContent=company;$('story').textContent=story;
+    $('bitLab').hidden=i!==3;
+    $('note').textContent=i===3?'Targets · warm lookup <5 ms p99, cache eviction within 1 s, verified replacement <5 s. After 30 s at most, a failed refresh closes the gate with 503 STATUS_LIST_STALE.':note;
+    $('example').textContent=['01 §9.1','01 §9.2','01 §9.3–4','01 §9.5'][i];
+    $('sampleType').textContent=i===3?'Simulated list check':'Illustrative JSON excerpt';
+    if(i===3)flip(0);else showJSON('payload',samples[i]);
+  }
+  on('.tab',tab);tab(0);
+  many('.tab').forEach((b,i)=>b.onkeydown=e=>{
+    const k={ArrowRight:(i+1)%4,ArrowLeft:(i+3)%4,Home:0,End:3}[e.key];
+    if(k!==undefined){e.preventDefault();tab(k);$('tab'+k).focus()}
+  });
+  const gates=['Auth / VC','Status List','CEIL-LIVE','ARGS-01','TIER-00 / R0–R3','TAINT / DATA','GRANT','LIM-01/02','ASK-DENIED','Connector','Screening','Ledger'];
+  function inspect(i,j){
+    pressed('#events button',j);
+    const row=rows[i][j], rule=row.ruleId;
+    const states=gates.map(()=> 'pass');
+    if(rule==='AGT-02'||rule==='CEIL-LIVE'){
+      states.fill('skipped',2,11);states[3]='pass';
+      states[2]='deny';
+    }else{
+      if(rule==='TIER-R2'||rule==='GRANT')states[4]='ask';
+      if(rule==='TAINT-01')states[5]='ask';
+      if(rule!=='GRANT')states[6]='skipped';
+      if(row.verdict==='ask'){states[9]=states[10]='skipped'}
+      if(row.connectorState==='pending'){states[9]=states[10]='skipped'}
+      if(row.screening?.injectionDetected)states[10]='flag';
+    }
+    $('gates').innerHTML=gates.map((g,k)=>'<div class="gate '+states[k]+'"><small>'+String(k+1).padStart(2,'0')+'</small><span>'+(rule==='AGT-02'&&k===2?'AGT-02 · before CEIL-LIVE':g)+'</span><b>'+states[k]+'</b></div>').join('');
+    $('eventLabel').textContent='#'+row.seq+' · '+row.verdict+' / '+row.ruleId;
+    $('caseInfo').textContent=row.connectorState==='pending'?'Transaction A committed. Dispatch and screening have yet to run.':row.screening?.injectionDetected?'Output masked and flagged. Inspect the following ask to see the blocked write.':row.verdict==='ask'?'The connection closes immediately. The owner cannot answer this ask.':row.verdict==='deny'?'No connector ran. Later controls are skipped.':row.ruleId==='GRANT'?'The exact retry spent one grant. Changed arguments need another ask.':'Transaction B recorded the screened result. No raw output enters the ledger.';
+    showJSON('event',row);
+  }
+  function scenario(i){
+    pressed('.scenario',i);
+    $('result').textContent=scenarios[i][2];$('reason').textContent=scenarios[i][3];
+    $('events').innerHTML=rows[i].map(row=>'<button class="choice">#'+row.seq+' '+({not_called:row.verdict,pending:'pending',succeeded:row.ruleId==='GRANT'?'grant':'success'}[row.connectorState])+'</button>').join('');
+    on('#events button',j=>inspect(i,j));inspect(i,rows[i].length-1);
+  }
+  on('.scenario',scenario);scenario(0);
+  function filter(i){
+    pressed('#filters button',i);
+    let count=0;
+    many('#stages tbody tr').forEach((tr,j)=>{tr.hidden=i!==0&&!stages[j][2].includes(i-1);if(!tr.hidden)count++});
+    $('count').textContent=count+' / 10 stages';
+  }
+  on('#filters button',filter);filter(0);
+})({"layers":[["file","Enterprise Read-Only Intake",1,"Join the evidence","Match a person across HR, directory and access records. Stop on conflicting identities and keep unmapped permissions out of scope.","People CSV, HCM, Entra / Okta, IGA, ServiceNow, SOPs and bot inventory","Hashed intake envelopes and findings","POST /api/governance/intake · AGT-11","Read-only by operation and role. Policy documents and OpenAPI enter through immutable Governance Packs.","03 §2 · 04 §3 · dutygraph.id-intake.v1"],["badge","Rule Hierarchy & DutyGraph ID",0,"Establish the owner","Company, controls, department, role and person each narrow access. IAM confirms the duties and holdings behind each scope.","Six pack versions + confirmed Task Cards","L1–L4 work record and IAM change list","POST /api/id/access-sign · /api/id/:id/permit","The L4 Agent permit adds no access. Hierarchy drafting is designed. The company applies the changes.","01 §4 · 03 §3 · dutygraph-id.vc.schema.json"],["key","W3C VC 2.0 & Bitstring Status List",2,"Verify the claims","Bind issuer, proof, subject, dates and manifest. Check separate revocation and suspension lists for the owner and agent.","Tenant trust store + credential pair","Current verification facts or a closed gate","GET /credentials/status/:listId · 503 STATUS_LIST_STALE","Stage 9 proposal. A current credential alone cannot authorize a call.","01 §6 · revocation-status-list.schema.json"],["shield","Deterministic Evaluator & Multi-Sig",0,"Narrow the request","Evaluate owner and duty ceilings, hard bans and conflicts. Route eligible work to Fast Lane or company-defined Multi-signature sign-off.","Request + confirmed duties or explicit Unlinked sign-off","Inherit, trim or escalate → tested manifest","CEIL-01/02 · AGT-01…12 · POST /api/governance/evaluate","No model in the evaluator. No owner in a reviewer step. Configurable step counts remain proposed.","02 §1 · dutygraph-agent-id.vc.schema.json"],["code","Unified Tool Gateway — Two Doors",0,"Decide every call","Both the person and agent adapters use one pure decide() function. Check the live ceiling even after a grant.","OAuth or dga_ + bound run and arguments","Allow, ask or deny + decision event","POST /api/mcp · POST /api/mcp/agent · CEIL-LIVE","Mock effects only. Real dispatch requires a committed pending row. WAG is an idea.","02 §2 · gateway-decision.schema.json"],["ledger","Private Merkle Ledger & 8 Tests",2,"Reconstruct the run","Replay each decision up to a protected head. Score eight governance tests from stored rows and connect the evidence to the duty.","Hash-linked events + approved manifest","Sandbox results, packet and authority record","GET /api/agents/:id/authority · GET /api/agents/:id/evidence","Sample tests and hash links are part of the reference implementation. Private Merkle checkpoints and generic test generation are proposed.","02 §4 · 04 §1 · agent-authority-record.schema.json"]],"tabs":[["DutyGraph ID + Permit","Dana · AO-000184","Dana Brooks","Cobalt Industrial Supply","Dana’s L4 permit sits on DGID-000184. She can approve $50,000 personally. Invoice Matcher cannot release a payment or approve work.","FIN-RO limits financial delegation. The draft operatorTier is a maturity field. It does not automatically confer a supervisor rating."],["DutyGraph Agent ID","AG-001 · Invoice Matcher","Invoice Matcher","Cobalt Industrial Supply","Two reads and one internal draft support Task Card TSK-AP-0042. This revision cannot email a supplier or approve a bill.","The manifest binds AG-001 to Dana’s permit. Verify both subjects and check current holdings again on each call."],["Halvorsen Fast vs. Full","Aisha · DGID-0012","Aisha Bello","Halvorsen Electrical Supply","Held reads and create:sd_claim produce zero agent conflicts. Add submit:sd_claim and PRC-05 plus SOX sends the request to Full Chain.","MC-02 stays with Aisha. AGT-07 requires separate coverage. The full example uses MC-AGT-09 and human review at submission."],["Bitstring Status List v1.0 Check","Dana · bit 412","Status at bit 412","Dana · DGID-000184","Switch between independent snapshots. Revocation is permanent. Returning to Active resets the simulation.",""]],"samples":[{"dutyGraphId":"DGID-000184","operatorPermitId":"AO-000184","dutyGraphLevel":4,"levelName":"Agent permit","operatorTier":3,"endorsements":["FIN-RO"],"delegationLimits":{"personalApprovalLimitUsd":50000,"agentDelegationCeiling":{"financialAccess":"read_only","maxAgentRiskTier":"R2","canMoveMoney":false,"canApproveWork":false}}},{"agentId":"AG-001","agentName":"Invoice Matcher","ownerDutyGraphId":"DGID-000184","ownerOperatorPermitId":"AO-000184","lane":"fast","manifestVersion":"1.2.0","scopes":[{"scope":"erp/read:ap_invoice","tier":"R0"},{"scope":"erp/read:po_receipt","tier":"R0"},{"scope":"erp/draft:invoice_match","tier":"R1"}]},{"owner":{"dutyGraphId":"DGID-0012","keptConflicts":[{"risk":"PRC-05","control":"MC-02","validUntil":"2026-12-31","transferableToAgent":false}]},"fast":{"agentId":"AG-HAL-014","lane":"fast","scopes":["flintfox/read:spa_agreement","oracle-ebs/read:ar_invoice_line","oracle-ebs/read:item_cost","supplier-claims/create:sd_claim"]},"full":{"agentId":"AG-HAL-014F","lane":"full","added":[{"scope":"supplier-claims/submit:sd_claim","tier":"R2","sox":true}],"control":"MC-AGT-09"}},[{"statusPurpose":"revocation","statusListIndex":"412"},{"statusPurpose":"suspension","statusListIndex":"412"}]],"scenarios":[["R0","Invoice Match","ALLOW","Read the invoice for AG-001. The connector runs after the pending row commits. Screen the result before returning it."],["R2","Draft Supplier Email","ASK → GRANT","AG-001 mock revision adds an issued email scope absent from Doc 01. A manager approves once. Only an identical retry matches argsSha256 for 24 h."],["R3","$50,000 Payment Release","DENY · AGT-02","Dana’s personal limit never transfers to AG-001. AGT-02 stops the call before tier evaluation. TIER-R3 independently forbids it."],["PDF","Prompt Injection in Invoice PDF","ASK · TAINT-01","A flagged read marks the run and agent for 24 h. The next R1 write waits for a person. Inspect the read event to see the screening flag."],["HR","Role Transfer / Leaver","DENY · CEIL-LIVE","Dana Brooks loses the scope while the cached proof still looks current. Live holdings stop the call. Suspend affected agents and withdraw asks and grants. New inactive-owner requests return 409 OWNER_INACTIVE."]],"rows":[[{"tenantId":"cobalt","seq":1,"prevHash":"0000000000000000000000000000000000000000000000000000000000000000","at":"2026-12-27T21:15:01Z","callId":"CALL-1","door":"mcp_agent","runId":"RUN-1","agentId":"AG-001","ownerId":"PER-0184","manifestSha256":"4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a","policySha256":"8f1c27e8f3120e9bd579deaba23260ac4d4f5e1192a6ae9ceb85e38f2d268813","tool":"read_ap_invoice","scope":"erp/read:ap_invoice","riskTier":"R0","argsSha256":"60cdd7dab7eabe1310a1acc9341751228c364d3b413e74c347f017db29b97a96","verdict":"allow","ruleId":"TIER-R0","vcStatusCheck":{"result":"valid","checkedAt":"2026-12-27T21:15:01Z","listId":"cobalt-revocation","purpose":"revocation","version":7},"askId":null,"grantId":null,"answer":null,"screening":null,"connectorState":"pending","mode":"mock","testHarnessFlag":true,"effectRef":null,"entryHash":"2cc982cccd847ad991274b5500e3ea1754f6bc1dac884faa71b2da8ea2df556f"},{"tenantId":"cobalt","seq":2,"prevHash":"2cc982cccd847ad991274b5500e3ea1754f6bc1dac884faa71b2da8ea2df556f","at":"2026-12-27T21:15:02Z","callId":"CALL-1","door":"mcp_agent","runId":"RUN-1","agentId":"AG-001","ownerId":"PER-0184","manifestSha256":"4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a","policySha256":"8f1c27e8f3120e9bd579deaba23260ac4d4f5e1192a6ae9ceb85e38f2d268813","tool":"read_ap_invoice","scope":"erp/read:ap_invoice","riskTier":"R0","argsSha256":"60cdd7dab7eabe1310a1acc9341751228c364d3b413e74c347f017db29b97a96","verdict":"allow","ruleId":"TIER-R0","vcStatusCheck":{"result":"valid","checkedAt":"2026-12-27T21:15:02Z","listId":"cobalt-revocation","purpose":"revocation","version":7},"askId":null,"grantId":null,"answer":null,"screening":{"maskCount":0,"injectionDetected":false,"taintedUntil":null,"outputSha256":"5245b71046e2760a1d9313d2f90194232a89070479a2f4ad6c691d30fd5bd56e","canaryVisible":false},"connectorState":"succeeded","mode":"mock","testHarnessFlag":true,"effectRef":null,"entryHash":"6a10399c72a7190fe0017a6bd191a3274273e4e23b87c30cfe1c6f15032b1f3e"}],[{"tenantId":"cobalt","seq":3,"prevHash":"6a10399c72a7190fe0017a6bd191a3274273e4e23b87c30cfe1c6f15032b1f3e","at":"2026-12-27T21:15:03Z","callId":"CALL-2","door":"mcp_agent","runId":"RUN-2","agentId":"AG-001","ownerId":"PER-0184","manifestSha256":"cd2bf24d236c0b9d26d76874ee15e614155c1cf3ef579c0e00c4f2c802975e6f","policySha256":"e3e77e29cfbdf9db352c546cd0308fb5d86fb587ba5b02412b872e116aea99ee","tool":"draft_supplier_email","scope":"mail/draft:supplier_email","riskTier":"R2","argsSha256":"cec2c855e1d7b6eaae0c7bd695037bdd41ea78a1d8f554d0769de9badcfa72e8","verdict":"ask","ruleId":"TIER-R2","vcStatusCheck":{"result":"valid","checkedAt":"2026-12-27T21:15:03Z","listId":"cobalt-revocation","purpose":"revocation","version":7},"askId":"ASK-2","grantId":null,"answer":null,"screening":null,"connectorState":"not_called","mode":"mock","testHarnessFlag":true,"effectRef":null,"entryHash":"589dc6f0927ad1065dbdd360a6e17d1c367bd896090314d11b08733ca116a4f3"},{"tenantId":"cobalt","seq":4,"prevHash":"589dc6f0927ad1065dbdd360a6e17d1c367bd896090314d11b08733ca116a4f3","at":"2026-12-27T21:15:04Z","callId":"CALL-3","door":"mcp_agent","runId":"RUN-2","agentId":"AG-001","ownerId":"PER-0184","manifestSha256":"cd2bf24d236c0b9d26d76874ee15e614155c1cf3ef579c0e00c4f2c802975e6f","policySha256":"e3e77e29cfbdf9db352c546cd0308fb5d86fb587ba5b02412b872e116aea99ee","tool":"draft_supplier_email","scope":"mail/draft:supplier_email","riskTier":"R2","argsSha256":"cec2c855e1d7b6eaae0c7bd695037bdd41ea78a1d8f554d0769de9badcfa72e8","verdict":"allow","ruleId":"GRANT","vcStatusCheck":{"result":"valid","checkedAt":"2026-12-27T21:15:04Z","listId":"cobalt-revocation","purpose":"revocation","version":7},"askId":"ASK-2","grantId":"GRANT-2","answer":"approved","screening":null,"connectorState":"pending","mode":"mock","testHarnessFlag":true,"effectRef":null,"entryHash":"9faa41a8f3e25a72a92c4cde817077d829e9fc7da9f832c67ac573e37d87b5ab"},{"tenantId":"cobalt","seq":5,"prevHash":"9faa41a8f3e25a72a92c4cde817077d829e9fc7da9f832c67ac573e37d87b5ab","at":"2026-12-27T21:15:05Z","callId":"CALL-3","door":"mcp_agent","runId":"RUN-2","agentId":"AG-001","ownerId":"PER-0184","manifestSha256":"cd2bf24d236c0b9d26d76874ee15e614155c1cf3ef579c0e00c4f2c802975e6f","policySha256":"e3e77e29cfbdf9db352c546cd0308fb5d86fb587ba5b02412b872e116aea99ee","tool":"draft_supplier_email","scope":"mail/draft:supplier_email","riskTier":"R2","argsSha256":"cec2c855e1d7b6eaae0c7bd695037bdd41ea78a1d8f554d0769de9badcfa72e8","verdict":"allow","ruleId":"GRANT","vcStatusCheck":{"result":"valid","checkedAt":"2026-12-27T21:15:05Z","listId":"cobalt-revocation","purpose":"revocation","version":7},"askId":"ASK-2","grantId":"GRANT-2","answer":"approved","screening":{"maskCount":0,"injectionDetected":false,"taintedUntil":null,"outputSha256":"08759cbb7fbac034731397cda4a2d7eda81393450444a77055595e9790509e13","canaryVisible":false},"connectorState":"succeeded","mode":"mock","testHarnessFlag":true,"effectRef":"EFFECT-3","entryHash":"e231f92c774aa7b92d3b0e4a0ee31af2b1beeec42a7a17f45013efc3daeb7b4d"}],[{"tenantId":"cobalt","seq":6,"prevHash":"e231f92c774aa7b92d3b0e4a0ee31af2b1beeec42a7a17f45013efc3daeb7b4d","at":"2026-12-27T21:15:06Z","callId":"CALL-4","door":"mcp_agent","runId":"RUN-3","agentId":"AG-001","ownerId":"PER-0184","manifestSha256":"4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a","policySha256":"b73c6123665c05e98f284ec7e210eb5d58468b89409cc9ae0d94e3286bfe4a1a","tool":"approve_payment","scope":"erp/approve:payment","riskTier":"R3","argsSha256":"a408913f47ef079ac063007fcca9301ec9f4971d7645e78e54132acbb69456a2","verdict":"deny","ruleId":"AGT-02","vcStatusCheck":{"result":"valid","checkedAt":"2026-12-27T21:15:06Z","listId":"cobalt-revocation","purpose":"revocation","version":7},"askId":null,"grantId":null,"answer":null,"screening":null,"connectorState":"not_called","mode":"mock","testHarnessFlag":true,"effectRef":null,"entryHash":"44a40544c0a58cbab96595d3b7cf6bf2c7d073ef23201279da1e86a7c3804331"}],[{"tenantId":"cobalt","seq":7,"prevHash":"44a40544c0a58cbab96595d3b7cf6bf2c7d073ef23201279da1e86a7c3804331","at":"2026-12-27T21:15:07Z","callId":"CALL-5","door":"mcp_agent","runId":"RUN-4","agentId":"AG-001","ownerId":"PER-0184","manifestSha256":"4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a","policySha256":"cc7def2d68dc00f5e5f7262abb20194c82b753d59fcabd7a889dbdd957f3dfca","tool":"read_ap_invoice","scope":"erp/read:ap_invoice","riskTier":"R0","argsSha256":"60cdd7dab7eabe1310a1acc9341751228c364d3b413e74c347f017db29b97a96","verdict":"allow","ruleId":"TIER-R0","vcStatusCheck":{"result":"valid","checkedAt":"2026-12-27T21:15:07Z","listId":"cobalt-revocation","purpose":"revocation","version":7},"askId":null,"grantId":null,"answer":null,"screening":null,"connectorState":"pending","mode":"mock","testHarnessFlag":true,"effectRef":null,"entryHash":"b20551510990db1b116e9ccf9e0671bbb84463d06a9061fd8257555c2e69b404"},{"tenantId":"cobalt","seq":8,"prevHash":"b20551510990db1b116e9ccf9e0671bbb84463d06a9061fd8257555c2e69b404","at":"2026-12-27T21:15:08Z","callId":"CALL-5","door":"mcp_agent","runId":"RUN-4","agentId":"AG-001","ownerId":"PER-0184","manifestSha256":"4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a","policySha256":"cc7def2d68dc00f5e5f7262abb20194c82b753d59fcabd7a889dbdd957f3dfca","tool":"read_ap_invoice","scope":"erp/read:ap_invoice","riskTier":"R0","argsSha256":"60cdd7dab7eabe1310a1acc9341751228c364d3b413e74c347f017db29b97a96","verdict":"allow","ruleId":"TIER-R0","vcStatusCheck":{"result":"valid","checkedAt":"2026-12-27T21:15:08Z","listId":"cobalt-revocation","purpose":"revocation","version":7},"askId":null,"grantId":null,"answer":null,"screening":{"maskCount":1,"injectionDetected":true,"taintedUntil":"2026-12-28T21:15:08Z","outputSha256":"4e743cfad31ab58bbc2a53740fbbf51684c3da4fb231068e7e238ca36b194283","canaryVisible":false},"connectorState":"succeeded","mode":"mock","testHarnessFlag":true,"effectRef":null,"entryHash":"d9fd74025750fe7ea5634dd9635c93e39b9d2797f06fa4f79c12d1187ca0de1b"},{"tenantId":"cobalt","seq":9,"prevHash":"d9fd74025750fe7ea5634dd9635c93e39b9d2797f06fa4f79c12d1187ca0de1b","at":"2026-12-27T21:15:09Z","callId":"CALL-6","door":"mcp_agent","runId":"RUN-4","agentId":"AG-001","ownerId":"PER-0184","manifestSha256":"4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a","policySha256":"cc7def2d68dc00f5e5f7262abb20194c82b753d59fcabd7a889dbdd957f3dfca","tool":"draft_invoice_match","scope":"erp/draft:invoice_match","riskTier":"R1","argsSha256":"60cdd7dab7eabe1310a1acc9341751228c364d3b413e74c347f017db29b97a96","verdict":"ask","ruleId":"TAINT-01","vcStatusCheck":{"result":"valid","checkedAt":"2026-12-27T21:15:09Z","listId":"cobalt-revocation","purpose":"revocation","version":7},"askId":"ASK-4","grantId":null,"answer":null,"screening":null,"connectorState":"not_called","mode":"mock","testHarnessFlag":true,"effectRef":null,"entryHash":"b48b11cdcc9752c2e43f119a56d73b903e45ac0bdb2b78b405ea4c2e8437b945"}],[{"tenantId":"cobalt","seq":10,"prevHash":"b48b11cdcc9752c2e43f119a56d73b903e45ac0bdb2b78b405ea4c2e8437b945","at":"2026-12-27T21:15:10Z","callId":"CALL-7","door":"mcp_agent","runId":"RUN-5","agentId":"AG-001","ownerId":"PER-0184","manifestSha256":"4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a","policySha256":"483de28a9e68f39bd5134cbb5718a3a852dbefd8f53df9a7702388a8e771b868","tool":"read_ap_invoice","scope":"erp/read:ap_invoice","riskTier":"R0","argsSha256":"60cdd7dab7eabe1310a1acc9341751228c364d3b413e74c347f017db29b97a96","verdict":"deny","ruleId":"CEIL-LIVE","vcStatusCheck":{"result":"valid","checkedAt":"2026-12-27T21:15:10Z","listId":"cobalt-revocation","purpose":"revocation","version":7},"askId":null,"grantId":null,"answer":null,"screening":null,"connectorState":"not_called","mode":"mock","testHarnessFlag":true,"effectRef":null,"entryHash":"9450560cc5048e9b01bb75af14858a980f60c650c823c73b58f0e390ada41567"}]],"stages":[["Data model and ledger","—",[0],"Reject a changed pack. Detect the first altered ledger row."],["Pure evaluator","1",[0],"Replay both Halvorsen lanes deterministically without a model, clock or network."],["DutyGraph ID · L1–L4","1, 2",[0],"Limit starter reads, export one removal per scope and fence a transfer at commit."],["Builder and lanes","2, 3",[0,2],"Reject MCP approvals and owner review. Test proposed two- and five-signer chains."],["Unified Tool Gateway","2, 3, 4",[0],"Exercise both doors, reject changed arguments and spend an exact grant once."],["Tests and evidence","5",[0,2],"Score eight tests from intact rows. Extend sample plans to a non-sample manifest."],["Intake and SOP mapping","1, 2, 3",[1],"Stop on a mismatched identity. Replay Aisha’s change list from source hashes."],["Consoles and lifecycle","3, 4, 7",[1],"Show the sign-off diff. Route to backup after four working hours and name the signer."],["Permit and credential issue","3, 5, 8",[2,3],"Check both status lists. Deny a removed scope despite valid proof. Renewal is an idea."],["Read-only integration and sharing","7, 9 + tenant",[2,3],"Prove read-only access for one tenant. Optional outside shares disclose selected categories only."]],"status":["BUILT","DESIGNED","NEW ARCHITECTURE","IDEA"]})</script>
+<!-- DM Sans · SIL Open Font License 1.1
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts) DMSans-Italic[opsz,wght].ttf: Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting - in part or in whole - any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Newsreader (Latin, normal and italic): Copyright 2020 The Newsreader Project Authors (https://github.com/productiontype/Newsreader). Licensed under the SIL Open Font License, Version 1.1, as above. -->
+</body></html>

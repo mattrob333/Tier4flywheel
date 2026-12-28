@@ -142,6 +142,8 @@ html.menu-open { overflow: hidden; }
 .row .name { display: flex; align-items: center; gap: clamp(14px, 2vw, 28px); font-size: clamp(60px, 12.5vw, 200px); font-weight: 500; letter-spacing: -0.06em; line-height: 0.95; }
 .row .name svg { width: 0.62em; height: auto; flex: none; }
 .row .name.text { font-size: clamp(48px, 9vw, 140px); }
+.row .name.operator { font-size: clamp(30px, 9.6vw, 138px); }
+.row a.go-to:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 0.2em; }
 .row .num { font: 500 14px/1 var(--mono); color: var(--grey); text-align: right; padding-top: 0.6em; }
 .row:hover .num, .row:focus-visible .num { color: var(--mute-d); }
 @media (max-width: 560px) { .row .num { display: none; } .row { grid-template-columns: minmax(0, 1fr); } }

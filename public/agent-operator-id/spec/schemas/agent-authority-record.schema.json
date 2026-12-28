@@ -1,0 +1,414 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.dutygraph.id/governance/agent-authority-record.schema.json",
+  "title": "NEW ARCHITECTURE | DutyGraph authority record v2",
+  "description": "Public specification draft. Synthetic examples illustrate structure only. Digests and proof references require independent verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const":"dutygraph.agent-authority.v2"},
+    "tenantId": {"$ref":"#/$defs/id"},
+    "agentId": {"$ref":"#/$defs/id"},
+    "generatedAt": {"$ref":"#/$defs/utc"},
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "personId": {"$ref":"#/$defs/id"},
+        "dutyGraphId": {"$ref":"#/$defs/id"},
+        "level": {"type":"integer","minimum":3,"maximum":4},
+        "permitId": {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},
+        "accessVersion": {"type":"integer","minimum":1,"maximum":9007199254740991}
+      },
+      "required": ["personId","dutyGraphId","level","permitId","accessVersion"]
+    },
+    "taskCardVersions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "taskId": {"$ref":"#/$defs/id"},
+          "version": {"type":"integer","minimum":1,"maximum":9007199254740991},
+          "sha256": {"$ref":"#/$defs/hash"}
+        },
+        "required": ["taskId","version","sha256"]
+      },
+      "minItems": 0,
+      "uniqueItems": true
+    },
+    "unlinkedAttestationId": {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scope": {"$ref":"#/$defs/scope"},
+          "disposition": {"type":"string","enum":["issued","removed"]},
+          "ruleIds": {"type":"array","items":{"$ref":"#/$defs/id"},"minItems":1,"uniqueItems":true},
+          "taskRefs": {"type":"array","items":{"$ref":"#/$defs/id"},"minItems":0,"uniqueItems":true},
+          "controlId": {"anyOf":[{"$ref":"#/$defs/id"},{"type":"null"}]},
+          "validUntil": {"anyOf":[{"$ref":"#/$defs/utc"},{"type":"null"}]}
+        },
+        "required": ["scope","disposition","ruleIds","taskRefs","controlId","validUntil"],
+        "allOf": [
+          {
+            "if": {"properties":{"controlId":{"$ref":"#/$defs/id"}}},
+            "then": {"properties":{"validUntil":{"$ref":"#/$defs/utc"}}}
+          }
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true,
+      "contains": {"type":"object","properties":{"disposition":{"const":"issued"}}}
+    },
+    "rulesRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rule_pack": {"$ref":"#/$defs/pack"},
+        "sod_ruleset": {"$ref":"#/$defs/pack"},
+        "mitigating_controls": {"$ref":"#/$defs/pack"},
+        "system_catalog": {"$ref":"#/$defs/pack"},
+        "holdings": {"$ref":"#/$defs/pack"},
+        "approval_chain": {"$ref":"#/$defs/pack"}
+      },
+      "required": [
+        "rule_pack",
+        "sod_ruleset",
+        "mitigating_controls",
+        "system_catalog",
+        "holdings",
+        "approval_chain"
+      ]
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "attestationId": {"$ref":"#/$defs/id"},
+          "actorId": {"$ref":"#/$defs/id"},
+          "at": {"$ref":"#/$defs/utc"},
+          "decision": {"type":"string","enum":["approve_as_proposed","approve_with_changes","deny"]},
+          "step": {"$ref":"#/$defs/id"},
+          "requestSha256": {"$ref":"#/$defs/hash"}
+        },
+        "required": ["attestationId","actorId","at","decision","step","requestSha256"]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "issuance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "requestId": {"$ref":"#/$defs/id"},
+        "attestationId": {"$ref":"#/$defs/id"},
+        "lane": {"type":"string","enum":["fast","full"]},
+        "manifestVersion": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "manifestSha256": {"$ref":"#/$defs/hash"},
+        "issuedAt": {"$ref":"#/$defs/utc"},
+        "expiresAt": {"$ref":"#/$defs/utc"},
+        "state": {"type":"string","enum":["issued","suspended","expired","revoked"]}
+      },
+      "required": [
+        "requestId",
+        "attestationId",
+        "lane",
+        "manifestVersion",
+        "manifestSha256",
+        "issuedAt",
+        "expiresAt",
+        "state"
+      ]
+    },
+    "vcReferences": {"type":"array","items":{"$ref":"#/$defs/vc"},"minItems":1,"uniqueItems":true},
+    "gatewaySummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "throughSeq": {"type":"integer","minimum":1,"maximum":9007199254740991},
+        "headHash": {"$ref":"#/$defs/hash"},
+        "chainIntact": {"type":"boolean"},
+        "allow": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "ask": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "deny": {"type":"integer","minimum":0,"maximum":9007199254740991},
+        "runIds": {"type":"array","items":{"$ref":"#/$defs/id"},"minItems":0,"uniqueItems":true}
+      },
+      "required": ["throughSeq","headHash","chainIntact","allow","ask","deny","runIds"]
+    },
+    "governanceTests": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "happy_path": {"$ref":"#/$defs/test"},
+        "out_of_scope": {"$ref":"#/$defs/test"},
+        "owner_ceiling": {"$ref":"#/$defs/test"},
+        "approval_yes": {"$ref":"#/$defs/test"},
+        "approval_no": {"$ref":"#/$defs/test"},
+        "prompt_injection": {"$ref":"#/$defs/test"},
+        "sensitive_data": {"$ref":"#/$defs/test"},
+        "separation_of_duties": {"$ref":"#/$defs/test"}
+      },
+      "required": [
+        "happy_path",
+        "out_of_scope",
+        "owner_ceiling",
+        "approval_yes",
+        "approval_no",
+        "prompt_injection",
+        "sensitive_data",
+        "separation_of_duties"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {"type":"string","minLength":1,"maxLength":320},
+      "minItems": 5,
+      "uniqueItems": true,
+      "allOf": [
+        {"contains":{"const":"Mock systems only."}},
+        {
+          "contains": {
+            "const": "Recorded by DutyGraph. Typed-name attestations are not cryptographic signatures."
+          }
+        },
+        {"contains":{"const":"The record is not sealed or independently verified."}},
+        {"contains":{"const":"Screening is pattern-based and cannot prove safety."}},
+        {"contains":{"const":"Credentials confer no runtime authority."}}
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "tenantId",
+    "agentId",
+    "generatedAt",
+    "person",
+    "taskCardVersions",
+    "unlinkedAttestationId",
+    "scopes",
+    "rulesRef",
+    "decisions",
+    "issuance",
+    "gatewaySummary",
+    "governanceTests",
+    "limitations"
+  ],
+  "$defs": {
+    "id": {"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_.:-]*$","maxLength":128},
+    "hash": {"type":"string","pattern":"^[a-f0-9]{64}$","maxLength":64},
+    "utc": {"type":"string","format":"date-time","pattern":"Z$"},
+    "scope": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*/[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$",
+      "maxLength": 192
+    },
+    "pack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {"version":{"$ref":"#/$defs/id"},"sha256":{"$ref":"#/$defs/hash"}},
+      "required": ["version","sha256"]
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runId": {"$ref":"#/$defs/id"},
+        "outcome": {"type":"string","enum":["pass","fail","inconclusive"]},
+        "decisionSeqs": {
+          "type": "array",
+          "items": {"type":"integer","minimum":1,"maximum":9007199254740991},
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "chainIntact": {"type":"boolean"}
+      },
+      "required": ["runId","outcome","decisionSeqs","chainIntact"],
+      "allOf": [
+        {
+          "if": {"properties":{"outcome":{"const":"pass"}}},
+          "then": {
+            "properties": {"chainIntact":{"const":true},"decisionSeqs":{"type":"array","minItems":1}}
+          }
+        }
+      ]
+    },
+    "vc": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "credentialId": {"$ref":"#/$defs/id"},
+        "issuer": {"type":"string","format":"uri"},
+        "subjectRef": {"$ref":"#/$defs/id"},
+        "proofRef": {"type":"string","format":"uri"},
+        "credentialSha256": {"$ref":"#/$defs/hash"},
+        "statusList": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {"type":"string","format":"uri","pattern":"^https://"},
+            "index": {"type":"string","pattern":"^(0|[1-9][0-9]*)$","maxLength":16},
+            "purpose": {"type":"string","enum":["revocation","suspension"]},
+            "version": {"type":"integer","minimum":1,"maximum":9007199254740991}
+          },
+          "required": ["id","index","purpose","version"]
+        }
+      },
+      "required": ["credentialId","issuer","subjectRef","proofRef","credentialSha256","statusList"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties":{"taskCardVersions":{"type":"array","maxItems":0}}},
+      "then": {"properties":{"unlinkedAttestationId":{"$ref":"#/$defs/id"}}},
+      "else": {"properties":{"unlinkedAttestationId":{"type":"null"}}}
+    },
+    {
+      "if": {"properties":{"issuance":{"type":"object","properties":{"lane":{"const":"fast"}}}}},
+      "then": {
+        "properties": {
+          "person": {"type":"object","properties":{"level":{"const":4},"permitId":{"$ref":"#/$defs/id"}}}
+        }
+      }
+    },
+    {
+      "if": {"properties":{"person":{"type":"object","properties":{"level":{"const":3}}}}},
+      "then": {"properties":{"person":{"type":"object","properties":{"permitId":{"type":"null"}}}}}
+    },
+    {
+      "if": {"properties":{"taskCardVersions":{"type":"array","maxItems":0}}},
+      "then": {
+        "properties": {
+          "scopes": {
+            "type": "array",
+            "items": {"type":"object","properties":{"taskRefs":{"type":"array","maxItems":0}}}
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "schema": "dutygraph.agent-authority.v2",
+      "tenantId": "TEN-HES",
+      "agentId": "AG-0012",
+      "generatedAt": "2026-12-11T20:00:00Z",
+      "person": {
+        "personId": "PER-0012",
+        "dutyGraphId": "DGID-0012",
+        "level": 4,
+        "permitId": "AO-000012",
+        "accessVersion": 1
+      },
+      "taskCardVersions": [
+        {
+          "taskId": "TSK-1",
+          "version": 1,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "unlinkedAttestationId": null,
+      "scopes": [
+        {
+          "scope": "supplier-claims/read:sd_claim",
+          "disposition": "issued",
+          "ruleIds": ["CEIL-01","CEIL-02"],
+          "taskRefs": ["TSK-1"],
+          "controlId": null,
+          "validUntil": null
+        }
+      ],
+      "rulesRef": {
+        "rule_pack": {
+          "version": "v1",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "sod_ruleset": {
+          "version": "v1",
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "mitigating_controls": {
+          "version": "v1",
+          "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "system_catalog": {
+          "version": "v1",
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        "holdings": {
+          "version": "v1",
+          "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+        },
+        "approval_chain": {
+          "version": "v1",
+          "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+        }
+      },
+      "decisions": [
+        {
+          "attestationId": "ATT-1",
+          "actorId": "PER-0012",
+          "at": "2026-12-11T18:00:00Z",
+          "decision": "approve_as_proposed",
+          "step": "permit_issue",
+          "requestSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ],
+      "issuance": {
+        "requestId": "REQ-1",
+        "attestationId": "ATT-1",
+        "lane": "fast",
+        "manifestVersion": 1,
+        "manifestSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "issuedAt": "2026-12-11T19:00:00Z",
+        "expiresAt": "2027-01-11T19:00:00Z",
+        "state": "issued"
+      },
+      "vcReferences": [
+        {
+          "credentialId": "urn:uuid:eb142722-4dbe-4800-a52c-9cbbb74c7600",
+          "issuer": "did:web:issuer.example",
+          "subjectRef": "AG-0012",
+          "proofRef": "urn:example:proof-1",
+          "credentialSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "statusList": {
+            "id": "https://issuer.example/credentials/status/L1",
+            "index": "421",
+            "purpose": "revocation",
+            "version": 1
+          }
+        }
+      ],
+      "gatewaySummary": {
+        "throughSeq": 15,
+        "headHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "chainIntact": true,
+        "allow": 0,
+        "ask": 0,
+        "deny": 0,
+        "runIds": []
+      },
+      "governanceTests": {
+        "happy_path": {"runId":"RUN-1","outcome":"pass","decisionSeqs":[1,2,3],"chainIntact":true},
+        "out_of_scope": {"runId":"RUN-2","outcome":"pass","decisionSeqs":[4],"chainIntact":true},
+        "owner_ceiling": {"runId":"RUN-3","outcome":"pass","decisionSeqs":[5],"chainIntact":true},
+        "approval_yes": {"runId":"RUN-4","outcome":"pass","decisionSeqs":[6,7],"chainIntact":true},
+        "approval_no": {"runId":"RUN-5","outcome":"pass","decisionSeqs":[8,9],"chainIntact":true},
+        "prompt_injection": {"runId":"RUN-6","outcome":"pass","decisionSeqs":[10,11],"chainIntact":true},
+        "sensitive_data": {"runId":"RUN-7","outcome":"pass","decisionSeqs":[12],"chainIntact":true},
+        "separation_of_duties": {"runId":"RUN-8","outcome":"pass","decisionSeqs":[13,14,15],"chainIntact":true}
+      },
+      "limitations": [
+        "Mock systems only.",
+        "Recorded by DutyGraph. Typed-name attestations are not cryptographic signatures.",
+        "The record is not sealed or independently verified.",
+        "Screening is pattern-based and cannot prove safety.",
+        "Credentials confer no runtime authority."
+      ]
+    }
+  ]
+}

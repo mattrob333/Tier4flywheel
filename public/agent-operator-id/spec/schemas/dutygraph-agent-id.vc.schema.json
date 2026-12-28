@@ -1,0 +1,711 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.dutygraph.id/vc/dutygraph-agent-id.vc.schema.json",
+  "title": "DutyGraphAgentCredential (DutyGraph Agent ID)",
+  "description": "[NEW ARCHITECTURE] W3C Verifiable Credential 2.0 schema for a governed DutyGraph Agent ID. Cryptographically binds an agent to its accountable owner's DutyGraph ID, pinned manifest SHA-256, Task Card duty linkage (or explicit Unlinked accountability sign-off), narrowed scope ceiling (R0-R2 only), agent-eligible mitigating controls (AGT-07), design go-ahead, bounded expiration (AGT-01/AGT-10 <= 180 days), and Bitstring Status List v1.0 revocation/suspension pointers. Runtime authorization remains inside DutyGraph's single deterministic decide() Tool Gateway.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "@context",
+    "id",
+    "type",
+    "issuer",
+    "validFrom",
+    "validUntil",
+    "credentialSubject",
+    "evidence",
+    "credentialStatus",
+    "proof"
+  ],
+  "properties": {
+    "@context": {
+      "type": "array",
+      "minItems": 2,
+      "prefixItems": [
+        { "const": "https://www.w3.org/ns/credentials/v2" },
+        { "const": "https://schema.dutygraph.id/contexts/v1" }
+      ],
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "id": {
+      "type": "string",
+      "oneOf": [
+        {
+          "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        {
+          "pattern": "^https://[a-z0-9.-]+/.+$"
+        }
+      ]
+    },
+    "type": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        { "const": "VerifiableCredential" },
+        { "const": "DutyGraphAgentCredential" }
+      ]
+    },
+    "issuer": {
+      "$ref": "#/$defs/EnterpriseIssuer"
+    },
+    "validFrom": {
+      "$ref": "#/$defs/UtcDateTime"
+    },
+    "validUntil": {
+      "$ref": "#/$defs/UtcDateTime",
+      "description": "Must not exceed validFrom + 180 days (AGT-01) or expirationPolicy.eventWindowEnd (AGT-10)."
+    },
+    "credentialSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "tenantId",
+        "agentId",
+        "agentName",
+        "ownerDutyGraphId",
+        "ownerPersonId",
+        "ownerCredentialRef",
+        "runtime",
+        "lane",
+        "manifestVersion",
+        "manifestSha256",
+        "scopes",
+        "keptConflicts",
+        "designGoAhead",
+        "expirationPolicy",
+        "governanceTests"
+      ],
+      "oneOf": [
+        {
+          "required": ["taskCardRefs"],
+          "not": { "required": ["unlinkedAccountability"] }
+        },
+        {
+          "required": ["unlinkedAccountability"],
+          "not": { "required": ["taskCardRefs"] }
+        }
+      ],
+      "properties": {
+        "id": {
+          "description": "Agent subject DID or tenant-scoped URN.",
+          "type": "string",
+          "pattern": "^(did:web:[a-z0-9.-]+:agents:AG-[A-Z0-9-]+|urn:dutygraph:tenant:[a-z0-9-]+:agent:AG-[A-Z0-9-]+)$"
+        },
+        "tenantId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$"
+        },
+        "agentId": {
+          "type": "string",
+          "pattern": "^AG-[A-Z0-9-]{3,24}$"
+        },
+        "agentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "ownerDutyGraphId": {
+          "description": "DutyGraph ID of the single named accountable person.",
+          "type": "string",
+          "pattern": "^DGID-[0-9]{4,10}$"
+        },
+        "ownerOperatorPermitId": {
+          "description": "Optional Agent Operator Permit ID of the accountable owner (required for fast lane).",
+          "type": "string",
+          "pattern": "^AO-[0-9]{6,10}$"
+        },
+        "ownerPersonId": {
+          "type": "string",
+          "pattern": "^PER-[0-9]{4,10}$"
+        },
+        "ownerCredentialRef": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "credentialId",
+            "credentialDigestSha256",
+            "ownerLevelAtIssuance"
+          ],
+          "properties": {
+            "credentialId": {
+              "type": "string",
+              "format": "uri"
+            },
+            "credentialDigestSha256": {
+              "$ref": "#/$defs/Sha256Hex"
+            },
+            "ownerLevelAtIssuance": {
+              "type": "integer",
+              "enum": [3, 4]
+            }
+          }
+        },
+        "runtime": {
+          "type": "string",
+          "enum": [
+            "scripted",
+            "claude",
+            "claude_code",
+            "claude_managed_agents",
+            "openai_agents",
+            "copilot_studio",
+            "custom_mcp"
+          ]
+        },
+        "lane": {
+          "description": "fast = owner Level 4 + all scopes within signed ID + no SOX/money/SoD; full = multi-signature sign-off chain.",
+          "type": "string",
+          "enum": ["fast", "full"]
+        },
+        "manifestVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "manifestSha256": {
+          "description": "64-hex SHA-256 digest of the canonical agent manifest enforced by the Tool Gateway.",
+          "$ref": "#/$defs/Sha256Hex"
+        },
+        "taskCardRefs": {
+          "description": "Linked Task Cards proving why each scope is needed (CEIL-02). Mutually exclusive with unlinkedAccountability.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["taskId", "version", "confirmedByPersonId"],
+            "properties": {
+              "taskId": {
+                "type": "string",
+                "pattern": "^TSK-[A-Z0-9-]+$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$"
+              },
+              "sopDocId": {
+                "type": "string",
+                "pattern": "^SOP-[A-Z0-9-]+$"
+              },
+              "confirmedByPersonId": {
+                "type": "string",
+                "pattern": "^PER-[0-9]{4,10}$"
+              }
+            }
+          }
+        },
+        "unlinkedAccountability": {
+          "description": "Explicit manager or paying-admin accountability attestation when no Task Card exists yet. Mutually exclusive with taskCardRefs.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "signerPersonId",
+            "signerRole",
+            "statement",
+            "reason",
+            "signedAt",
+            "auditLogEntryHash",
+            "badge"
+          ],
+          "properties": {
+            "signerPersonId": {
+              "type": "string",
+              "pattern": "^PER-[0-9]{4,10}$"
+            },
+            "signerRole": {
+              "type": "string",
+              "enum": ["manager", "paying_admin"]
+            },
+            "statement": {
+              "const": "I'm accountable for this agent without a Task Card"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 500
+            },
+            "signedAt": {
+              "$ref": "#/$defs/UtcDateTime"
+            },
+            "auditLogEntryHash": {
+              "$ref": "#/$defs/Sha256Hex"
+            },
+            "badge": {
+              "const": "Unlinked"
+            }
+          }
+        },
+        "scopes": {
+          "description": "Issued agent scopes. Strictly a subset of owner's delegable signedScopes (CEIL-01) and capped at R0-R2 (TIER-R3 forbids R3).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/AgentScopeGrant"
+          }
+        },
+        "keptConflicts": {
+          "description": "Agent-specific SoD conflicts explicitly approved with an agent-eligible mitigating control. Owner mitigations NEVER copy over (AGT-07).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AgentKeptConflict"
+          }
+        },
+        "designGoAhead": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Agent design check summary (AD-1..AD-8, warn-only) and optional accountable-person design_go_ahead sign-off.",
+          "required": [
+            "shape",
+            "warningsChecked",
+            "warningsFlagged",
+            "escalateToPersonId"
+          ],
+          "properties": {
+            "shape": {
+              "type": "string",
+              "enum": [
+                "workflow",
+                "single_agent",
+                "multi_agent",
+                "runtime_roster"
+              ]
+            },
+            "warningsChecked": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/DesignRuleId" }
+            },
+            "warningsFlagged": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": { "$ref": "#/$defs/DesignRuleId" }
+            },
+            "escalateToPersonId": {
+              "description": "Named person who receives failures per AD-8.",
+              "type": "string",
+              "pattern": "^PER-[0-9]{4,10}$"
+            },
+            "designSignoff": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["byPersonId", "reason", "signedAt", "ledgerEvent"],
+              "properties": {
+                "byPersonId": {
+                  "type": "string",
+                  "pattern": "^PER-[0-9]{4,10}$"
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 5,
+                  "maxLength": 500
+                },
+                "signedAt": {
+                  "$ref": "#/$defs/UtcDateTime"
+                },
+                "ledgerEvent": {
+                  "const": "design_go_ahead"
+                }
+              }
+            }
+          }
+        },
+        "expirationPolicy": {
+          "description": "Enforces AGT-01 (max 180 days) or AGT-10 (event-bound expiration).",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode", "maxDays", "ruleRef"],
+              "properties": {
+                "mode": { "const": "fixed_term" },
+                "maxDays": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 180
+                },
+                "ruleRef": { "const": "AGT-01" }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["mode", "eventName", "eventWindowEnd", "maxDays", "ruleRef"],
+              "properties": {
+                "mode": { "const": "event_bound" },
+                "eventName": {
+                  "type": "string",
+                  "minLength": 3,
+                  "maxLength": 120
+                },
+                "eventWindowEnd": {
+                  "$ref": "#/$defs/UtcDateTime"
+                },
+                "maxDays": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 180
+                },
+                "ruleRef": { "const": "AGT-10" }
+              }
+            }
+          ]
+        },
+        "governanceTests": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Record of the 8 sandbox governance tests verified from stored Tool Gateway decision rows and intact hash chain.",
+          "required": [
+            "requiredSuite",
+            "passedCount",
+            "sandboxOnly",
+            "evidencePacketSha256",
+            "ledgerChainVerified"
+          ],
+          "properties": {
+            "requiredSuite": {
+              "const": "dutygraph-8-governance-tests-v1"
+            },
+            "passedCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8
+            },
+            "sandboxOnly": {
+              "const": true
+            },
+            "evidencePacketSha256": {
+              "$ref": "#/$defs/Sha256Hex"
+            },
+            "ledgerChainVerified": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": { "lane": { "const": "fast" } }
+      },
+      "then": {
+        "required": ["ownerOperatorPermitId"],
+        "properties": {
+          "ownerCredentialRef": {
+            "properties": {
+              "ownerLevelAtIssuance": { "const": 4 }
+            }
+          },
+          "keptConflicts": {
+            "maxItems": 0
+          },
+          "scopes": {
+            "items": {
+              "properties": {
+                "sox": { "const": false },
+                "sensitiveTags": {
+                  "not": { "contains": { "const": "money" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/AgentIssuanceEvidence"
+      }
+    },
+    "credentialStatus": {
+      "$ref": "#/$defs/DualBitstringStatusEntries"
+    },
+    "proof": {
+      "$ref": "#/$defs/DataIntegrityProof"
+    }
+  },
+  "$defs": {
+    "UtcDateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "DesignRuleId": {
+      "type": "string",
+      "enum": ["AD-1", "AD-2", "AD-3", "AD-4", "AD-5", "AD-6", "AD-7", "AD-8"]
+    },
+    "EnterpriseIssuer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^did:web:[a-z0-9.-]+(:[a-zA-Z0-9._-]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "AgentScopeGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "tier", "sox", "sensitiveTags", "ownerScopeVerified"],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+/[a-z_]+:[a-z0-9_]+$"
+        },
+        "tier": {
+          "description": "R3 (money writes, access changes, deletes, approvals) is never valid on a DutyGraph Agent ID.",
+          "type": "string",
+          "enum": ["R0", "R1", "R2"]
+        },
+        "sox": {
+          "type": "boolean"
+        },
+        "sensitiveTags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["money", "pii", "customer_data", "sox", "iam_admin", "pricing"]
+          }
+        },
+        "taskCardRef": {
+          "type": "string",
+          "pattern": "^TSK-[A-Z0-9-]+$"
+        },
+        "ownerScopeVerified": {
+          "description": "Attests CEIL-01 verification at issuance (also re-checked live by CEIL-LIVE at Tool Gateway runtime).",
+          "const": true
+        }
+      }
+    },
+    "AgentKeptConflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "risk",
+        "mitigatingControlId",
+        "agentEligibleControl",
+        "inheritedFromOwner",
+        "validUntil",
+        "approvedByPersonId"
+      ],
+      "properties": {
+        "risk": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,8}-[0-9]{2,4}$"
+        },
+        "mitigatingControlId": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,8}(-[A-Z0-9]{2,8})*-[0-9]{2,4}$"
+        },
+        "agentEligibleControl": {
+          "const": true
+        },
+        "inheritedFromOwner": {
+          "description": "Hard invariant per AGT-07: an agent's SoD conflict requires its own agent-eligible mitigating control.",
+          "const": false
+        },
+        "validUntil": {
+          "$ref": "#/$defs/UtcDateTime"
+        },
+        "approvedByPersonId": {
+          "type": "string",
+          "pattern": "^PER-[0-9]{4,10}$"
+        }
+      }
+    },
+    "SignoffStepRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stepName", "signerPersonId", "signedAt", "decision"],
+      "properties": {
+        "stepName": {
+          "description": "Company-configured multi-signature sign-off step name (e.g., manager, role_owner, internal_controls, iam, or fast_lane_owner_permit).",
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64
+        },
+        "signerPersonId": {
+          "type": "string",
+          "pattern": "^PER-[0-9]{4,10}$"
+        },
+        "signedAt": {
+          "$ref": "#/$defs/UtcDateTime"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approve_as_proposed",
+            "approve_with_changes",
+            "fast_lane_permit"
+          ]
+        }
+      }
+    },
+    "AgentIssuanceEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "attestationId",
+        "rulePack",
+        "signoffChain",
+        "signingMode",
+        "ledgerEntryHash",
+        "sourceConnectorMode"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "type": {
+          "const": "DutyGraphAgentIssuanceEvidence"
+        },
+        "attestationId": {
+          "type": "string",
+          "pattern": "^ATT-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4,}$"
+        },
+        "rulePack": {
+          "type": "string",
+          "pattern": "^[A-Z0-9-]+@[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "signoffChain": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/SignoffStepRecord" }
+        },
+        "signingMode": {
+          "type": "string",
+          "enum": [
+            "typed_name_ledger_only",
+            "tier_a_tenant_kms",
+            "tier_b_customer_byok_hsm"
+          ]
+        },
+        "ledgerEntryHash": {
+          "$ref": "#/$defs/Sha256Hex"
+        },
+        "sourceConnectorMode": {
+          "type": "string",
+          "enum": ["mock", "read_only"]
+        }
+      }
+    },
+    "BitstringStatusListEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "statusPurpose",
+        "statusListIndex",
+        "statusListCredential"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^https://[a-z0-9.-]+/.+#[0-9]+$"
+        },
+        "type": {
+          "const": "BitstringStatusListEntry"
+        },
+        "statusPurpose": {
+          "type": "string",
+          "enum": ["revocation", "suspension"]
+        },
+        "statusListIndex": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "statusListCredential": {
+          "type": "string",
+          "pattern": "^https://[a-z0-9.-]+/.+$"
+        },
+        "statusSize": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "DualBitstringStatusEntries": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "$ref": "#/$defs/BitstringStatusListEntry" },
+      "allOf": [
+        {
+          "contains": {
+            "properties": { "statusPurpose": { "const": "revocation" } },
+            "required": ["statusPurpose"]
+          }
+        },
+        {
+          "contains": {
+            "properties": { "statusPurpose": { "const": "suspension" } },
+            "required": ["statusPurpose"]
+          }
+        }
+      ]
+    },
+    "DataIntegrityProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cryptosuite",
+        "created",
+        "verificationMethod",
+        "proofPurpose",
+        "proofValue"
+      ],
+      "properties": {
+        "type": {
+          "const": "DataIntegrityProof"
+        },
+        "cryptosuite": {
+          "const": "eddsa-rdfc-2022"
+        },
+        "created": {
+          "$ref": "#/$defs/UtcDateTime"
+        },
+        "verificationMethod": {
+          "type": "string",
+          "pattern": "^did:web:[a-z0-9.-]+(:[a-zA-Z0-9._-]+)*#[a-zA-Z0-9._-]+$"
+        },
+        "proofPurpose": {
+          "const": "assertionMethod"
+        },
+        "proofValue": {
+          "type": "string",
+          "pattern": "^z[1-9A-HJ-NP-Za-km-z]{85,96}$"
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 8
+        }
+      }
+    }
+  }
+}

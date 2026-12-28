@@ -1,0 +1,574 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.dutygraph.id/vc/dutygraph-id.vc.schema.json",
+  "title": "DutyGraphOperatorCredential (DutyGraph ID + Agent Operator Permit)",
+  "description": "[NEW ARCHITECTURE] W3C Verifiable Credential 2.0 schema for an enterprise DutyGraph ID (Levels 1-4) and its optional Level 4 Agent Operator Permit layer. Covers verifiable identity, pseudonymous subject claims, endorsements, personal vs. delegated agent authority limits, signed scopes, kept SoD conflicts, and Bitstring Status List v1.0 revocation/suspension pointers. Runtime authorization is NOT performed by this credential; runtime decisions remain inside DutyGraph's single deterministic decide() Tool Gateway.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "@context",
+    "id",
+    "type",
+    "issuer",
+    "validFrom",
+    "validUntil",
+    "credentialSubject",
+    "evidence",
+    "credentialStatus",
+    "proof"
+  ],
+  "properties": {
+    "@context": {
+      "description": "W3C VC 2.0 base context followed by the DutyGraph enterprise vocabulary context.",
+      "type": "array",
+      "minItems": 2,
+      "prefixItems": [
+        { "const": "https://www.w3.org/ns/credentials/v2" },
+        { "const": "https://schema.dutygraph.id/contexts/v1" }
+      ],
+      "items": {
+        "type": "string",
+        "format": "uri"
+      }
+    },
+    "id": {
+      "description": "Globally unique credential identifier (urn:uuid or tenant HTTPS URI).",
+      "type": "string",
+      "oneOf": [
+        {
+          "pattern": "^urn:uuid:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        {
+          "pattern": "^https://[a-z0-9.-]+/.+$"
+        }
+      ]
+    },
+    "type": {
+      "description": "W3C VC 2.0 credential types. Always includes VerifiableCredential and DutyGraphOperatorCredential; includes AgentOperatorPermit when Level 4 is issued.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "prefixItems": [
+        { "const": "VerifiableCredential" },
+        { "const": "DutyGraphOperatorCredential" }
+      ],
+      "items": {
+        "enum": [
+          "VerifiableCredential",
+          "DutyGraphOperatorCredential",
+          "AgentOperatorPermit"
+        ]
+      }
+    },
+    "issuer": {
+      "$ref": "#/$defs/EnterpriseIssuer"
+    },
+    "validFrom": {
+      "$ref": "#/$defs/UtcDateTime",
+      "description": "Timestamp when this credential becomes valid (W3C VC 2.0)."
+    },
+    "validUntil": {
+      "$ref": "#/$defs/UtcDateTime",
+      "description": "Timestamp when this credential expires and requires recertification (W3C VC 2.0)."
+    },
+    "credentialSubject": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "PII-minimized pseudonymous subject claims. Legal name, email, and HR PII remain in the customer's IdP/HCM.",
+      "required": [
+        "id",
+        "tenantId",
+        "dutyGraphId",
+        "personId",
+        "employeeIdHash",
+        "roleId",
+        "departmentCode",
+        "managerPersonId",
+        "dutyGraphLevel",
+        "levelName",
+        "endorsements",
+        "delegationLimits",
+        "signedScopes",
+        "keptConflicts"
+      ],
+      "properties": {
+        "id": {
+          "description": "Pseudonymous subject identifier scoped to the tenant (no email or real name).",
+          "type": "string",
+          "pattern": "^(urn:dutygraph:tenant:[a-z0-9-]+:person:PER-[0-9]{4,10}|did:web:[a-z0-9.-]+:people:PER-[0-9]{4,10})$"
+        },
+        "tenantId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$"
+        },
+        "dutyGraphId": {
+          "description": "Enterprise DutyGraph ID identifier (e.g., DGID-0012, DGID-000184).",
+          "type": "string",
+          "pattern": "^DGID-[0-9]{4,10}$"
+        },
+        "operatorPermitId": {
+          "description": "Optional Agent Operator Permit identifier issued when DutyGraph ID reaches Level 4 (e.g., AO-000184).",
+          "type": "string",
+          "pattern": "^AO-[0-9]{6,10}$"
+        },
+        "personId": {
+          "description": "Pseudonymous internal person identifier mapped inside the tenant vault.",
+          "type": "string",
+          "pattern": "^PER-[0-9]{4,10}$"
+        },
+        "employeeIdHash": {
+          "description": "Tenant-salted HMAC-SHA-256 of the authoritative HR employeeId. Shredding the tenant correlation key enables GDPR erasure without breaking append-only audit chains.",
+          "type": "string",
+          "pattern": "^hmac-sha256:[0-9a-f]{64}$"
+        },
+        "roleId": {
+          "type": "string",
+          "pattern": "^ROLE-[A-Z0-9-]+$"
+        },
+        "departmentCode": {
+          "type": "string",
+          "pattern": "^DEPT-[A-Z0-9-]+$"
+        },
+        "managerPersonId": {
+          "description": "Pseudonymous personId of the confirming manager (Level 2 anchor).",
+          "type": "string",
+          "pattern": "^PER-[0-9]{4,10}$"
+        },
+        "dutyGraphLevel": {
+          "description": "DutyGraph ID assurance level: 1=Claimed, 2=Manager confirmed, 3=Access signed, 4=Agent permit.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "levelName": {
+          "type": "string",
+          "enum": [
+            "Claimed",
+            "Manager confirmed",
+            "Access signed",
+            "Agent permit"
+          ]
+        },
+        "operatorTier": {
+          "description": "Optional operational maturity tier on the Agent Operator Permit track (0-4) layered atop DutyGraph ID Level 4.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "endorsements": {
+          "description": "Specialized domain endorsements required before operating agents touching regulated domains.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["FIN-RO", "HC-HIPAA", "HR-PII", "SEC-IAM"]
+          }
+        },
+        "delegationLimits": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Explicit separation between the human person's personal authority in enterprise systems and the narrower ceiling delegable to owned agents.",
+          "required": [
+            "fastLaneEligible",
+            "maxActiveAgents",
+            "maxAgentCredentialDays",
+            "personalAuthorityNote",
+            "agentDelegationCeiling"
+          ],
+          "properties": {
+            "fastLaneEligible": {
+              "description": "True only when DutyGraph ID is Level 4 (Agent permit).",
+              "type": "boolean"
+            },
+            "maxActiveAgents": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "maxAgentCredentialDays": {
+              "description": "Maximum allowed DutyGraph Agent ID lifetime under AGT-01 (<= 180 days).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 180
+            },
+            "personalAuthorityNote": {
+              "description": "Non-PII statement distinguishing human authority from agent ceiling.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "personalApprovalLimitUsd": {
+              "description": "Optional human financial approval limit in USD (strictly non-delegable to agents under AGT-02).",
+              "type": "number",
+              "minimum": 0
+            },
+            "agentDelegationCeiling": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "financialAccess",
+                "maxAgentRiskTier",
+                "canMoveMoney",
+                "canApproveWork"
+              ],
+              "properties": {
+                "financialAccess": {
+                  "type": "string",
+                  "enum": ["none", "read_only"]
+                },
+                "maxAgentRiskTier": {
+                  "description": "Maximum Tool Gateway risk tier delegable to an owned agent (R3 is permanently forbidden for agents).",
+                  "type": "string",
+                  "enum": ["R0", "R1", "R2"]
+                },
+                "canMoveMoney": {
+                  "description": "Hard invariant per AGT-02: no agent moves money or releases a payment.",
+                  "const": false
+                },
+                "canApproveWork": {
+                  "description": "Hard invariant per AGT-12: approvals stay with people.",
+                  "const": false
+                }
+              }
+            }
+          }
+        },
+        "signedScopes": {
+          "description": "Duty-linked scopes attested by IAM (Level 3+). Agents may only inherit a subset marked delegableToAgent: true (CEIL-01).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OperatorScopeGrant"
+          }
+        },
+        "keptConflicts": {
+          "description": "SoD conflicts retained for the human owner under an active mitigating control. Never transferable to owned agents (AGT-07).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OwnerKeptConflict"
+          }
+        },
+        "changeListRef": {
+          "description": "Reference ID for the IAM change list CSV containing held-but-not-needed (notInSop) scopes for customer IAM removal.",
+          "type": "string",
+          "pattern": "^CHL-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4,}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "dutyGraphLevel": { "const": 1 } } },
+          "then": {
+            "properties": {
+              "levelName": { "const": "Claimed" },
+              "signedScopes": { "maxItems": 0 },
+              "delegationLimits": { "properties": { "fastLaneEligible": { "const": false } } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "dutyGraphLevel": { "const": 2 } } },
+          "then": {
+            "properties": {
+              "levelName": { "const": "Manager confirmed" },
+              "signedScopes": { "maxItems": 0 },
+              "delegationLimits": { "properties": { "fastLaneEligible": { "const": false } } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "dutyGraphLevel": { "const": 3 } } },
+          "then": {
+            "properties": {
+              "levelName": { "const": "Access signed" },
+              "delegationLimits": { "properties": { "fastLaneEligible": { "const": false } } }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "dutyGraphLevel": { "const": 4 } } },
+          "then": {
+            "required": ["operatorPermitId"],
+            "properties": {
+              "levelName": { "const": "Agent permit" },
+              "delegationLimits": { "properties": { "fastLaneEligible": { "const": true } } }
+            }
+          }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/OperatorEvidence"
+      }
+    },
+    "credentialStatus": {
+      "$ref": "#/$defs/DualBitstringStatusEntries"
+    },
+    "proof": {
+      "$ref": "#/$defs/DataIntegrityProof"
+    }
+  },
+  "$defs": {
+    "UtcDateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
+    },
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "EnterpriseIssuer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": {
+          "description": "Enterprise issuer DID (managed did:web:<tenant>.dutygraph.id or sovereign did:web:id.<company>.com).",
+          "type": "string",
+          "pattern": "^did:web:[a-z0-9.-]+(:[a-zA-Z0-9._-]+)*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "OperatorScopeGrant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "tier", "delegableToAgent", "sox", "sensitiveTags", "why"],
+      "properties": {
+        "scope": {
+          "description": "Canonical DutyGraph scope format: system/action:object.",
+          "type": "string",
+          "pattern": "^[a-z0-9-]+/[a-z_]+:[a-z0-9_]+$"
+        },
+        "tier": {
+          "type": "string",
+          "enum": ["R0", "R1", "R2", "R3"]
+        },
+        "delegableToAgent": {
+          "description": "False for R3, money-moving, approval, or non-delegable human-only entitlements.",
+          "type": "boolean"
+        },
+        "sox": {
+          "type": "boolean"
+        },
+        "sensitiveTags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["money", "pii", "customer_data", "sox", "iam_admin", "pricing"]
+          }
+        },
+        "why": {
+          "description": "Traceability pointers linking held IGA entitlement and needed SOP/Task Card step.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "if": {
+        "properties": { "tier": { "const": "R3" } }
+      },
+      "then": {
+        "properties": { "delegableToAgent": { "const": false } }
+      }
+    },
+    "OwnerKeptConflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["risk", "control", "validUntil", "transferableToAgent"],
+      "properties": {
+        "risk": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,8}-[0-9]{2,4}$"
+        },
+        "control": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,8}(-[A-Z0-9]{2,8})*-[0-9]{2,4}$"
+        },
+        "validUntil": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z)?$"
+        },
+        "transferableToAgent": {
+          "description": "Hard invariant per AGT-07: owner mitigating controls never transfer to owned agents.",
+          "const": false
+        }
+      }
+    },
+    "OperatorEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "attestationId",
+        "rulePack",
+        "intakeHashes",
+        "signingMode",
+        "signerPersonId",
+        "signedAt",
+        "ledgerEntryHash",
+        "sourceConnectorMode"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uri"
+        },
+        "type": {
+          "const": "DutyGraphAttestationEvidence"
+        },
+        "attestationId": {
+          "type": "string",
+          "pattern": "^ATT-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4,}$"
+        },
+        "rulePack": {
+          "type": "string",
+          "pattern": "^[A-Z0-9-]+@[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "intakeHashes": {
+          "description": "SHA-256 digests of raw dutygraph.id-intake.v1 connector payloads used during scope derivation.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Sha256Hex" }
+        },
+        "signingMode": {
+          "description": "Distinguishes legacy typed-name ledger attestations from cryptographic KMS/HSM sealing.",
+          "type": "string",
+          "enum": [
+            "typed_name_ledger_only",
+            "tier_a_tenant_kms",
+            "tier_b_customer_byok_hsm"
+          ]
+        },
+        "signerPersonId": {
+          "type": "string",
+          "pattern": "^PER-[0-9]{4,10}$"
+        },
+        "signedAt": {
+          "$ref": "#/$defs/UtcDateTime"
+        },
+        "ledgerEntryHash": {
+          "$ref": "#/$defs/Sha256Hex"
+        },
+        "sourceConnectorMode": {
+          "description": "DutyGraph NEVER uses read_write access against customer IAM/IGA systems.",
+          "type": "string",
+          "enum": ["mock", "read_only"]
+        }
+      }
+    },
+    "BitstringStatusListEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "statusPurpose",
+        "statusListIndex",
+        "statusListCredential"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^https://[a-z0-9.-]+/.+#[0-9]+$"
+        },
+        "type": {
+          "const": "BitstringStatusListEntry"
+        },
+        "statusPurpose": {
+          "type": "string",
+          "enum": ["revocation", "suspension"]
+        },
+        "statusListIndex": {
+          "description": "Base-10 non-negative integer string per W3C Bitstring Status List v1.0.",
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "statusListCredential": {
+          "type": "string",
+          "pattern": "^https://[a-z0-9.-]+/.+$"
+        },
+        "statusSize": {
+          "type": "integer",
+          "const": 1
+        }
+      }
+    },
+    "DualBitstringStatusEntries": {
+      "description": "Mandatory dual-purpose Bitstring Status List v1.0 pointers: one permanent revocation list and one reversible suspension list.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "$ref": "#/$defs/BitstringStatusListEntry" },
+      "allOf": [
+        {
+          "contains": {
+            "properties": { "statusPurpose": { "const": "revocation" } },
+            "required": ["statusPurpose"]
+          }
+        },
+        {
+          "contains": {
+            "properties": { "statusPurpose": { "const": "suspension" } },
+            "required": ["statusPurpose"]
+          }
+        }
+      ]
+    },
+    "DataIntegrityProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "cryptosuite",
+        "created",
+        "verificationMethod",
+        "proofPurpose",
+        "proofValue"
+      ],
+      "properties": {
+        "type": {
+          "const": "DataIntegrityProof"
+        },
+        "cryptosuite": {
+          "const": "eddsa-rdfc-2022"
+        },
+        "created": {
+          "$ref": "#/$defs/UtcDateTime"
+        },
+        "verificationMethod": {
+          "type": "string",
+          "pattern": "^did:web:[a-z0-9.-]+(:[a-zA-Z0-9._-]+)*#[a-zA-Z0-9._-]+$"
+        },
+        "proofPurpose": {
+          "const": "assertionMethod"
+        },
+        "proofValue": {
+          "description": "Multibase base58btc (prefix z) encoded 64-byte Ed25519 signature.",
+          "type": "string",
+          "pattern": "^z[1-9A-HJ-NP-Za-km-z]{85,96}$"
+        },
+        "domain": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 8
+        }
+      }
+    }
+  }
+}

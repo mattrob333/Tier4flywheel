@@ -16,6 +16,10 @@ Founder and CEO: Matt Roberson. Email: info@tier4intelligence.com. Phone: +1 (88
 
 - [DutyGraph](https://dutygraph.com/): a live map of how a company works, and where AI should go next
 - [DutyGraph for AI assistants](https://dutygraph.com/llms.txt): product details in this same format
+- [DutyGraph Agent ID](https://dutygraph.com/agent-id/): the agent record, its owner and its approved scope
+- [Agent Operator ID](https://www.tier4intelligence.com/agent-operator-id/): a product preview of company-issued permission to delegate work to agents
+- [Introducing Agent Operator ID](https://www.tier4intelligence.com/agent-operator-id/introducing/): why an operator and an agent need separate authority
+- [Agent Operator ID Technical Specification](https://www.tier4intelligence.com/agent-operator-id/spec/): draft architecture, interactive schematic and five JSON schemas
 
 ## Company
 

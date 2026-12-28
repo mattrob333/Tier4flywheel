@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Introducing Agent Operator ID | DutyGraph</title><meta name="description" content="Why the right to approve a payment and the right to delegate it to an AI agent need separate decisions.">
+<meta name="robots" content="index,follow"><meta name="theme-color" content="#0b0d10">
+<meta property="og:type" content="article"><meta property="og:title" content="Introducing Agent Operator ID | DutyGraph">
+<meta property="og:description" content="Why the right to approve a payment and the right to delegate it to an AI agent need separate decisions."><meta property="og:site_name" content="Tier 4 Intelligence">
+<meta property="og:url" content="https://www.tier4intelligence.com/agent-operator-id/introducing/"><meta property="og:image" content="https://www.tier4intelligence.com/agent-operator-id/assets/social-preview.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Agent Operator ID preview. Dana Brooks can approve $50,000. The agent has read-only access and $0 payment authority.">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:url" content="https://www.tier4intelligence.com/agent-operator-id/introducing/">
+<meta name="twitter:title" content="Introducing Agent Operator ID | DutyGraph"><meta name="twitter:description" content="Why the right to approve a payment and the right to delegate it to an AI agent need separate decisions.">
+<meta name="twitter:image" content="https://www.tier4intelligence.com/agent-operator-id/assets/social-preview.jpg"><meta name="twitter:image:alt" content="Agent Operator ID preview. Dana Brooks can approve $50,000. The agent has read-only access and $0 payment authority.">
+<link rel="icon" href="../assets/dutygraph-symbol.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="canonical" href="https://www.tier4intelligence.com/agent-operator-id/introducing/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Article","url":"https://www.tier4intelligence.com/agent-operator-id/introducing/","description":"Why the right to approve a payment and the right to delegate it to an AI agent need separate decisions.","publisher":{"@id":"https://www.tier4intelligence.com/#organization"},"about":{"@id":"https://dutygraph.com/#software"},"image":"https://www.tier4intelligence.com/agent-operator-id/assets/social-preview.jpg","headline":"Introducing Agent Operator ID","mainEntityOfPage":"https://www.tier4intelligence.com/agent-operator-id/introducing/","author":{"@type":"Organization","@id":"https://www.tier4intelligence.com/#organization","name":"Tier 4 Intelligence","url":"https://www.tier4intelligence.com/"}}
+</script>
+</head><body data-start="announcement">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap topbar"><a class="wordmark" href="/agent-operator-id/" aria-label="DutyGraph overview"><img width="28" height="27" src="../assets/dutygraph-symbol-on-dark.svg" alt="">DutyGraph</a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open menu"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M3 16h18"/></svg></button>
+  <nav id="nav" class="links" aria-label="Main">
+    <a href="/agent-operator-id/">Overview</a>
+    <a href="/agent-operator-id/#simulator">Simulator</a>
+    <a href="/agent-operator-id/#architecture">Architecture</a>
+    <a href="#announcement" aria-current="page">Introduction</a>
+    <a href="/agent-operator-id/#faq">FAQ</a>
+    <a href="/agent-operator-id/spec/">Spec</a>
+  </nav><a class="btn" href="https://dutygraph.com/book-a-call/">Book a call <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+</div></header><div id="main" tabindex="-1"></div>
+<main id="announcement" data-view="announcement">
+  <header class="story-hero band night">
+    <div class="wrap">
+      <p class="crumbs"><a href="/agent-operator-id/">Overview</a><span aria-hidden="true">/</span>Introducing Agent Operator ID</p>
+      <p class="kicker">Agent Operator ID · Product preview</p>
+      <h1>Dana can approve the payment.<br>Can Dana’s agent?</h1>
+      <p class="dek">Introducing Agent Operator ID, a license to operate AI agents. Your company issues it to a named person. It states which work that person may hand to AI, and where the permission stops.</p>
+      <p class="doctrine-inline"><span>No agent without an identity.</span> <span>No identity without an accountable operator.</span> <span>No action without authorization.</span></p>
+      <div class="story-seal" aria-hidden="true"><svg class="engrave" xmlns="http://www.w3.org/2000/svg" viewBox="-260 -260 520 520" aria-hidden="true" fill="none" stroke="currentColor">
+<circle r="254" stroke-width="2"/><circle r="248"/><path d="M0 -245L0 -222M4.28 -244.96L4.15 -237.96M8.55 -244.85L8.31 -237.86M12.82 -244.66L12.46 -237.67M17.09 -244.4L16.6 -237.42M21.35 -244.07L19.96 -228.13M25.61 -243.66L24.88 -236.7M29.86 -243.17L29 -236.23M34.1 -242.62L33.12 -235.68M38.33 -241.98L37.23 -235.07M42.54 -241.28L38.55 -218.63M46.75 -240.5L45.41 -233.63M50.94 -239.65L49.48 -232.8M55.11 -238.72L53.54 -231.9M59.27 -237.72L57.58 -230.93M63.41 -236.65L59.27 -221.2M67.53 -235.51L65.6 -228.78M71.63 -234.29L69.58 -227.6M75.71 -233.01L73.55 -226.35M79.76 -231.65L77.49 -225.03M83.79 -230.22L75.93 -208.61M87.8 -228.73L85.29 -222.19M91.78 -227.16L89.16 -220.67M95.73 -225.52L92.99 -219.08M99.65 -223.82L96.8 -217.42M103.54 -222.05L96.78 -207.54M107.4 -220.2L104.33 -213.91M111.23 -218.3L108.05 -212.06M115.02 -216.32L111.73 -210.14M118.78 -214.28L115.38 -208.16M122.5 -212.18L111 -192.26M126.18 -210.01L122.58 -204.01M129.83 -207.77L126.12 -201.84M133.44 -205.47L129.62 -199.6M137 -203.11L133.09 -197.31M140.53 -200.69L131.35 -187.59M144.01 -198.21L139.89 -192.55M147.44 -195.67L143.23 -190.08M150.84 -193.06L146.53 -187.55M154.18 -190.4L149.78 -184.96M157.48 -187.68L142.7 -170.06M160.73 -184.9L156.14 -179.62M163.94 -182.07L159.25 -176.87M167.09 -179.18L162.32 -174.06M170.19 -176.24L165.33 -171.2M173.24 -173.24L161.93 -161.93M176.24 -170.19L171.2 -165.33M179.18 -167.09L174.06 -162.32M182.07 -163.94L176.87 -159.25M184.9 -160.73L179.62 -156.14M187.68 -157.48L170.06 -142.7M190.4 -154.18L184.96 -149.78M193.06 -150.84L187.55 -146.53M195.67 -147.44L190.08 -143.23M198.21 -144.01L192.55 -139.89M200.69 -140.53L187.59 -131.35M203.11 -137L197.31 -133.09M205.47 -133.44L199.6 -129.62M207.77 -129.83L201.84 -126.12M210.01 -126.18L204.01 -122.58M212.18 -122.5L192.26 -111M214.28 -118.78L208.16 -115.38M216.32 -115.02L210.14 -111.73M218.3 -111.23L212.06 -108.05M220.2 -107.4L213.91 -104.33M222.05 -103.54L207.54 -96.78M223.82 -99.65L217.42 -96.8M225.52 -95.73L219.08 -92.99M227.16 -91.78L220.67 -89.16M228.73 -87.8L222.19 -85.29M230.22 -83.79L208.61 -75.93M231.65 -79.76L225.03 -77.49M233.01 -75.71L226.35 -73.55M234.29 -71.63L227.6 -69.58M235.51 -67.53L228.78 -65.6M236.65 -63.41L221.2 -59.27M237.72 -59.27L230.93 -57.58M238.72 -55.11L231.9 -53.54M239.65 -50.94L232.8 -49.48M240.5 -46.75L233.63 -45.41M241.28 -42.54L218.63 -38.55M241.98 -38.33L235.07 -37.23M242.62 -34.1L235.68 -33.12M243.17 -29.86L236.23 -29M243.66 -25.61L236.7 -24.88M244.07 -21.35L228.13 -19.96M244.4 -17.09L237.42 -16.6M244.66 -12.82L237.67 -12.46M244.85 -8.55L237.86 -8.31M244.96 -4.28L237.96 -4.15M245 0L222 0M244.96 4.28L237.96 4.15M244.85 8.55L237.86 8.31M244.66 12.82L237.67 12.46M244.4 17.09L237.42 16.6M244.07 21.35L228.13 19.96M243.66 25.61L236.7 24.88M243.17 29.86L236.23 29M242.62 34.1L235.68 33.12M241.98 38.33L235.07 37.23M241.28 42.54L218.63 38.55M240.5 46.75L233.63 45.41M239.65 50.94L232.8 49.48M238.72 55.11L231.9 53.54M237.72 59.27L230.93 57.58M236.65 63.41L221.2 59.27M235.51 67.53L228.78 65.6M234.29 71.63L227.6 69.58M233.01 75.71L226.35 73.55M231.65 79.76L225.03 77.49M230.22 83.79L208.61 75.93M228.73 87.8L222.19 85.29M227.16 91.78L220.67 89.16M225.52 95.73L219.08 92.99M223.82 99.65L217.42 96.8M222.05 103.54L207.54 96.78M220.2 107.4L213.91 104.33M218.3 111.23L212.06 108.05M216.32 115.02L210.14 111.73M214.28 118.78L208.16 115.38M212.18 122.5L192.26 111M210.01 126.18L204.01 122.58M207.77 129.83L201.84 126.12M205.47 133.44L199.6 129.62M203.11 137L197.31 133.09M200.69 140.53L187.59 131.35M198.21 144.01L192.55 139.89M195.67 147.44L190.08 143.23M193.06 150.84L187.55 146.53M190.4 154.18L184.96 149.78M187.68 157.48L170.06 142.7M184.9 160.73L179.62 156.14M182.07 163.94L176.87 159.25M179.18 167.09L174.06 162.32M176.24 170.19L171.2 165.33M173.24 173.24L161.93 161.93M170.19 176.24L165.33 171.2M167.09 179.18L162.32 174.06M163.94 182.07L159.25 176.87M160.73 184.9L156.14 179.62M157.48 187.68L142.7 170.06M154.18 190.4L149.78 184.96M150.84 193.06L146.53 187.55M147.44 195.67L143.23 190.08M144.01 198.21L139.89 192.55M140.53 200.69L131.35 187.59M137 203.11L133.09 197.31M133.44 205.47L129.62 199.6M129.83 207.77L126.12 201.84M126.18 210.01L122.58 204.01M122.5 212.18L111 192.26M118.78 214.28L115.38 208.16M115.02 216.32L111.73 210.14M111.23 218.3L108.05 212.06M107.4 220.2L104.33 213.91M103.54 222.05L96.78 207.54M99.65 223.82L96.8 217.42M95.73 225.52L92.99 219.08M91.78 227.16L89.16 220.67M87.8 228.73L85.29 222.19M83.79 230.22L75.93 208.61M79.76 231.65L77.49 225.03M75.71 233.01L73.55 226.35M71.63 234.29L69.58 227.6M67.53 235.51L65.6 228.78M63.41 236.65L59.27 221.2M59.27 237.72L57.58 230.93M55.11 238.72L53.54 231.9M50.94 239.65L49.48 232.8M46.75 240.5L45.41 233.63M42.54 241.28L38.55 218.63M38.33 241.98L37.23 235.07M34.1 242.62L33.12 235.68M29.86 243.17L29 236.23M25.61 243.66L24.88 236.7M21.35 244.07L19.96 228.13M17.09 244.4L16.6 237.42M12.82 244.66L12.46 237.67M8.55 244.85L8.31 237.86M4.28 244.96L4.15 237.96M0 245L0 222M-4.28 244.96L-4.15 237.96M-8.55 244.85L-8.31 237.86M-12.82 244.66L-12.46 237.67M-17.09 244.4L-16.6 237.42M-21.35 244.07L-19.96 228.13M-25.61 243.66L-24.88 236.7M-29.86 243.17L-29 236.23M-34.1 242.62L-33.12 235.68M-38.33 241.98L-37.23 235.07M-42.54 241.28L-38.55 218.63M-46.75 240.5L-45.41 233.63M-50.94 239.65L-49.48 232.8M-55.11 238.72L-53.54 231.9M-59.27 237.72L-57.58 230.93M-63.41 236.65L-59.27 221.2M-67.53 235.51L-65.6 228.78M-71.63 234.29L-69.58 227.6M-75.71 233.01L-73.55 226.35M-79.76 231.65L-77.49 225.03M-83.79 230.22L-75.93 208.61M-87.8 228.73L-85.29 222.19M-91.78 227.16L-89.16 220.67M-95.73 225.52L-92.99 219.08M-99.65 223.82L-96.8 217.42M-103.54 222.05L-96.78 207.54M-107.4 220.2L-104.33 213.91M-111.23 218.3L-108.05 212.06M-115.02 216.32L-111.73 210.14M-118.78 214.28L-115.38 208.16M-122.5 212.18L-111 192.26M-126.18 210.01L-122.58 204.01M-129.83 207.77L-126.12 201.84M-133.44 205.47L-129.62 199.6M-137 203.11L-133.09 197.31M-140.53 200.69L-131.35 187.59M-144.01 198.21L-139.89 192.55M-147.44 195.67L-143.23 190.08M-150.84 193.06L-146.53 187.55M-154.18 190.4L-149.78 184.96M-157.48 187.68L-142.7 170.06M-160.73 184.9L-156.14 179.62M-163.94 182.07L-159.25 176.87M-167.09 179.18L-162.32 174.06M-170.19 176.24L-165.33 171.2M-173.24 173.24L-161.93 161.93M-176.24 170.19L-171.2 165.33M-179.18 167.09L-174.06 162.32M-182.07 163.94L-176.87 159.25M-184.9 160.73L-179.62 156.14M-187.68 157.48L-170.06 142.7M-190.4 154.18L-184.96 149.78M-193.06 150.84L-187.55 146.53M-195.67 147.44L-190.08 143.23M-198.21 144.01L-192.55 139.89M-200.69 140.53L-187.59 131.35M-203.11 137L-197.31 133.09M-205.47 133.44L-199.6 129.62M-207.77 129.83L-201.84 126.12M-210.01 126.18L-204.01 122.58M-212.18 122.5L-192.26 111M-214.28 118.78L-208.16 115.38M-216.32 115.02L-210.14 111.73M-218.3 111.23L-212.06 108.05M-220.2 107.4L-213.91 104.33M-222.05 103.54L-207.54 96.78M-223.82 99.65L-217.42 96.8M-225.52 95.73L-219.08 92.99M-227.16 91.78L-220.67 89.16M-228.73 87.8L-222.19 85.29M-230.22 83.79L-208.61 75.93M-231.65 79.76L-225.03 77.49M-233.01 75.71L-226.35 73.55M-234.29 71.63L-227.6 69.58M-235.51 67.53L-228.78 65.6M-236.65 63.41L-221.2 59.27M-237.72 59.27L-230.93 57.58M-238.72 55.11L-231.9 53.54M-239.65 50.94L-232.8 49.48M-240.5 46.75L-233.63 45.41M-241.28 42.54L-218.63 38.55M-241.98 38.33L-235.07 37.23M-242.62 34.1L-235.68 33.12M-243.17 29.86L-236.23 29M-243.66 25.61L-236.7 24.88M-244.07 21.35L-228.13 19.96M-244.4 17.09L-237.42 16.6M-244.66 12.82L-237.67 12.46M-244.85 8.55L-237.86 8.31M-244.96 4.28L-237.96 4.15M-245 0L-222 0M-244.96 -4.28L-237.96 -4.15M-244.85 -8.55L-237.86 -8.31M-244.66 -12.82L-237.67 -12.46M-244.4 -17.09L-237.42 -16.6M-244.07 -21.35L-228.13 -19.96M-243.66 -25.61L-236.7 -24.88M-243.17 -29.86L-236.23 -29M-242.62 -34.1L-235.68 -33.12M-241.98 -38.33L-235.07 -37.23M-241.28 -42.54L-218.63 -38.55M-240.5 -46.75L-233.63 -45.41M-239.65 -50.94L-232.8 -49.48M-238.72 -55.11L-231.9 -53.54M-237.72 -59.27L-230.93 -57.58M-236.65 -63.41L-221.2 -59.27M-235.51 -67.53L-228.78 -65.6M-234.29 -71.63L-227.6 -69.58M-233.01 -75.71L-226.35 -73.55M-231.65 -79.76L-225.03 -77.49M-230.22 -83.79L-208.61 -75.93M-228.73 -87.8L-222.19 -85.29M-227.16 -91.78L-220.67 -89.16M-225.52 -95.73L-219.08 -92.99M-223.82 -99.65L-217.42 -96.8M-222.05 -103.54L-207.54 -96.78M-220.2 -107.4L-213.91 -104.33M-218.3 -111.23L-212.06 -108.05M-216.32 -115.02L-210.14 -111.73M-214.28 -118.78L-208.16 -115.38M-212.18 -122.5L-192.26 -111M-210.01 -126.18L-204.01 -122.58M-207.77 -129.83L-201.84 -126.12M-205.47 -133.44L-199.6 -129.62M-203.11 -137L-197.31 -133.09M-200.69 -140.53L-187.59 -131.35M-198.21 -144.01L-192.55 -139.89M-195.67 -147.44L-190.08 -143.23M-193.06 -150.84L-187.55 -146.53M-190.4 -154.18L-184.96 -149.78M-187.68 -157.48L-170.06 -142.7M-184.9 -160.73L-179.62 -156.14M-182.07 -163.94L-176.87 -159.25M-179.18 -167.09L-174.06 -162.32M-176.24 -170.19L-171.2 -165.33M-173.24 -173.24L-161.93 -161.93M-170.19 -176.24L-165.33 -171.2M-167.09 -179.18L-162.32 -174.06M-163.94 -182.07L-159.25 -176.87M-160.73 -184.9L-156.14 -179.62M-157.48 -187.68L-142.7 -170.06M-154.18 -190.4L-149.78 -184.96M-150.84 -193.06L-146.53 -187.55M-147.44 -195.67L-143.23 -190.08M-144.01 -198.21L-139.89 -192.55M-140.53 -200.69L-131.35 -187.59M-137 -203.11L-133.09 -197.31M-133.44 -205.47L-129.62 -199.6M-129.83 -207.77L-126.12 -201.84M-126.18 -210.01L-122.58 -204.01M-122.5 -212.18L-111 -192.26M-118.78 -214.28L-115.38 -208.16M-115.02 -216.32L-111.73 -210.14M-111.23 -218.3L-108.05 -212.06M-107.4 -220.2L-104.33 -213.91M-103.54 -222.05L-96.78 -207.54M-99.65 -223.82L-96.8 -217.42M-95.73 -225.52L-92.99 -219.08M-91.78 -227.16L-89.16 -220.67M-87.8 -228.73L-85.29 -222.19M-83.79 -230.22L-75.93 -208.61M-79.76 -231.65L-77.49 -225.03M-75.71 -233.01L-73.55 -226.35M-71.63 -234.29L-69.58 -227.6M-67.53 -235.51L-65.6 -228.78M-63.41 -236.65L-59.27 -221.2M-59.27 -237.72L-57.58 -230.93M-55.11 -238.72L-53.54 -231.9M-50.94 -239.65L-49.48 -232.8M-46.75 -240.5L-45.41 -233.63M-42.54 -241.28L-38.55 -218.63M-38.33 -241.98L-37.23 -235.07M-34.1 -242.62L-33.12 -235.68M-29.86 -243.17L-29 -236.23M-25.61 -243.66L-24.88 -236.7M-21.35 -244.07L-19.96 -228.13M-17.09 -244.4L-16.6 -237.42M-12.82 -244.66L-12.46 -237.67M-8.55 -244.85L-8.31 -237.86M-4.28 -244.96L-4.15 -237.96" stroke-width="1.5"/>
+<circle r="218" stroke-width="3"/><circle r="206"/>
+<g stroke-width=".7"><ellipse rx="156" ry="200" transform="rotate(0)"/>
+<ellipse rx="156" ry="200" transform="rotate(2.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(5)"/>
+<ellipse rx="156" ry="200" transform="rotate(7.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(10)"/>
+<ellipse rx="156" ry="200" transform="rotate(12.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(15)"/>
+<ellipse rx="156" ry="200" transform="rotate(17.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(20)"/>
+<ellipse rx="156" ry="200" transform="rotate(22.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(25)"/>
+<ellipse rx="156" ry="200" transform="rotate(27.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(30)"/>
+<ellipse rx="156" ry="200" transform="rotate(32.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(35)"/>
+<ellipse rx="156" ry="200" transform="rotate(37.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(40)"/>
+<ellipse rx="156" ry="200" transform="rotate(42.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(45)"/>
+<ellipse rx="156" ry="200" transform="rotate(47.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(50)"/>
+<ellipse rx="156" ry="200" transform="rotate(52.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(55)"/>
+<ellipse rx="156" ry="200" transform="rotate(57.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(60)"/>
+<ellipse rx="156" ry="200" transform="rotate(62.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(65)"/>
+<ellipse rx="156" ry="200" transform="rotate(67.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(70)"/>
+<ellipse rx="156" ry="200" transform="rotate(72.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(75)"/>
+<ellipse rx="156" ry="200" transform="rotate(77.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(80)"/>
+<ellipse rx="156" ry="200" transform="rotate(82.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(85)"/>
+<ellipse rx="156" ry="200" transform="rotate(87.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(90)"/>
+<ellipse rx="156" ry="200" transform="rotate(92.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(95)"/>
+<ellipse rx="156" ry="200" transform="rotate(97.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(100)"/>
+<ellipse rx="156" ry="200" transform="rotate(102.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(105)"/>
+<ellipse rx="156" ry="200" transform="rotate(107.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(110)"/>
+<ellipse rx="156" ry="200" transform="rotate(112.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(115)"/>
+<ellipse rx="156" ry="200" transform="rotate(117.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(120)"/>
+<ellipse rx="156" ry="200" transform="rotate(122.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(125)"/>
+<ellipse rx="156" ry="200" transform="rotate(127.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(130)"/>
+<ellipse rx="156" ry="200" transform="rotate(132.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(135)"/>
+<ellipse rx="156" ry="200" transform="rotate(137.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(140)"/>
+<ellipse rx="156" ry="200" transform="rotate(142.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(145)"/>
+<ellipse rx="156" ry="200" transform="rotate(147.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(150)"/>
+<ellipse rx="156" ry="200" transform="rotate(152.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(155)"/>
+<ellipse rx="156" ry="200" transform="rotate(157.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(160)"/>
+<ellipse rx="156" ry="200" transform="rotate(162.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(165)"/>
+<ellipse rx="156" ry="200" transform="rotate(167.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(170)"/>
+<ellipse rx="156" ry="200" transform="rotate(172.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(175)"/>
+<ellipse rx="156" ry="200" transform="rotate(177.5)"/></g>
+<circle r="150" stroke-width="2"/><circle r="143"/>
+<circle r="130" stroke-dasharray="1 6.563" stroke-width="4"/>
+<g transform="rotate(0)"><path fill="currentColor" stroke="none" d="M-10 -252H10L0 -215Z M-7 -145H7L0 -106Z"/><path d="M0 -218V-148M-9 -182H9" stroke-width="2"/></g>
+<g transform="rotate(90)"><path fill="currentColor" stroke="none" d="M-10 -252H10L0 -215Z M-7 -145H7L0 -106Z"/><path d="M0 -218V-148M-9 -182H9" stroke-width="2"/></g>
+<g transform="rotate(180)"><path fill="currentColor" stroke="none" d="M-10 -252H10L0 -215Z M-7 -145H7L0 -106Z"/><path d="M0 -218V-148M-9 -182H9" stroke-width="2"/></g>
+<g transform="rotate(270)"><path fill="currentColor" stroke="none" d="M-10 -252H10L0 -215Z M-7 -145H7L0 -106Z"/><path d="M0 -218V-148M-9 -182H9" stroke-width="2"/></g>
+<g stroke="none" transform="translate(-77.4 -74.7) scale(1.8)">
+<path fill="currentColor" d="M24 0H62V24H25V61H8Q0 61 0 53V24Q0 0 24 0Z"/>
+<path fill="#238636" d="M62 24H78Q86 24 86 32V59Q86 83 62 83H25V61H62Z"/>
+</g>
+</svg></div>
+    </div>
+  </header>
+
+  <article class="band paper">
+    <div class="wrap read-layout">
+      <aside class="aside" aria-label="In this introduction">
+        <p class="kicker">In this introduction</p>
+        <a href="#question">The $50,000 question</a>
+        <a href="#aviation">The aviation parallel</a>
+        <a href="#credential">Inside Dana’s license</a>
+        <a href="#ratings">Five operator ratings</a>
+        <a href="#handoff">When Dana changes jobs</a>
+        <a href="#architecture">The proposed architecture</a>
+        <a href="#today">Live today and planned</a>
+        <a class="btn dark" href="/agent-operator-id/#simulator">Explore Dana’s license <span aria-hidden="true">→</span></a>
+      </aside>
+
+      <div class="prose">
+        <p class="lead" id="question">Dana can approve a $50,000 payment. Can Dana give an AI agent permission to approve it too?</p>
+
+        <p>Most companies can answer the first half in seconds. The limit is written in a policy, and the ERP enforces it.</p>
+
+        <p>The second half usually gets a pause. Someone says IT handles that. IT says finance owns the process. Meanwhile an agent in the accounts payable inbox is running on an employee’s login, with every permission that employee has.</p>
+
+        <p>The company made one decision, about a person. It never made the other, about what that person may delegate to a machine. <strong>Authority to perform a task does not carry authority to hand that task to AI.</strong> The second permission has to be granted on its own, by someone entitled to grant it.</p>
+
+        <p>Agent Operator ID is where we propose to write it down.</p>
+
+        <h2 id="aviation">The aviation parallel</h2>
+
+        <p>A captain can land a jet in a crosswind at night. That skill alone doesn’t let the captain send a student up to fly solo. In the United States, a student needs a logbook endorsement from an authorized instructor, for that make and model of aircraft. Flying is one privilege. Putting someone else at the controls is another.</p>
+
+        <p>The rest of the system follows the same logic. A pilot holds a certificate. An aircraft has a registration. The rules name one person who answers for the flight. We borrowed the structure because it asks the right questions in the right order.</p>
+
+        <div class="tablewrap"><table>
+          <thead>
+            <tr><th scope="col">In aviation</th><th scope="col">In DutyGraph ID</th><th scope="col">The question it answers</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="In aviation">Pilot certificate</td><td data-label="In DutyGraph ID">Agent Operator ID</td><td data-label="The question it answers">Is this person allowed to operate at all?</td></tr>
+            <tr><td data-label="In aviation">Ratings and endorsements</td><td data-label="In DutyGraph ID">Operator ratings 1–5, plus Financial, Healthcare, HR and Cybersecurity endorsements</td><td data-label="The question it answers">Which kinds of operation, under what conditions?</td></tr>
+            <tr><td data-label="In aviation">Aircraft registration and operating limitations</td><td data-label="In DutyGraph ID">DutyGraph Agent ID</td><td data-label="The question it answers">Which agent is this, whose is it, and what is it approved to do?</td></tr>
+            <tr><td data-label="In aviation">Currency and flight review</td><td data-label="In DutyGraph ID">Renewal and role-change review</td><td data-label="The question it answers">Is the permission still good today?</td></tr>
+            <tr><td data-label="In aviation">Flight data recorder</td><td data-label="In DutyGraph ID">Accountability Ledger</td><td data-label="The question it answers">What happened, and under whose authority?</td></tr>
+          </tbody>
+        </table></div>
+
+        <p>The comparison has a limit. A government issues a pilot certificate. An Agent Operator ID comes from your own company, applies only to your company’s work and certifies nothing to a regulator. We use the word “license” in that sense.</p>
+
+        <h2 id="credential">Inside Dana’s license.</h2>
+
+        <p>Meet Dana Brooks, Director of Accounting at Cobalt Industrial Supply. Both are fictional. Dana can personally approve a $50,000 payment. Here is what Dana may delegate.</p>
+
+        <figure class="exhibit">
+          <p class="kicker">Exhibit 1 · Agent Operator ID</p>
+          <h3>Dana Brooks</h3>
+          <dl class="spec-grid">
+            <div class="spec-row"><dt>License number</dt><dd>AO-000184</dd></div>
+            <div class="spec-row"><dt>Name</dt><dd>Dana Brooks</dd></div>
+            <div class="spec-row"><dt>Organization</dt><dd>Cobalt Industrial Supply</dd></div>
+            <div class="spec-row"><dt>Position</dt><dd>Director of Accounting</dd></div>
+            <div class="spec-row"><dt>Department</dt><dd>Finance</dd></div>
+            <div class="spec-row"><dt>Rating</dt><dd>Operator rating 3 of 5 <code>OR3</code></dd></div>
+            <div class="spec-row"><dt>Agent creation</dt><dd>Authorized</dd></div>
+            <div class="spec-row"><dt>Production deployment</dt><dd>Approval required</dd></div>
+            <div class="spec-row"><dt>Permitted systems</dt><dd>ERP, AP inbox, SharePoint</dd></div>
+            <div class="spec-row"><dt>Personal approval</dt><dd>$50,000</dd></div>
+            <div class="spec-row"><dt>Agent payment authority</dt><dd>$0 · Read-only</dd></div>
+            <div class="spec-row"><dt>Approver</dt><dd>Finance Controller</dd></div>
+            <div class="spec-row"><dt>Needs a person</dt><dd>Supplier emails, payment approval, bank-detail changes</dd></div>
+            <div class="spec-row"><dt>Active agents</dt><dd>4</dd></div>
+            <div class="spec-row"><dt>Credential expiration</dt><dd>December 2027</dd></div>
+            <div class="spec-row"><dt>Status</dt><dd>Active</dd></div>
+            <div class="spec-row"><dt>Endorsements</dt><dd>FIN-RO (Financial, read-only)</dd></div>
+          </dl>
+          <figcaption>Illustrative sample. The person, company, credential and agents are made up.</figcaption>
+        </figure>
+
+        <p>Watch what happens as one small request grows into three.</p>
+        <ol class="scope-story">
+          <li><strong>Match invoices.</strong> Invoice Matcher reads a purchase order and flags a missing receipt. That’s within scope.</li>
+          <li><strong>Email a supplier.</strong> “While you’re there, ask for the receipt.” The agent can draft the question. Dana reviews and sends it.</li>
+          <li><strong>Release payment.</strong> The receipt arrives. The numbers match. “Go ahead and pay it.” Dana can approve $50,000. The agent’s payment limit is still $0.</li>
+        </ol>
+
+        <p>Three of Dana’s four active agents show how the chain works. AG-001 Invoice Matcher, AG-002 Expense Auditor and AG-003 Vendor Analyst each carry a DutyGraph Agent ID of their own, and each one points back to AO-000184. Start from any agent and you reach a person. Start from Dana and you reach every agent Dana answers for.</p>
+
+        <blockquote class="doctrine-quote">
+          <p>No agent without an identity.</p>
+          <p>No identity without an accountable operator.</p>
+          <p>No action without authorization.</p>
+        </blockquote>
+
+        <h2 id="ratings">Five ratings, because “AI access” is too blunt.</h2>
+
+        <p>Using an approved agent, building one and putting one into production carry different risks. They deserve different permissions. The proposed operator rating sits on top of a live DutyGraph ID Level 4 agent permit. It describes the person’s authority to delegate.</p>
+
+        <div class="tablewrap"><table>
+          <thead>
+            <tr><th scope="col">Code</th><th scope="col">Rating</th><th scope="col">What the holder may do</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Code">OR1</td><td data-label="Rating">User</td><td data-label="What the holder may do">Operate approved agents</td></tr>
+            <tr><td data-label="Code">OR2</td><td data-label="Rating">Builder</td><td data-label="What the holder may do">Create and test agents</td></tr>
+            <tr><td data-label="Code">OR3</td><td data-label="Rating">Operator</td><td data-label="What the holder may do">Create and supervise agents. Production release needs approval.</td></tr>
+            <tr><td data-label="Code">OR4</td><td data-label="Rating">Supervisor</td><td data-label="What the holder may do">Approve deployments and oversee operators</td></tr>
+            <tr><td data-label="Code">OR5</td><td data-label="Rating">Administrator</td><td data-label="What the holder may do">Establish organizational policies and issue credentials</td></tr>
+          </tbody>
+        </table></div>
+
+        <p>Multi-signature sign-off. Your company sets the signers and order. Under Cobalt’s sample policy, Dana needs an OR4 Supervisor’s approval before a production release.</p>
+
+        <p>Endorsements cover the subject matter: Financial, Healthcare, HR and Cybersecurity. A strong operator in accounting has no automatic standing to point an agent at patient records.</p>
+
+        <h2 id="handoff">Then Dana changes jobs.</h2>
+
+        <p>On Friday, Dana moves from Finance to Treasury. HR updates the title. IT adjusts the accounts. Who checks the four agents that still point to Dana’s Finance license?</p>
+
+        <p>In the proposed design, the answer starts with AO-000184. A role change suspends the license and pauses its agents. Each agent is retired, or a qualified successor rebuilds it under their own ID. The successor needs fresh approval and access.</p>
+
+        <p>Today your IAM team handles access changes. DutyGraph doesn’t automate this process.</p>
+
+        <h2 id="architecture">The proposed architecture.</h2>
+
+        <p>Four layers, four questions. Each layer depends on the one above it.</p>
+
+        <div class="tablewrap"><table>
+          <thead>
+            <tr><th scope="col">Layer</th><th scope="col">The question it answers</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Layer">DutyGraph</td><td data-label="The question it answers">What work exists, and who is responsible for it?</td></tr>
+            <tr><td data-label="Layer">Agent Operator ID</td><td data-label="The question it answers">Who is authorized to delegate that work to AI?</td></tr>
+            <tr><td data-label="Layer">DutyGraph Agent ID</td><td data-label="The question it answers">Which AI agent is authorized to perform it?</td></tr>
+            <tr><td data-label="Layer">Accountability Ledger</td><td data-label="The question it answers">What actually happened, and under whose authority?</td></tr>
+          </tbody>
+        </table></div>
+
+        <p><strong>The credential.</strong> We plan to issue it in the W3C Verifiable Credentials 2.0 format, so another system can check who issued it and whether it has been altered, expired or revoked. A valid credential still isn’t permission to act. The W3C says so directly: “Authorization is not an appropriate use for this specification without an accompanying authorization framework.” (<a href="https://www.w3.org/TR/vc-data-model-2.0/#authorization">Section 5.9</a>)</p>
+
+        <p><strong>The decision.</strong> That framework is a separate piece, a runtime authorization engine. Before an agent acts, the engine checks the operator’s license, the agent’s registry entry and the action itself. Revoking a license stops an agent only if something checks the license first.</p>
+
+        <p><strong>The people.</strong> Your identity system stays the source for accounts and access. DutyGraph holds the team profile, duties and delegation record.</p>
+
+        <p><strong>The record.</strong> The planned Accountability Ledger starts as a private, append-only log inside your company. If two companies ever need to verify each other’s operators, a blockchain is one option. Nobody needs one to begin.</p>
+
+        <h2 id="today">What is live today, and what is planned.</h2>
+
+        <p>DutyGraph runs no agent and blocks no action on real systems today.</p>
+
+        <div class="tablewrap"><table>
+          <thead>
+            <tr><th scope="col">Area</th><th scope="col">Live today</th><th scope="col">Product preview / Planned</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-label="Area">People and their work</td><td data-label="Live today"><a href="https://dutygraph.com/team-profiles/">Team profiles and Task Cards</a>, confirmed by the person who does the work.</td><td data-label="Product preview / Planned">An Agent Operator ID on each profile, with operator ratings 1–5 and endorsements.</td></tr>
+            <tr><td data-label="Area">Asking for an agent</td><td data-label="Live today">The person who owns or performs the Task Card starts the request. The server strips any scope the card does not list.</td><td data-label="Product preview / Planned">A check that the person also holds the authority to delegate that work.</td></tr>
+            <tr><td data-label="Area">Approval</td><td data-label="Live today">Multi-signature sign-off. Your company sets the signers and order. Each decision is sealed in a hash-linked log.</td><td data-label="Product preview / Planned">Cobalt’s sample policy requires an OR4 Supervisor to approve a production release.</td></tr>
+            <tr><td data-label="Area">The agent’s record</td><td data-label="Live today"><a href="https://dutygraph.com/agent-id/">DutyGraph Agent ID records</a> with owner, scopes and Task Card version. Manifest export with a list of gaps.</td><td data-label="Product preview / Planned">An end date on each record. W3C Verifiable Credentials 2.0 issuance.</td></tr>
+            <tr><td data-label="Area">Identity systems</td><td data-label="Live today">Reads an access export you upload. Connects to no identity system and changes no access.</td><td data-label="Product preview / Planned">Live connectors to Microsoft Entra and Okta.</td></tr>
+            <tr><td data-label="Area">While an agent runs</td><td data-label="Live today">Your systems enforce tool calls.</td><td data-label="Product preview / Planned">A runtime authorization engine that checks each action.</td></tr>
+            <tr><td data-label="Area">When the operator changes roles or leaves</td><td data-label="Live today">Nothing automatic. Your IAM team removes access.</td><td data-label="Product preview / Planned">Automatic suspension and agent pause on role change, revocation on offboarding.</td></tr>
+            <tr><td data-label="Area">Proof</td><td data-label="Live today">An audit register of requests and approval decisions, with export.</td><td data-label="Product preview / Planned">An append-only Accountability Ledger of agent actions across systems.</td></tr>
+          </tbody>
+        </table></div>
+
+        <p>Status as of December 2026. “Live today” means built in the DutyGraph hosted app. It does not mean an outside security team has tested it. Our <a href="https://dutygraph.com/trust/">trust page</a> lists what we don’t hold yet, and the <a href="https://dutygraph.com/for/security-iam/">security and IAM page</a> covers a first review.</p>
+
+        <p>So start with one task. Name the person who can do it. Then ask who gave that person the right to hand it to an agent. If the room goes quiet, <a href="https://dutygraph.com/book-a-call/">bring us that one</a>.</p>
+
+        <p class="byline">The DutyGraph team, Tier 4 Intelligence · December 2026</p>
+        <a class="btn dark" href="/agent-operator-id/#simulator">Test Dana’s delegation boundary <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </article>
+  <section class="band night2 callout"><div class="wrap">
+  <h2>Where do you draw the line?</h2>
+  <p>Bring one workflow to a DutyGraph call. We’ll map what an agent may do and which decisions stay with a person.</p>
+  <a class="btn" href="https://dutygraph.com/book-a-call/">Book a call <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a><svg class="engrave" xmlns="http://www.w3.org/2000/svg" viewBox="-260 -260 520 520" aria-hidden="true" fill="none" stroke="currentColor">
+<circle r="254" stroke-width="2"/><circle r="248"/><path d="M0 -245L0 -222M4.28 -244.96L4.15 -237.96M8.55 -244.85L8.31 -237.86M12.82 -244.66L12.46 -237.67M17.09 -244.4L16.6 -237.42M21.35 -244.07L19.96 -228.13M25.61 -243.66L24.88 -236.7M29.86 -243.17L29 -236.23M34.1 -242.62L33.12 -235.68M38.33 -241.98L37.23 -235.07M42.54 -241.28L38.55 -218.63M46.75 -240.5L45.41 -233.63M50.94 -239.65L49.48 -232.8M55.11 -238.72L53.54 -231.9M59.27 -237.72L57.58 -230.93M63.41 -236.65L59.27 -221.2M67.53 -235.51L65.6 -228.78M71.63 -234.29L69.58 -227.6M75.71 -233.01L73.55 -226.35M79.76 -231.65L77.49 -225.03M83.79 -230.22L75.93 -208.61M87.8 -228.73L85.29 -222.19M91.78 -227.16L89.16 -220.67M95.73 -225.52L92.99 -219.08M99.65 -223.82L96.8 -217.42M103.54 -222.05L96.78 -207.54M107.4 -220.2L104.33 -213.91M111.23 -218.3L108.05 -212.06M115.02 -216.32L111.73 -210.14M118.78 -214.28L115.38 -208.16M122.5 -212.18L111 -192.26M126.18 -210.01L122.58 -204.01M129.83 -207.77L126.12 -201.84M133.44 -205.47L129.62 -199.6M137 -203.11L133.09 -197.31M140.53 -200.69L131.35 -187.59M144.01 -198.21L139.89 -192.55M147.44 -195.67L143.23 -190.08M150.84 -193.06L146.53 -187.55M154.18 -190.4L149.78 -184.96M157.48 -187.68L142.7 -170.06M160.73 -184.9L156.14 -179.62M163.94 -182.07L159.25 -176.87M167.09 -179.18L162.32 -174.06M170.19 -176.24L165.33 -171.2M173.24 -173.24L161.93 -161.93M176.24 -170.19L171.2 -165.33M179.18 -167.09L174.06 -162.32M182.07 -163.94L176.87 -159.25M184.9 -160.73L179.62 -156.14M187.68 -157.48L170.06 -142.7M190.4 -154.18L184.96 -149.78M193.06 -150.84L187.55 -146.53M195.67 -147.44L190.08 -143.23M198.21 -144.01L192.55 -139.89M200.69 -140.53L187.59 -131.35M203.11 -137L197.31 -133.09M205.47 -133.44L199.6 -129.62M207.77 -129.83L201.84 -126.12M210.01 -126.18L204.01 -122.58M212.18 -122.5L192.26 -111M214.28 -118.78L208.16 -115.38M216.32 -115.02L210.14 -111.73M218.3 -111.23L212.06 -108.05M220.2 -107.4L213.91 -104.33M222.05 -103.54L207.54 -96.78M223.82 -99.65L217.42 -96.8M225.52 -95.73L219.08 -92.99M227.16 -91.78L220.67 -89.16M228.73 -87.8L222.19 -85.29M230.22 -83.79L208.61 -75.93M231.65 -79.76L225.03 -77.49M233.01 -75.71L226.35 -73.55M234.29 -71.63L227.6 -69.58M235.51 -67.53L228.78 -65.6M236.65 -63.41L221.2 -59.27M237.72 -59.27L230.93 -57.58M238.72 -55.11L231.9 -53.54M239.65 -50.94L232.8 -49.48M240.5 -46.75L233.63 -45.41M241.28 -42.54L218.63 -38.55M241.98 -38.33L235.07 -37.23M242.62 -34.1L235.68 -33.12M243.17 -29.86L236.23 -29M243.66 -25.61L236.7 -24.88M244.07 -21.35L228.13 -19.96M244.4 -17.09L237.42 -16.6M244.66 -12.82L237.67 -12.46M244.85 -8.55L237.86 -8.31M244.96 -4.28L237.96 -4.15M245 0L222 0M244.96 4.28L237.96 4.15M244.85 8.55L237.86 8.31M244.66 12.82L237.67 12.46M244.4 17.09L237.42 16.6M244.07 21.35L228.13 19.96M243.66 25.61L236.7 24.88M243.17 29.86L236.23 29M242.62 34.1L235.68 33.12M241.98 38.33L235.07 37.23M241.28 42.54L218.63 38.55M240.5 46.75L233.63 45.41M239.65 50.94L232.8 49.48M238.72 55.11L231.9 53.54M237.72 59.27L230.93 57.58M236.65 63.41L221.2 59.27M235.51 67.53L228.78 65.6M234.29 71.63L227.6 69.58M233.01 75.71L226.35 73.55M231.65 79.76L225.03 77.49M230.22 83.79L208.61 75.93M228.73 87.8L222.19 85.29M227.16 91.78L220.67 89.16M225.52 95.73L219.08 92.99M223.82 99.65L217.42 96.8M222.05 103.54L207.54 96.78M220.2 107.4L213.91 104.33M218.3 111.23L212.06 108.05M216.32 115.02L210.14 111.73M214.28 118.78L208.16 115.38M212.18 122.5L192.26 111M210.01 126.18L204.01 122.58M207.77 129.83L201.84 126.12M205.47 133.44L199.6 129.62M203.11 137L197.31 133.09M200.69 140.53L187.59 131.35M198.21 144.01L192.55 139.89M195.67 147.44L190.08 143.23M193.06 150.84L187.55 146.53M190.4 154.18L184.96 149.78M187.68 157.48L170.06 142.7M184.9 160.73L179.62 156.14M182.07 163.94L176.87 159.25M179.18 167.09L174.06 162.32M176.24 170.19L171.2 165.33M173.24 173.24L161.93 161.93M170.19 176.24L165.33 171.2M167.09 179.18L162.32 174.06M163.94 182.07L159.25 176.87M160.73 184.9L156.14 179.62M157.48 187.68L142.7 170.06M154.18 190.4L149.78 184.96M150.84 193.06L146.53 187.55M147.44 195.67L143.23 190.08M144.01 198.21L139.89 192.55M140.53 200.69L131.35 187.59M137 203.11L133.09 197.31M133.44 205.47L129.62 199.6M129.83 207.77L126.12 201.84M126.18 210.01L122.58 204.01M122.5 212.18L111 192.26M118.78 214.28L115.38 208.16M115.02 216.32L111.73 210.14M111.23 218.3L108.05 212.06M107.4 220.2L104.33 213.91M103.54 222.05L96.78 207.54M99.65 223.82L96.8 217.42M95.73 225.52L92.99 219.08M91.78 227.16L89.16 220.67M87.8 228.73L85.29 222.19M83.79 230.22L75.93 208.61M79.76 231.65L77.49 225.03M75.71 233.01L73.55 226.35M71.63 234.29L69.58 227.6M67.53 235.51L65.6 228.78M63.41 236.65L59.27 221.2M59.27 237.72L57.58 230.93M55.11 238.72L53.54 231.9M50.94 239.65L49.48 232.8M46.75 240.5L45.41 233.63M42.54 241.28L38.55 218.63M38.33 241.98L37.23 235.07M34.1 242.62L33.12 235.68M29.86 243.17L29 236.23M25.61 243.66L24.88 236.7M21.35 244.07L19.96 228.13M17.09 244.4L16.6 237.42M12.82 244.66L12.46 237.67M8.55 244.85L8.31 237.86M4.28 244.96L4.15 237.96M0 245L0 222M-4.28 244.96L-4.15 237.96M-8.55 244.85L-8.31 237.86M-12.82 244.66L-12.46 237.67M-17.09 244.4L-16.6 237.42M-21.35 244.07L-19.96 228.13M-25.61 243.66L-24.88 236.7M-29.86 243.17L-29 236.23M-34.1 242.62L-33.12 235.68M-38.33 241.98L-37.23 235.07M-42.54 241.28L-38.55 218.63M-46.75 240.5L-45.41 233.63M-50.94 239.65L-49.48 232.8M-55.11 238.72L-53.54 231.9M-59.27 237.72L-57.58 230.93M-63.41 236.65L-59.27 221.2M-67.53 235.51L-65.6 228.78M-71.63 234.29L-69.58 227.6M-75.71 233.01L-73.55 226.35M-79.76 231.65L-77.49 225.03M-83.79 230.22L-75.93 208.61M-87.8 228.73L-85.29 222.19M-91.78 227.16L-89.16 220.67M-95.73 225.52L-92.99 219.08M-99.65 223.82L-96.8 217.42M-103.54 222.05L-96.78 207.54M-107.4 220.2L-104.33 213.91M-111.23 218.3L-108.05 212.06M-115.02 216.32L-111.73 210.14M-118.78 214.28L-115.38 208.16M-122.5 212.18L-111 192.26M-126.18 210.01L-122.58 204.01M-129.83 207.77L-126.12 201.84M-133.44 205.47L-129.62 199.6M-137 203.11L-133.09 197.31M-140.53 200.69L-131.35 187.59M-144.01 198.21L-139.89 192.55M-147.44 195.67L-143.23 190.08M-150.84 193.06L-146.53 187.55M-154.18 190.4L-149.78 184.96M-157.48 187.68L-142.7 170.06M-160.73 184.9L-156.14 179.62M-163.94 182.07L-159.25 176.87M-167.09 179.18L-162.32 174.06M-170.19 176.24L-165.33 171.2M-173.24 173.24L-161.93 161.93M-176.24 170.19L-171.2 165.33M-179.18 167.09L-174.06 162.32M-182.07 163.94L-176.87 159.25M-184.9 160.73L-179.62 156.14M-187.68 157.48L-170.06 142.7M-190.4 154.18L-184.96 149.78M-193.06 150.84L-187.55 146.53M-195.67 147.44L-190.08 143.23M-198.21 144.01L-192.55 139.89M-200.69 140.53L-187.59 131.35M-203.11 137L-197.31 133.09M-205.47 133.44L-199.6 129.62M-207.77 129.83L-201.84 126.12M-210.01 126.18L-204.01 122.58M-212.18 122.5L-192.26 111M-214.28 118.78L-208.16 115.38M-216.32 115.02L-210.14 111.73M-218.3 111.23L-212.06 108.05M-220.2 107.4L-213.91 104.33M-222.05 103.54L-207.54 96.78M-223.82 99.65L-217.42 96.8M-225.52 95.73L-219.08 92.99M-227.16 91.78L-220.67 89.16M-228.73 87.8L-222.19 85.29M-230.22 83.79L-208.61 75.93M-231.65 79.76L-225.03 77.49M-233.01 75.71L-226.35 73.55M-234.29 71.63L-227.6 69.58M-235.51 67.53L-228.78 65.6M-236.65 63.41L-221.2 59.27M-237.72 59.27L-230.93 57.58M-238.72 55.11L-231.9 53.54M-239.65 50.94L-232.8 49.48M-240.5 46.75L-233.63 45.41M-241.28 42.54L-218.63 38.55M-241.98 38.33L-235.07 37.23M-242.62 34.1L-235.68 33.12M-243.17 29.86L-236.23 29M-243.66 25.61L-236.7 24.88M-244.07 21.35L-228.13 19.96M-244.4 17.09L-237.42 16.6M-244.66 12.82L-237.67 12.46M-244.85 8.55L-237.86 8.31M-244.96 4.28L-237.96 4.15M-245 0L-222 0M-244.96 -4.28L-237.96 -4.15M-244.85 -8.55L-237.86 -8.31M-244.66 -12.82L-237.67 -12.46M-244.4 -17.09L-237.42 -16.6M-244.07 -21.35L-228.13 -19.96M-243.66 -25.61L-236.7 -24.88M-243.17 -29.86L-236.23 -29M-242.62 -34.1L-235.68 -33.12M-241.98 -38.33L-235.07 -37.23M-241.28 -42.54L-218.63 -38.55M-240.5 -46.75L-233.63 -45.41M-239.65 -50.94L-232.8 -49.48M-238.72 -55.11L-231.9 -53.54M-237.72 -59.27L-230.93 -57.58M-236.65 -63.41L-221.2 -59.27M-235.51 -67.53L-228.78 -65.6M-234.29 -71.63L-227.6 -69.58M-233.01 -75.71L-226.35 -73.55M-231.65 -79.76L-225.03 -77.49M-230.22 -83.79L-208.61 -75.93M-228.73 -87.8L-222.19 -85.29M-227.16 -91.78L-220.67 -89.16M-225.52 -95.73L-219.08 -92.99M-223.82 -99.65L-217.42 -96.8M-222.05 -103.54L-207.54 -96.78M-220.2 -107.4L-213.91 -104.33M-218.3 -111.23L-212.06 -108.05M-216.32 -115.02L-210.14 -111.73M-214.28 -118.78L-208.16 -115.38M-212.18 -122.5L-192.26 -111M-210.01 -126.18L-204.01 -122.58M-207.77 -129.83L-201.84 -126.12M-205.47 -133.44L-199.6 -129.62M-203.11 -137L-197.31 -133.09M-200.69 -140.53L-187.59 -131.35M-198.21 -144.01L-192.55 -139.89M-195.67 -147.44L-190.08 -143.23M-193.06 -150.84L-187.55 -146.53M-190.4 -154.18L-184.96 -149.78M-187.68 -157.48L-170.06 -142.7M-184.9 -160.73L-179.62 -156.14M-182.07 -163.94L-176.87 -159.25M-179.18 -167.09L-174.06 -162.32M-176.24 -170.19L-171.2 -165.33M-173.24 -173.24L-161.93 -161.93M-170.19 -176.24L-165.33 -171.2M-167.09 -179.18L-162.32 -174.06M-163.94 -182.07L-159.25 -176.87M-160.73 -184.9L-156.14 -179.62M-157.48 -187.68L-142.7 -170.06M-154.18 -190.4L-149.78 -184.96M-150.84 -193.06L-146.53 -187.55M-147.44 -195.67L-143.23 -190.08M-144.01 -198.21L-139.89 -192.55M-140.53 -200.69L-131.35 -187.59M-137 -203.11L-133.09 -197.31M-133.44 -205.47L-129.62 -199.6M-129.83 -207.77L-126.12 -201.84M-126.18 -210.01L-122.58 -204.01M-122.5 -212.18L-111 -192.26M-118.78 -214.28L-115.38 -208.16M-115.02 -216.32L-111.73 -210.14M-111.23 -218.3L-108.05 -212.06M-107.4 -220.2L-104.33 -213.91M-103.54 -222.05L-96.78 -207.54M-99.65 -223.82L-96.8 -217.42M-95.73 -225.52L-92.99 -219.08M-91.78 -227.16L-89.16 -220.67M-87.8 -228.73L-85.29 -222.19M-83.79 -230.22L-75.93 -208.61M-79.76 -231.65L-77.49 -225.03M-75.71 -233.01L-73.55 -226.35M-71.63 -234.29L-69.58 -227.6M-67.53 -235.51L-65.6 -228.78M-63.41 -236.65L-59.27 -221.2M-59.27 -237.72L-57.58 -230.93M-55.11 -238.72L-53.54 -231.9M-50.94 -239.65L-49.48 -232.8M-46.75 -240.5L-45.41 -233.63M-42.54 -241.28L-38.55 -218.63M-38.33 -241.98L-37.23 -235.07M-34.1 -242.62L-33.12 -235.68M-29.86 -243.17L-29 -236.23M-25.61 -243.66L-24.88 -236.7M-21.35 -244.07L-19.96 -228.13M-17.09 -244.4L-16.6 -237.42M-12.82 -244.66L-12.46 -237.67M-8.55 -244.85L-8.31 -237.86M-4.28 -244.96L-4.15 -237.96" stroke-width="1.5"/>
+<circle r="218" stroke-width="3"/><circle r="206"/>
+<g stroke-width=".7"><ellipse rx="156" ry="200" transform="rotate(0)"/>
+<ellipse rx="156" ry="200" transform="rotate(2.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(5)"/>
+<ellipse rx="156" ry="200" transform="rotate(7.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(10)"/>
+<ellipse rx="156" ry="200" transform="rotate(12.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(15)"/>
+<ellipse rx="156" ry="200" transform="rotate(17.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(20)"/>
+<ellipse rx="156" ry="200" transform="rotate(22.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(25)"/>
+<ellipse rx="156" ry="200" transform="rotate(27.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(30)"/>
+<ellipse rx="156" ry="200" transform="rotate(32.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(35)"/>
+<ellipse rx="156" ry="200" transform="rotate(37.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(40)"/>
+<ellipse rx="156" ry="200" transform="rotate(42.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(45)"/>
+<ellipse rx="156" ry="200" transform="rotate(47.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(50)"/>
+<ellipse rx="156" ry="200" transform="rotate(52.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(55)"/>
+<ellipse rx="156" ry="200" transform="rotate(57.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(60)"/>
+<ellipse rx="156" ry="200" transform="rotate(62.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(65)"/>
+<ellipse rx="156" ry="200" transform="rotate(67.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(70)"/>
+<ellipse rx="156" ry="200" transform="rotate(72.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(75)"/>
+<ellipse rx="156" ry="200" transform="rotate(77.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(80)"/>
+<ellipse rx="156" ry="200" transform="rotate(82.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(85)"/>
+<ellipse rx="156" ry="200" transform="rotate(87.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(90)"/>
+<ellipse rx="156" ry="200" transform="rotate(92.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(95)"/>
+<ellipse rx="156" ry="200" transform="rotate(97.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(100)"/>
+<ellipse rx="156" ry="200" transform="rotate(102.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(105)"/>
+<ellipse rx="156" ry="200" transform="rotate(107.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(110)"/>
+<ellipse rx="156" ry="200" transform="rotate(112.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(115)"/>
+<ellipse rx="156" ry="200" transform="rotate(117.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(120)"/>
+<ellipse rx="156" ry="200" transform="rotate(122.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(125)"/>
+<ellipse rx="156" ry="200" transform="rotate(127.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(130)"/>
+<ellipse rx="156" ry="200" transform="rotate(132.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(135)"/>
+<ellipse rx="156" ry="200" transform="rotate(137.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(140)"/>
+<ellipse rx="156" ry="200" transform="rotate(142.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(145)"/>
+<ellipse rx="156" ry="200" transform="rotate(147.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(150)"/>
+<ellipse rx="156" ry="200" transform="rotate(152.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(155)"/>
+<ellipse rx="156" ry="200" transform="rotate(157.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(160)"/>
+<ellipse rx="156" ry="200" transform="rotate(162.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(165)"/>
+<ellipse rx="156" ry="200" transform="rotate(167.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(170)"/>
+<ellipse rx="156" ry="200" transform="rotate(172.5)"/>
+<ellipse rx="156" ry="200" transform="rotate(175)"/>
+<ellipse rx="156" ry="200" transform="rotate(177.5)"/></g>
+<circle r="150" stroke-width="2"/><circle r="143"/>
+<circle r="130" stroke-dasharray="1 6.563" stroke-width="4"/>
+<g transform="rotate(0)"><path fill="currentColor" stroke="none" d="M-10 -252H10L0 -215Z M-7 -145H7L0 -106Z"/><path d="M0 -218V-148M-9 -182H9" stroke-width="2"/></g>
+<g transform="rotate(90)"><path fill="currentColor" stroke="none" d="M-10 -252H10L0 -215Z M-7 -145H7L0 -106Z"/><path d="M0 -218V-148M-9 -182H9" stroke-width="2"/></g>
+<g transform="rotate(180)"><path fill="currentColor" stroke="none" d="M-10 -252H10L0 -215Z M-7 -145H7L0 -106Z"/><path d="M0 -218V-148M-9 -182H9" stroke-width="2"/></g>
+<g transform="rotate(270)"><path fill="currentColor" stroke="none" d="M-10 -252H10L0 -215Z M-7 -145H7L0 -106Z"/><path d="M0 -218V-148M-9 -182H9" stroke-width="2"/></g>
+</svg>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap">
+  <div class="ft-main"><a class="wordmark" href="/agent-operator-id/" aria-label="DutyGraph overview"><img width="28" height="27" src="../assets/dutygraph-symbol-on-dark.svg" alt="">DutyGraph</a>
+    <nav aria-label="Footer">
+      <a href="/agent-operator-id/spec/">Technical spec &amp; schemas</a>
+      <a href="https://dutygraph.com/">DutyGraph.com</a>
+      <a href="https://dutygraph.com/team-profiles/">Team profiles</a>
+      <a href="https://dutygraph.com/agent-id/">DutyGraph Agent ID</a>
+      <a href="https://dutygraph.com/trust/">Trust</a>
+      <a href="https://dutygraph.com/privacy/">Privacy</a>
+      <a href="https://dutygraph.com/book-a-call/">Book a call</a>
+    </nav>
+  </div><div class="ft-base">DutyGraph by <a href="/">Tier 4 Intelligence</a></div>
+</div></footer>
+<script src="../assets/site.js"></script>
+
+</body></html>

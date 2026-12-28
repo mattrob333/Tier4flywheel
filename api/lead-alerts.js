@@ -26,7 +26,7 @@ export default async function handler(req, res) {
 
   const settings = alertSettings();
   if (!settings) {
-    console.error('[lead-alerts] LEAD_NOTIFY_TO, LEAD_NOTIFY_FROM or LEAD_NOTIFY_RESEND_KEY is missing or invalid: no lead is emailed');
+    console.error('[lead-alerts] LEAD_NOTIFY_TO, LEAD_NOTIFY_FROM or LEAD_NOTIFY_RESEND_KEY/RESEND_API_KEY is missing or invalid: no lead is emailed');
     return res.status(503).json({ error: 'Lead alerts are not configured' });
   }
 

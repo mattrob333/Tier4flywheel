@@ -76,7 +76,7 @@ export default async function handler(req, res) {
         // Not stored. An email the team receives still captures the lead.
         console.error('[lead.js] Lead not stored:', err.message);
         try {
-            if (!settings) throw new Error('LEAD_NOTIFY_TO, LEAD_NOTIFY_FROM or LEAD_NOTIFY_RESEND_KEY is missing or invalid');
+            if (!settings) throw new Error('LEAD_NOTIFY_TO, LEAD_NOTIFY_FROM or LEAD_NOTIFY_RESEND_KEY/RESEND_API_KEY is missing or invalid');
             await emailUnsaved(lead, settings, 3500);
             return res.status(200).json({ success: true, alerted: true, saved: false, message: 'Lead emailed.' });
         } catch (mailErr) {
@@ -88,7 +88,7 @@ export default async function handler(req, res) {
     // Stored. Email the team now; whatever goes wrong here is tried again later.
     let alerted = stored.alerted;
     if (!alerted) {
-        if (!settings) console.error(`[lead.js] Lead ${stored.id} is stored but nobody was emailed: LEAD_NOTIFY_TO, LEAD_NOTIFY_FROM or LEAD_NOTIFY_RESEND_KEY is missing or invalid`);
+        if (!settings) console.error(`[lead.js] Lead ${stored.id} is stored but nobody was emailed: LEAD_NOTIFY_TO, LEAD_NOTIFY_FROM or LEAD_NOTIFY_RESEND_KEY/RESEND_API_KEY is missing or invalid`);
         try {
             alerted = settings ? (await sendAlert(settings, { leadId: stored.id, timeoutMs: 3000 }))?.sent === true : false;
         } catch (err) {

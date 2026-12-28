@@ -1,5 +1,5 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
+import { gsap } from '../lib/registerGsap';
 
 const Hero = () => {
     const containerRef = useRef(null);
@@ -94,11 +94,11 @@ const Hero = () => {
 
                 {/* CTA Button */}
                 <div ref={addToRefs} className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-                    <a href="#contact" className="magnetic-btn bg-brand-green text-white font-bold text-lg px-8 py-4 rounded-full flex items-center space-x-2 shadow-[0_0_30px_rgba(94,192,138,0.3)]">
+                    <a href="/contact/#assessment-form" className="magnetic-btn bg-brand-green text-white font-bold text-lg px-8 py-4 rounded-full flex items-center space-x-2 shadow-[0_0_30px_rgba(94,192,138,0.3)]">
                         <span>Start an AI Opportunity Audit</span>
                         <span className="text-xl leading-none">&rarr;</span>
                     </a>
-                    <a href="#how-we-work" className="magnetic-btn bg-transparent border border-white/20 text-white font-bold text-lg px-8 py-4 rounded-full flex items-center space-x-2 hover:border-white/40 transition-colors">
+                    <a href="/services/" className="magnetic-btn bg-transparent border border-white/20 text-white font-bold text-lg px-8 py-4 rounded-full flex items-center space-x-2 hover:border-white/40 transition-colors">
                         <span>See How We Work</span>
                     </a>
                 </div>

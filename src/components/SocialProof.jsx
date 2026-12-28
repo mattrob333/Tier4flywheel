@@ -1,8 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, registerGsap } from '../lib/registerGsap';
 
-gsap.registerPlugin(ScrollTrigger);
+registerGsap();
 
 const SocialProof = () => {
     const containerRef = useRef(null);

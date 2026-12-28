@@ -1,9 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, registerGsap } from '../lib/registerGsap';
 import { Search, Map, PenTool, Hammer, TrendingUp } from 'lucide-react';
 
-gsap.registerPlugin(ScrollTrigger);
+registerGsap();
 
 const STAGES = [
     {
